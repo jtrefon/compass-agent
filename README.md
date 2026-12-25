@@ -52,3 +52,7 @@ Verified on macOS 27.3.1 / Xcode 27.3 / Swift 6.4.4.
 ## Relationship to Compass IDE
 
 This is a fresh repository, not a fork. `~/Projects/osx/osx-ide` (to be rebranded `compass-ide`) remains the source of reusable MLX and tooling insights, but none of its IDE architecture is inherited. See [docs/BORROW_FROM_COMPASS.md](docs/BORROW_FROM_COMPASS.md).
+
+## License
+
+[MIT](LICENSE) © Jack Trefon
