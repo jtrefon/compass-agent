@@ -18,42 +18,20 @@ env:
   OUTSKIRTS_VERSION: 3.35.0
   OUTSKIRTS_SHA256: 0fc207bf4157853e7a95517f11db70c6957285af2116dd7fa9d0f6979fb10c00
 
+# Single job on purpose: the xcode-27 runner pool allows one concurrent job per account,
+# and macOS jobs queued behind another are cancelled after ~15 minutes.
 jobs:
-  static:
-    name: Static gates (lint, spec, context, deps, clones)
+  verify:
+    name: Verify
     runs-on: xcode-27
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Install static analysis tools
-        run: brew install swiftlint swiftformat pmd gitleaks
-
-      - run: ./Scripts/guardrails.sh
-      - run: ./Scripts/lint.sh
-      - run: ./Scripts/spec-check.sh
-      - run: ./Scripts/context-pack.sh
-      - run: ./Scripts/deps-check.sh
-      - run: ./Scripts/clone-check.sh
-
-  red-green:
-    name: Test-first history check
-    if: github.event_name == 'pull_request'
-    runs-on: xcode-27
-    timeout-minutes: 10
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - run: ./Scripts/red-green.sh "origin/${{ github.base_ref }}" HEAD
-
-  build-test:
-    name: Build, tests, coverage ratchet, dead code
-    runs-on: xcode-27
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
+      - name: Install static analysis tools
+        run: brew install swiftlint swiftformat pmd gitleaks
 
       - name: Install dead-code analyzer (outskirts, pinned + checksum)
         run: |
@@ -64,6 +42,31 @@ jobs:
           tar xzf .tools/outskirts.tar.gz -C .tools
           cp ".tools/outskirts-${OUTSKIRTS_VERSION}-macos-arm64/outskirts" "$HOME/.local/bin/outskirts"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Guardrails
+        run: ./Scripts/guardrails.sh
+
+      - name: Lint (SwiftLint strict + SwiftFormat)
+        run: ./Scripts/lint.sh
+
+      - name: Spec traceability
+        run: ./Scripts/spec-check.sh
+
+      - name: Context pack freshness
+        run: ./Scripts/context-pack.sh
+
+      - name: Version consistency
+        run: ./Scripts/version.sh check
+
+      - name: Dependencies and secrets
+        run: ./Scripts/deps-check.sh
+
+      - name: Clone detection (PMD CPD)
+        run: ./Scripts/clone-check.sh
+
+      - name: Test-first history check
+        if: github.event_name == 'pull_request'
+        run: ./Scripts/red-green.sh "origin/${{ github.base_ref }}" HEAD
 
       - name: Ensure Metal Toolchain (required to compile MLX shaders)
         run: xcodebuild -downloadComponent MetalToolchain
