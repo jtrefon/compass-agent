@@ -78,32 +78,34 @@ struct ResourceGovernorTests {
     func inferenceSlotSerializes() async {
         let (governor, _) = makeGovernor()
         let events = EventRecorder()
+        let gate = TestGate()
 
         let first = Task {
             await governor.acquireInferenceSlot()
             events.append("first-start")
-            try? await Task.sleep(for: .milliseconds(40))
-            await governor.releaseInferenceSlot()
+            await gate.wait()
             events.append("first-end")
+            await governor.releaseInferenceSlot()
         }
-        #expect(await waitUntil { events.values.contains("first-start") })
+        #expect(await waitUntil { events.values == ["first-start"] })
 
         let second = Task {
             await governor.acquireInferenceSlot()
             events.append("second-start")
-            await governor.releaseInferenceSlot()
             events.append("second-end")
+            await governor.releaseInferenceSlot()
         }
         let third = Task {
             await governor.acquireInferenceSlot()
             events.append("third-start")
-            await governor.releaseInferenceSlot()
             events.append("third-end")
+            await governor.releaseInferenceSlot()
         }
 
-        try? await Task.sleep(for: .milliseconds(15))
+        try? await Task.sleep(for: .milliseconds(20))
         #expect(events.values == ["first-start"])
 
+        await gate.release()
         await first.value
         await second.value
         await third.value

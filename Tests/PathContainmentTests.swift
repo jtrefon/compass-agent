@@ -2,7 +2,7 @@
 import Foundation
 import Testing
 
-@Suite("PathContainment")
+@Suite("PathContainment", .serialized)
 struct PathContainmentTests {
     private func makeRoot() throws -> URL {
         let base = FileManager.default.temporaryDirectory
@@ -54,5 +54,15 @@ struct PathContainmentTests {
 
         let containment = PathContainment(workspaceRoot: root)
         #expect(throws: ToolError.self) { try containment.resolve("escape") }
+    }
+
+    @Test("returns paths outside the workspace unchanged")
+    func relativePathOutsideWorkspace() throws {
+        let root = try makeRoot()
+        let containment = PathContainment(workspaceRoot: root)
+        let outside = URL(fileURLWithPath: "/tmp/compass-agent-outside-check")
+        for _ in 0 ..< 10 {
+            #expect(containment.relativePath(for: outside) == "/tmp/compass-agent-outside-check")
+        }
     }
 }

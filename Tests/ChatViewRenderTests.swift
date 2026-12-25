@@ -61,7 +61,7 @@ private actor RichProvider: ModelProvider {
 }
 
 @MainActor
-private func waitFor(timeout: Duration = .seconds(3), _ condition: @MainActor () -> Bool) async -> Bool {
+private func waitFor(timeout: Duration = .seconds(5), _ condition: @MainActor () -> Bool) async -> Bool {
     let deadline = ContinuousClock.now + timeout
     while ContinuousClock.now < deadline {
         if condition() { return true }

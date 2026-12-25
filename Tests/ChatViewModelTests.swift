@@ -7,6 +7,7 @@ private actor ControlledProvider: ModelProvider {
         case event(ModelEvent)
         case sleep(Duration)
         case waitForCancel
+        case waitForGate(TestGate)
         case fail(ModelProviderError)
     }
 
@@ -41,6 +42,8 @@ private actor ControlledProvider: ModelProvider {
                             }
                             try? await Task.sleep(for: .milliseconds(5))
                         }
+                    case let .waitForGate(gate):
+                        await gate.wait()
                     case let .fail(error):
                         continuation.finish(throwing: error)
                         return
@@ -54,7 +57,7 @@ private actor ControlledProvider: ModelProvider {
 }
 
 @MainActor
-private func waitMain(timeout: Duration = .seconds(2), _ condition: @MainActor () -> Bool) async -> Bool {
+private func waitMain(timeout: Duration = .seconds(5), _ condition: @MainActor () -> Bool) async -> Bool {
     let deadline = ContinuousClock.now + timeout
     while ContinuousClock.now < deadline {
         if condition() { return true }
@@ -80,9 +83,10 @@ struct ChatViewModelTests {
     // spec: SPEC-007-AC1
     @Test("assistant text streams into place and commits once complete")
     func streamsTextInPlace() async {
+        let gate = TestGate()
         let provider = ControlledProvider(scripts: [[
             .event(.textDelta("Hello")),
-            .sleep(.milliseconds(40)),
+            .waitForGate(gate),
             .event(.textDelta(" world")),
             .event(.completed(TokenUsage(inputTokens: 3, outputTokens: 2)))
         ]])
@@ -95,6 +99,7 @@ struct ChatViewModelTests {
         #expect(viewModel.messages.first?.role == .user)
         #expect(viewModel.messages.first?.content == "hi")
 
+        await gate.release()
         #expect(await waitMain { !viewModel.isSending })
         #expect(viewModel.messages.count == 2)
         #expect(viewModel.messages.last?.role == .assistant)

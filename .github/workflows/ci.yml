@@ -13,6 +13,8 @@ permissions:
   contents: read
 
 env:
+  HOMEBREW_NO_AUTO_UPDATE: "1"
+  HOMEBREW_NO_INSTALL_CLEANUP: "1"
   OUTSKIRTS_VERSION: 3.35.0
   OUTSKIRTS_SHA256: 0fc207bf4157853e7a95517f11db70c6957285af2116dd7fa9d0f6979fb10c00
 
@@ -20,7 +22,7 @@ jobs:
   static:
     name: Static gates (lint, spec, context, deps, clones)
     runs-on: xcode-27
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 

@@ -107,3 +107,21 @@ struct NoopModelFileDownloader: ModelFileDownloading {
         throw UnexpectedDownload()
     }
 }
+
+/// Deterministic gate for concurrency tests: waiters suspend until `open()` is called.
+actor TestGate {
+    private var open = false
+    private var waiters: [CheckedContinuation<Void, Never>] = []
+
+    func wait() async {
+        if open { return }
+        await withCheckedContinuation { waiters.append($0) }
+    }
+
+    func release() {
+        open = true
+        let pending = waiters
+        waiters.removeAll()
+        pending.forEach { $0.resume() }
+    }
+}

@@ -302,15 +302,13 @@ struct MLXModelProviderTests {
     @Test("aborts generation when RSS crosses the ceiling")
     func rssCeilingAbortsStream() async throws {
         let harness = try await makeHarness(
-            scripts: [.init(events: [.textDelta("a"), .textDelta("b")], eventDelay: .milliseconds(60))],
+            scripts: [.init(events: [.textDelta("a"), .textDelta("b")])],
             physicalBytes: 16_000_000
         )
         let (messages, tools) = sampleRequest()
-
-        let task = Task { await collect(harness.provider.stream(messages: messages, tools: tools, signal: AgentSignal())) }
-        try? await Task.sleep(for: .milliseconds(20))
         harness.probe.setRSS(13_000_000)
-        let result = await task.value
+
+        let result = await collect(harness.provider.stream(messages: messages, tools: tools, signal: AgentSignal()))
 
         guard case let .failure(error) = result, let resourceError = error as? ResourceError else {
             Issue.record("expected rssCeilingExceeded, got \(result)")
