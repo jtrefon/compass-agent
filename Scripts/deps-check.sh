@@ -16,8 +16,14 @@ if not resolved.exists():
 
 data = json.loads(resolved.read_text())
 pins = data.get("pins", [])
-allowed = {"mlx-swift", "mlx-swift-lm", "swift-numerics", "swift-syntax"}
-required = {"mlx-swift": "0.33.1", "mlx-swift-lm": "3.33.0"}
+# Allowed dependency roots. swift-transformers + its transitive stack implement the
+# app-supplied TokenizerLoader required by upstream mlx-swift-lm 3.33 (ADR-003).
+allowed = {
+    "mlx-swift", "mlx-swift-lm", "swift-numerics", "swift-syntax",
+    "swift-transformers", "swift-huggingface", "swift-jinja", "swift-collections",
+    "swift-crypto", "swift-asn1", "yyjson", "eventsource",
+}
+required = {"mlx-swift": "0.33.1", "mlx-swift-lm": "3.33.0", "swift-transformers": "1.4.0"}
 found = {}
 errors = []
 for pin in pins:

@@ -1,7 +1,7 @@
 ---
 ID: SPEC-006
 Title: Local model catalog and downloads
-Status: draft
+Status: red
 Owner: "@jack"
 Created: 2026-12-25
 Verified: TBD

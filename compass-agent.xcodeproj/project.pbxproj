@@ -14,6 +14,8 @@
 		CA0000000000000000000034 /* MLXLLM in Frameworks */ = {isa = PBXBuildFile; productRef = CA0000000000000000000016 /* MLXLLM */; };
 		CA0000000000000000000035 /* MLXGuidedGeneration in Frameworks */ = {isa = PBXBuildFile; productRef = CA0000000000000000000017 /* MLXGuidedGeneration */; };
 		CA0000000000000000000039 /* MLXScriptedLM in Frameworks */ = {isa = PBXBuildFile; productRef = CA0000000000000000000019 /* MLXScriptedLM */; };
+		CA0000000000000000000045 /* MLXLMCommon in Frameworks */ = {isa = PBXBuildFile; productRef = CA0000000000000000000046 /* MLXLMCommon */; };
+		CA0000000000000000000044 /* Tokenizers in Frameworks */ = {isa = PBXBuildFile; productRef = CA0000000000000000000043 /* Tokenizers */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -57,6 +59,7 @@
 				CA0000000000000000000030 /* MLX in Frameworks */,
 				CA0000000000000000000031 /* MLXNN in Frameworks */,
 				CA0000000000000000000032 /* MLXOptimizers in Frameworks */,
+				CA0000000000000000000044 /* Tokenizers in Frameworks */,
 				CA0000000000000000000033 /* MLXLMCommon in Frameworks */,
 				CA0000000000000000000034 /* MLXLLM in Frameworks */,
 				CA0000000000000000000035 /* MLXGuidedGeneration in Frameworks */,
@@ -68,6 +71,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				CA0000000000000000000039 /* MLXScriptedLM in Frameworks */,
+				CA0000000000000000000045 /* MLXLMCommon in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -116,6 +120,7 @@
 				CA0000000000000000000015 /* MLXLMCommon */,
 				CA0000000000000000000016 /* MLXLLM */,
 				CA0000000000000000000017 /* MLXGuidedGeneration */,
+				CA0000000000000000000043 /* Tokenizers */,
 			);
 			fileSystemSynchronizedGroups = (
 				CA0000000000000000000002 /* Sources */,
@@ -141,6 +146,7 @@
 			name = CompassAgentTests;
 			packageProductDependencies = (
 				CA0000000000000000000019 /* MLXScriptedLM */,
+				CA0000000000000000000046 /* MLXLMCommon */,
 			);
 			fileSystemSynchronizedGroups = (
 				CA0000000000000000000021 /* Tests */,
@@ -180,6 +186,7 @@
 			packageReferences = (
 				CA0000000000000000000010 /* XCRemoteSwiftPackageReference "mlx-swift" */,
 				CA0000000000000000000011 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */,
+				CA0000000000000000000040 /* XCRemoteSwiftPackageReference "swift-transformers" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = CA0000000000000000000007 /* Products */;
@@ -407,6 +414,14 @@
 				minimumVersion = 3.33.0;
 			};
 		};
+		CA0000000000000000000040 /* XCRemoteSwiftPackageReference "swift-transformers" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/huggingface/swift-transformers";
+			requirement = {
+				kind = exactVersion;
+				version = 1.4.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -444,6 +459,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = CA0000000000000000000011 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
 			productName = MLXScriptedLM;
+		};
+		CA0000000000000000000043 /* Tokenizers */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CA0000000000000000000040 /* XCRemoteSwiftPackageReference "swift-transformers" */;
+			productName = Tokenizers;
+		};
+		CA0000000000000000000046 /* MLXLMCommon */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CA0000000000000000000011 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
+			productName = MLXLMCommon;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

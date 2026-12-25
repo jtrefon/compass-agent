@@ -18,6 +18,8 @@ Target the current OS, not the lowest common denominator. macOS 27 unlocks the u
 
 Pin `mlx-swift 0.33.1` (traits: `[]` to omit JACCL) and `mlx-swift-lm 3.33.0`. Compass vendors a modified `mlx-swift-lm` from the 0.31.x era to work around missing tokenizer bridging, `ChatSession` features, reasoning channels, guided generation, and `MLXScriptedLM` — all now upstream. If a future patch is needed, add a `Vendor/` overlay with a recorded diff instead of copying the whole upstream tree.
 
+**Update (0.2.0):** upstream `mlx-swift-lm` 3.33.0 no longer bundles a tokenizer implementation and requires the app to supply a `TokenizerLoader`. We therefore add upstream `swift-transformers 1.4.0` (which registers `Qwen3_5Tokenizer`) plus its transitive stack (`swift-huggingface`, `swift-jinja`, `swift-collections`, `swift-crypto`, `swift-asn1`, `yyjson`, `eventsource`). These are pinned and checked by `Scripts/deps-check.sh`.
+
 ## ADR-004 — Structured tool calls via guided generation
 
 **Status:** Accepted

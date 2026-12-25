@@ -30,7 +30,7 @@
 10. **Weight-free tests by default.** Engine tests use `MLXScriptedLM` or scripted providers (deterministic, no weights). No unit test requires downloading multi-GB weights or network access. Integration tests assert observable outcomes (files on disk, tool calls made, approvals requested), never internal string snapshots.
 11. **Spec first, traceable by construction.** Every behavior change gets a `specs/SPEC-NNN-*.md` with Given/When/Then ACs. Tests carry `// spec: SPEC-NNN-ACk` immediately above the test. Regenerate `docs/TRACEABILITY.md` and `docs/CONTEXT.md` with `./Scripts/spec-check.sh --write` and `./Scripts/context-pack.sh --write`. Do not edit generated docs by hand.
 12. **Version is a contract.** `VERSION`, `MARKETING_VERSION` (Debug + Release), `CHANGELOG.md`, and the git tag `vX.Y.Z` move together via `./Scripts/version.sh` / `./Scripts/release.sh` (see `docs/VERSIONING.md`). Specs carry `Target-Version` and `Priority`; `./Scripts/sync-issues.sh` mirrors them to GitHub milestones/issues.
-13. **No stubs, no dead scaffolding.** Do not add placeholder implementations, `notImplemented` branches, or unused types "for later". A type lands with its spec's implementation and tests. `Scripts/guardrails.sh` bans stubs outside the shrink-only `Scripts/stub-allowlist.txt` (currently one entry, removed by SPEC-005) and fails on stale entries.
+13. **No stubs, no dead scaffolding.** Do not add placeholder implementations, `notImplemented` branches, or unused types "for later". A type lands with its spec's implementation and tests. `Scripts/guardrails.sh` bans stubs outside the shrink-only `Scripts/stub-allowlist.txt` (currently two entries, both removed by SPEC-005) and fails on stale entries.
 14. **Untracked debt is banned.** Dead code is either deleted or listed in `.outskirts-baseline.json` (which may only shrink). Coverage is a ratchet in `coverage-baseline.json` (may only improve). No `// cov:ignore` without a reason and SPEC/ADR reference. No silent bypasses.
 
 ## Layout
@@ -240,21 +240,21 @@ File: `specs/SPEC-004-conversation-store.md`
 - SPEC-004-AC2 — Messages append and reload losslessly in order
 - SPEC-004-AC3 — Files without a valid header are rejected
 
-### SPEC-005 — Local MLX model provider (`draft` · v0.2.0 · P0)
+### SPEC-005 — Local MLX model provider (`red` · v0.2.0 · P0)
 File: `specs/SPEC-005-local-mlx-provider.md`
 - SPEC-005-AC1 — Load the pinned model into a ChatSession
 - SPEC-005-AC2 — Stream upstream generation events as ModelEvents
 - SPEC-005-AC3 — Stop cancels generation but keeps the model loaded
 - SPEC-005-AC4 — Memory pressure unloads the model and reloads transparently
 
-### SPEC-006 — Local model catalog and downloads (`draft` · v0.2.0 · P0)
+### SPEC-006 — Local model catalog and downloads (`red` · v0.2.0 · P0)
 File: `specs/SPEC-006-model-catalog.md`
 - SPEC-006-AC1 — The default model spec is pinned and validated
 - SPEC-006-AC2 — Missing model files are downloaded with progress
 - SPEC-006-AC3 — Cached model works offline and corrupt files are re-fetched
 - SPEC-006-AC4 — Model storage never touches the workspace
 
-### SPEC-007 — Streaming chat experience (`draft` · v0.2.0 · P1)
+### SPEC-007 — Streaming chat experience (`red` · v0.2.0 · P1)
 File: `specs/SPEC-007-streaming-chat-ux.md`
 - SPEC-007-AC1 — Streaming text updates in place
 - SPEC-007-AC2 — Reasoning is rendered separately from the answer
@@ -410,7 +410,7 @@ File: `specs/SPEC-029-context-ledger.md`
 - SPEC-029-AC4 — The ledger persists and replays deterministically
 - SPEC-029-AC5 — Context budget is visible and enforced
 
-### SPEC-030 — Resource governor for local inference (`draft` · v0.2.0 · P0)
+### SPEC-030 — Resource governor for local inference (`red` · v0.2.0 · P0)
 File: `specs/SPEC-030-resource-governor.md`
 - SPEC-030-AC1 — Model load requires a verified memory budget
 - SPEC-030-AC2 — KV and prompt caches are bounded
@@ -451,10 +451,18 @@ File: `specs/SPEC-031-scope-guard-diff-review.md`
 - macOS 27.0+, Xcode 27.3+, Swift 6.4, Apple Silicon only
 - First-time setup: `xcodebuild -downloadComponent MetalToolchain`
 
+- `eventsource` @ `1.6.1`
 - `mlx-swift` @ `0.33.1`
 - `mlx-swift-lm` @ `3.33.0`
+- `swift-asn1` @ `1.8.1`
+- `swift-collections` @ `1.7.8`
+- `swift-crypto` @ `4.5.2`
+- `swift-huggingface` @ `1.0.2`
+- `swift-jinja` @ `3.4.0`
 - `swift-numerics` @ `1.1.1`
 - `swift-syntax` @ `603.0.2`
+- `swift-transformers` @ `1.4.0`
+- `yyjson` @ `0.13.0`
 
 ## 6. Coverage Policy Snapshot
 

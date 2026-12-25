@@ -1,7 +1,7 @@
 ---
 ID: SPEC-005
 Title: Local MLX model provider
-Status: draft
+Status: red
 Owner: "@jack"
 Created: 2026-12-25
 Verified: TBD
@@ -22,7 +22,7 @@ ADRs: ADR-003, ADR-004, ADR-010
 
 **Given** the pinned model files exist in the local models directory  
 **When** the first request arrives  
-**Then** the provider loads a `ChatSession` for `ModelCatalog.default` without network access and reuses it for subsequent turns.
+**Then** the provider loads the pinned model from its local directory without network access (`ChatSession`/`LLMModelFactory` from upstream `mlx-swift-lm`) and reuses the loaded model container across subsequent turns without reloading weights.
 
 **Verified-By:** test
 
@@ -46,7 +46,7 @@ ADRs: ADR-003, ADR-004, ADR-010
 
 **Given** a loaded model and a `.warning` memory-pressure event  
 **When** the provider receives the event  
-**Then** it releases the container and the next request reloads it without user intervention.
+**Then** it releases the container (while conversation state is owned by the caller and remains intact) and the next request reloads it after the headroom check passes, without user intervention.
 
 **Verified-By:** test
 

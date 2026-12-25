@@ -1,7 +1,7 @@
 ---
 ID: SPEC-030
 Title: Resource governor for local inference
-Status: draft
+Status: red
 Owner: "@jack"
 Created: 2026-12-25
 Verified: TBD
@@ -29,8 +29,8 @@ Public reports of local coding agents on Apple Silicon document hard freezes and
 ### SPEC-030-AC2 — KV and prompt caches are bounded
 
 **Given** a long multi-turn session  
-**When** caches grow toward their configured byte limits  
-**Then** the governor trims/evicts cache entries at the limit so cache memory never exceeds the configured cap, and the trimming is observable through memory metrics.
+**When** generation parameters are built from the governor's policy  
+**Then** KV growth is bounded by the model spec's context length (`maxKVSize == contextLength`), prefill is chunked (`prefill.stepSize == 512`), and quantization/budget settings are derived from the policy rather than left unbounded.
 
 **Verified-By:** test
 

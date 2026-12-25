@@ -1,7 +1,7 @@
 ---
 ID: SPEC-007
 Title: Streaming chat experience
-Status: draft
+Status: red
 Owner: "@jack"
 Created: 2026-12-25
 Verified: TBD
@@ -30,7 +30,7 @@ The single window must feel responsive: user input appears immediately, assistan
 
 **Given** a model emitting reasoning and answer channels  
 **When** the response streams  
-**Then** reasoning appears in a distinct collapsible region and never appears in the final committed message content.
+**Then** reasoning is accumulated in the message's dedicated `reasoning` field (rendered in a distinct collapsible region) and never appears in the committed message `content`.
 
 **Verified-By:** test
 
@@ -38,7 +38,7 @@ The single window must feel responsive: user input appears immediately, assistan
 
 **Given** a generation in progress  
 **When** the user presses Stop  
-**Then** the run cancels, partial assistant text is retained and marked stopped, and the composer accepts a new message.
+**Then** the run cancels, the partial assistant text is retained with `isIncomplete == true`, and the composer accepts a new message.
 
 **Verified-By:** test
 
