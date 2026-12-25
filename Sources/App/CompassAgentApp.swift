@@ -1,0 +1,19 @@
+import SwiftUI
+
+@main
+struct CompassAgentApp: App {
+    @State private var container: AppContainer
+
+    init() {
+        _container = State(initialValue: AppContainer())
+    }
+
+    var body: some Scene {
+        WindowGroup("Compass Agent") {
+            ChatView()
+                .environmentObject(container)
+        }
+        .windowStyle(.titleBar)
+        .defaultSize(width: 900, height: 700)
+    }
+}

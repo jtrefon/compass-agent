@@ -1,0 +1,49 @@
+# AGENTS.md — Engineering Invariants
+
+> Read this before writing code. This file is short on purpose and is the single source of truth for architecture rules. Update it in the same commit as any architectural change.
+
+## Product boundary
+
+**This is a single-window agentic chat app, not an IDE.** No code editor, no file tree, no terminal emulator view, no command palette, no multi-provider settings maze, no codebase index, no RAG, no vector store, no FIM completion in MVP.
+
+## Non-negotiable invariants
+
+1. **One composition root.** `AppContainer` is created once in `CompassAgentApp` and injected explicitly. **Zero `static shared` singletons, zero global `EventBus`, zero static weak references on `NSApp`/`AppDelegate`.** SwiftUI receives dependencies through `@Environment` or initializer injection.
+2. **One agent loop.** `AgentLoop` is a single `for iteration in 0..<maxIterations` loop. No phase state machine, no graph runner, no request classifier, no dual-recovery/stall heuristics, no plan-driven sub-loops. Exit on no tool calls, iteration cap, token cap, or cancellation.
+3. **One provider abstraction.** `ModelProvider` is the only interface `AgentLoop` knows. Local MLX is the first implementation; a remote OpenAI-compatible provider may be added later without touching the loop. Local and remote never become separate pipelines with divergent semantics.
+4. **Guided tool calls, not text parsing.** Tool calls come from `MLXGuidedGeneration` structured output. Do not add regex/tool-markup parsers, tool-name alias registries, or a commit-boundary markup stripper. If a model cannot emit structured calls, that model is unsupported.
+5. **Tools declare their own contract.** Every tool conforms to `Tool` with a name, JSON Schema, permission tier, and timeout. `ToolExecutor` is the single choke point for schema validation, path containment, approval, execution, and result formatting. No tool executes anything directly from model text.
+6. **Permissions from day one.** `.readOnly` executes freely; `.workspaceWrite` is confined to the open workspace; `.shell` requires explicit user approval and runs inside a generated `sandbox-exec` profile. `App Sandbox` stays off only so we can spawn sandboxed children. Never run a shell with inherited host credentials.
+7. **State in Application Support.** Conversations, traces, and model weights live under `~/Library/Application Support/Compass Agent/`. Never write `.ide/` or any state directory into a user's project. Workspace files change only through explicit tool calls.
+8. **macOS 27+ only.** No backwards-compatibility shims, no `#available` branches for older OS, no x86_64, no legacy session decoders, no tool-name aliases.
+9. **Swift 6 strict concurrency.** Services that own mutable state are `actor` or `@MainActor`. No `@unchecked Sendable` escapes hatches without a written justification in [docs/DECISIONS.md](docs/DECISIONS.md).
+10. **Weight-free tests by default.** Engine tests use `MLXScriptedLM` (deterministic scripted tokenizer + model). No test requires downloading multi-GB weights or network access. Integration tests assert observable outcomes (files on disk, tool calls made, approvals requested), never internal string snapshots.
+
+## Layout
+
+```
+Sources/
+  App/        @main, AppContainer, single window
+  Domain/     value types: Message, ToolCall, ToolResult, Tool protocol, permission tiers
+  Engine/     AgentLoop, ToolRegistry, ToolExecutor, ConversationStore, ModelProvider
+  Inference/  MLXModelProvider, ModelCatalog, ModelDownloader
+  Tools/      concrete tools + PathContainment
+  UI/         ChatView and supporting SwiftUI views, DesignTokens
+  Support/    ApprovalController, ProcessSandbox, Diagnostics
+Tests/        Swift Testing suites (weight-free)
+Prompts/      system.md + tool-guidance.md (target <= 2,500 tokens total)
+Scripts/      build.sh, test.sh, check-invariants.sh
+Vendor/       empty by design — see Vendor/README.md
+```
+
+## Guardrails
+
+`./Scripts/check-invariants.sh` fails on:
+- `static ... shared` singletons in `Sources/`
+- legacy symbols (`OrchestrationGraph`, `ToolLoopHandler`, `EventBus`, `ToolAliasRegistry`, `FAISS`, `VectorStore`, `.ide/`, `RequestClassifier`, `MissionControl`)
+- hardcoded deployment target below 27.0
+- prompt files under `Prompts/` with no code reference
+
+## When borrowing from Compass IDE
+
+Port **modules, not architecture**. Read [docs/BORROW_FROM_COMPASS.md](docs/BORROW_FROM_COMPASS.md) first. Never import a Compass file that depends on `DependencyContainer`, `AppState`, `EventBus`, `AIMode`, or `ToolTaxonomy` until those dependencies have been replaced with local equivalents.

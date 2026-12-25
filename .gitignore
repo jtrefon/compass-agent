@@ -1,0 +1,12 @@
+.DS_Store
+.build/
+.build-tests/
+.build-ci/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xcworkspace/xcuserdata/
+.ide/
+.swiftpm/
+vendor-notes/
+*.log

@@ -1,0 +1,449 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		CA0000000000000000000030 /* MLX in Frameworks */ = {isa = PBXBuildFile; productRef = CA0000000000000000000012 /* MLX */; };
+		CA0000000000000000000031 /* MLXNN in Frameworks */ = {isa = PBXBuildFile; productRef = CA0000000000000000000013 /* MLXNN */; };
+		CA0000000000000000000032 /* MLXOptimizers in Frameworks */ = {isa = PBXBuildFile; productRef = CA0000000000000000000014 /* MLXOptimizers */; };
+		CA0000000000000000000033 /* MLXLMCommon in Frameworks */ = {isa = PBXBuildFile; productRef = CA0000000000000000000015 /* MLXLMCommon */; };
+		CA0000000000000000000034 /* MLXLLM in Frameworks */ = {isa = PBXBuildFile; productRef = CA0000000000000000000016 /* MLXLLM */; };
+		CA0000000000000000000035 /* MLXGuidedGeneration in Frameworks */ = {isa = PBXBuildFile; productRef = CA0000000000000000000017 /* MLXGuidedGeneration */; };
+		CA0000000000000000000039 /* MLXScriptedLM in Frameworks */ = {isa = PBXBuildFile; productRef = CA0000000000000000000019 /* MLXScriptedLM */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		CA000000000000000000002A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = CA0000000000000000000009 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = CA0000000000000000000008;
+			remoteInfo = "Compass Agent";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		CA0000000000000000000001 /* Compass Agent.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Compass Agent.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		CA0000000000000000000020 /* CompassAgentTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CompassAgentTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		CA0000000000000000000002 /* Sources */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		CA0000000000000000000021 /* Tests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		CA000000000000000000002B /* Prompts */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Prompts;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		CA0000000000000000000003 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CA0000000000000000000030 /* MLX in Frameworks */,
+				CA0000000000000000000031 /* MLXNN in Frameworks */,
+				CA0000000000000000000032 /* MLXOptimizers in Frameworks */,
+				CA0000000000000000000033 /* MLXLMCommon in Frameworks */,
+				CA0000000000000000000034 /* MLXLLM in Frameworks */,
+				CA0000000000000000000035 /* MLXGuidedGeneration in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CA0000000000000000000022 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CA0000000000000000000039 /* MLXScriptedLM in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		CA0000000000000000000006 = {
+			isa = PBXGroup;
+			children = (
+				CA0000000000000000000002 /* Sources */,
+				CA000000000000000000002B /* Prompts */,
+				CA0000000000000000000021 /* Tests */,
+				CA0000000000000000000007 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		CA0000000000000000000007 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				CA0000000000000000000001 /* Compass Agent.app */,
+				CA0000000000000000000020 /* CompassAgentTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		CA0000000000000000000008 /* Compass Agent */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CA000000000000000000000A /* Build configuration list for PBXNativeTarget "Compass Agent" */;
+			buildPhases = (
+				CA0000000000000000000005 /* Sources */,
+				CA0000000000000000000003 /* Frameworks */,
+				CA0000000000000000000004 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "Compass Agent";
+			packageProductDependencies = (
+				CA0000000000000000000012 /* MLX */,
+				CA0000000000000000000013 /* MLXNN */,
+				CA0000000000000000000014 /* MLXOptimizers */,
+				CA0000000000000000000015 /* MLXLMCommon */,
+				CA0000000000000000000016 /* MLXLLM */,
+				CA0000000000000000000017 /* MLXGuidedGeneration */,
+			);
+			fileSystemSynchronizedGroups = (
+				CA0000000000000000000002 /* Sources */,
+				CA000000000000000000002B /* Prompts */,
+			);
+			productName = "Compass Agent";
+			productReference = CA0000000000000000000001 /* Compass Agent.app */;
+			productType = "com.apple.product-type.application";
+		};
+		CA0000000000000000000025 /* CompassAgentTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CA0000000000000000000026 /* Build configuration list for PBXNativeTarget "CompassAgentTests" */;
+			buildPhases = (
+				CA0000000000000000000024 /* Sources */,
+				CA0000000000000000000022 /* Frameworks */,
+				CA0000000000000000000023 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				CA0000000000000000000029 /* PBXTargetDependency */,
+			);
+			name = CompassAgentTests;
+			packageProductDependencies = (
+				CA0000000000000000000019 /* MLXScriptedLM */,
+			);
+			fileSystemSynchronizedGroups = (
+				CA0000000000000000000021 /* Tests */,
+			);
+			productName = CompassAgentTests;
+			productReference = CA0000000000000000000020 /* CompassAgentTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		CA0000000000000000000009 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2730;
+				LastUpgradeCheck = 2730;
+				TargetAttributes = {
+					CA0000000000000000000008 = {
+						CreatedOnToolsVersion = 27.3;
+					};
+					CA0000000000000000000025 = {
+						CreatedOnToolsVersion = 27.3;
+						TestTargetID = CA0000000000000000000008;
+					};
+				};
+			};
+			buildConfigurationList = CA000000000000000000000B /* Build configuration list for PBXProject "compass-agent" */;
+			compatibilityVersion = "Xcode 16.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = CA0000000000000000000006;
+			packageReferences = (
+				CA0000000000000000000010 /* XCRemoteSwiftPackageReference "mlx-swift" */,
+				CA0000000000000000000011 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = CA0000000000000000000007 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				CA0000000000000000000008 /* Compass Agent */,
+				CA0000000000000000000025 /* CompassAgentTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		CA0000000000000000000004 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CA0000000000000000000023 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		CA0000000000000000000005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CA0000000000000000000024 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		CA0000000000000000000029 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = CA0000000000000000000008 /* Compass Agent */;
+			targetProxy = CA000000000000000000002A /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		CA000000000000000000000C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = tdc.compass-agent;
+				PRODUCT_MODULE_NAME = CompassAgent;
+				PRODUCT_NAME = "Compass Agent";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		CA000000000000000000000D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = tdc.compass-agent;
+				PRODUCT_MODULE_NAME = CompassAgent;
+				PRODUCT_NAME = "Compass Agent";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		CA000000000000000000000E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		CA000000000000000000000F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = NO;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		CA0000000000000000000027 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = tdc.compass-agent.tests;
+				PRODUCT_MODULE_NAME = CompassAgentTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Compass Agent.app/Contents/MacOS/Compass Agent";
+			};
+			name = Debug;
+		};
+		CA0000000000000000000028 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = tdc.compass-agent.tests;
+				PRODUCT_MODULE_NAME = CompassAgentTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Compass Agent.app/Contents/MacOS/Compass Agent";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		CA000000000000000000000A /* Build configuration list for PBXNativeTarget "Compass Agent" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CA000000000000000000000C /* Debug */,
+				CA000000000000000000000D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CA000000000000000000000B /* Build configuration list for PBXProject "compass-agent" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CA000000000000000000000E /* Debug */,
+				CA000000000000000000000F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CA0000000000000000000026 /* Build configuration list for PBXNativeTarget "CompassAgentTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CA0000000000000000000027 /* Debug */,
+				CA0000000000000000000028 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		CA0000000000000000000010 /* XCRemoteSwiftPackageReference "mlx-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/ml-explore/mlx-swift";
+			requirement = {
+				kind = upToNextMinorVersion;
+				minimumVersion = 0.33.1;
+			};
+		};
+		CA0000000000000000000011 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/ml-explore/mlx-swift-lm";
+			requirement = {
+				kind = upToNextMinorVersion;
+				minimumVersion = 3.33.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		CA0000000000000000000012 /* MLX */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CA0000000000000000000010 /* XCRemoteSwiftPackageReference "mlx-swift" */;
+			productName = MLX;
+		};
+		CA0000000000000000000013 /* MLXNN */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CA0000000000000000000010 /* XCRemoteSwiftPackageReference "mlx-swift" */;
+			productName = MLXNN;
+		};
+		CA0000000000000000000014 /* MLXOptimizers */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CA0000000000000000000010 /* XCRemoteSwiftPackageReference "mlx-swift" */;
+			productName = MLXOptimizers;
+		};
+		CA0000000000000000000015 /* MLXLMCommon */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CA0000000000000000000011 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
+			productName = MLXLMCommon;
+		};
+		CA0000000000000000000016 /* MLXLLM */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CA0000000000000000000011 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
+			productName = MLXLLM;
+		};
+		CA0000000000000000000017 /* MLXGuidedGeneration */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CA0000000000000000000011 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
+			productName = MLXGuidedGeneration;
+		};
+		CA0000000000000000000019 /* MLXScriptedLM */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CA0000000000000000000011 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
+			productName = MLXScriptedLM;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = CA0000000000000000000009 /* Project object */;
+}

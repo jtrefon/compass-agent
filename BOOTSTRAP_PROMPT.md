@@ -1,0 +1,39 @@
+# Bootstrap Prompt
+
+Paste the block below into a fresh AI coding session in `~/Projects/compass-agent` to implement the MVP. It is self-contained; the repo docs provide the detail.
+
+---
+
+> You are implementing **Compass Agent**, a new single-window, local-first agentic chat app for macOS 27+. This is a fresh repository — do **not** import architecture from `~/Projects/osx/osx-ide` (Compass IDE). Read `AGENTS.md`, `docs/ARCHITECTURE.md`, `docs/MVP_SCOPE.md`, `docs/DECISIONS.md`, and `docs/SECURITY.md` first; they are the contract.
+>
+> **Environment:** macOS 27.3+, Xcode 27.3+, Swift 6.4, Apple Silicon. Dependencies are already declared in `Package.swift`: upstream `mlx-swift 0.33.1` (`traits: []`) and `mlx-swift-lm 3.33.0`. Build with `./Scripts/build.sh`, test with `./Scripts/test.sh`.
+>
+> **Implement Phase 1 (vertical slice) then Phase 2 (core loop), in order. Do not skip ahead to out-of-scope features.**
+>
+> **Phase 1 — vertical slice**
+> 1. `Sources/App/CompassAgentApp.swift` + `AppContainer.swift`: single `WindowGroup` window, one `AppContainer`, explicit injection via `@Environment`. No singletons, no global `EventBus`.
+> 2. `Sources/Domain/`: `ChatMessage` (user/assistant/toolCall/toolResult), `ToolCall`, `ToolResult`, `PermissionTier`, `AgentSignal` (cooperative cancellation), and the `Tool` + `ModelProvider` protocols exactly as specified in `docs/ARCHITECTURE.md` (adapt only with a documented ADR update).
+> 3. `Sources/Inference/MLXModelProvider.swift`: implement using upstream `MLXLMCommon.ChatSession` and `ModelConfiguration` / `LLMModelFactory`. Pin one default chat model in `ModelCatalog.swift` (a 4B-class tool-capable MLX 4-bit checkpoint). Download on demand into `~/Library/Application Support/Compass Agent/models/`. Stream text deltas and structured `toolCalls` via `MLXGuidedGeneration` — **no regex or text tool-call parsing**. Unload on `DispatchSource.makeMemoryPressureSource(.warning)`; never unload on user Stop.
+> 4. `Sources/Tools/ReadFileTool.swift` + `PathContainment.swift`: canonical path containment with symlink resolution, bounded line-range reads, relative paths in output.
+> 5. `Sources/UI/`: single `ChatView` with message list, composer, Stop button, and visible tool-call/result rows. Use `DesignTokens.swift`; no AppKit hacks.
+> 6. `./Scripts/build.sh` succeeds cleanly; `./Scripts/test.sh` passes with `PathContainmentTests` and a `MLXScriptedLM`-based test of `ModelProvider` argument decoding (zero weight downloads).
+>
+> **Phase 2 — single agent loop**
+> 1. `Sources/Engine/AgentLoop.swift`: one `for iteration in 0..<12` loop calling `ModelProvider.stream`, committing assistant + tool messages, dispatching through `ToolExecutor`, stopping on no tool calls / cap / cancellation. No phases, graph, classifier, stall heuristics, or plan nodes.
+> 2. `Sources/Engine/ToolRegistry.swift` + `ToolExecutor.swift`: single choke point for JSON Schema validation, path containment, permission check, timeout via stored deadline, and result formatting. Serialize writes per normalized path.
+> 3. Implement `WriteFileTool`, `EditFileTool`, `SearchFilesTool` (bounded `rg -F`, relative paths, size/binary caps), and `RunCommandTool` (Phase 3 sandbox, stub until then).
+> 4. `Sources/Engine/ConversationStore.swift`: append-only JSONL in `Application Support/Compass Agent/conversations/`; atomic single-fd `O_APPEND | O_DSYNC`.
+> 5. `Prompts/system.md` + `tool-guidance.md`: keep total under 2,500 tokens; no per-phase variants, no legacy tool names.
+> 6. Weight-free Swift Testing suite using `MLXScriptedLM` that drives a 3-tool turn and asserts the resulting files on disk. Add `./Scripts/check-invariants.sh` enforcing the guardrails in `AGENTS.md`.
+>
+> **Rules for every change**
+> - Strict Swift 6 concurrency; no `@unchecked Sendable`; `actor` or `@MainActor` for all mutable state.
+> - Zero `static ... shared`, zero global event bus, zero `.ide/` writes, zero macOS < 27 branches.
+> - Every tool conforms to `Tool` and declares its own `JSONSchema` and `PermissionTier`; generated schema and runtime validation come from the same definition.
+> - No RAG, index, FAISS, editor, file tree, terminals UI, multi-provider settings, MCP, subagents, or tool-call text parsers.
+> - Update `AGENTS.md` and `docs/DECISIONS.md` in the same commit if you deviate from the architecture.
+> - Keep `./Scripts/build.sh` and `./Scripts/test.sh` green at every step; prefer small verifiable commits.
+>
+> Verified upstream API starting points in `mlx-swift-lm 3.33.0`: `ChatSession.streamDetails(to: [Chat.Message]) -> AsyncThrowingStream<Generation, Error>` emits `.chunk(String)`, `.reasoning(String)`, `.toolCall(ToolCall)`, and `.completed`; `MLXGuidedGeneration` provides grammar-constrained decoding. If you need to build MLX from source on a fresh Mac, install the Metal Toolchain first: `xcodebuild -downloadComponent MetalToolchain`.
+>
+> Implement Phase 1 step by step, keeping `./Scripts/build.sh` and `./Scripts/test.sh` green. Ask before adding any dependency beyond the two already declared in the Xcode project.
