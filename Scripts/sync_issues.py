@@ -136,21 +136,29 @@ def ensure_milestones(specs: list[dict]) -> dict[str, int]:
     existing = {m["title"]: m for m in json.loads(raw)} if raw else {}
     for version in sorted({s["version"] for s in specs}, key=semver_key):
         title = f"v{version}"
-        closed = all(s["status"] == "green" for s in specs if s["version"] == version)
         description = THEMES.get(version, f"Release {title}")
         if title in existing:
             milestone = existing[title]
-            if (milestone["state"] == "closed") != closed:
+            if milestone["state"] != "open":
                 gh("api", "-X", "PATCH", f"repos/{{owner}}/{{repo}}/milestones/{milestone['number']}",
-                   "-f", f"state={'closed' if closed else 'open'}")
+                   "-f", "state=open")
             continue
-        args = ["api", "repos/{owner}/{repo}/milestones", "-f", f"title={title}", "-f", f"description={description}"]
-        if closed:
-            args += ["-f", "state=closed"]
-        gh(*args)
+        gh("api", "repos/{owner}/{repo}/milestones", "-f", f"title={title}", "-f", f"description={description}")
         print(f"created milestone {title}")
     raw = gh("api", "repos/{owner}/{repo}/milestones?state=all&per_page=100")
     return {m["title"]: m["number"] for m in json.loads(raw)} if raw else {}
+
+
+def close_completed_milestones(specs: list[dict]) -> None:
+    for version in sorted({s["version"] for s in specs}, key=semver_key):
+        if not all(s["status"] == "green" for s in specs if s["version"] == version):
+            continue
+        raw = gh("api", "repos/{owner}/{repo}/milestones?state=open&per_page=100")
+        for milestone in json.loads(raw) if raw else []:
+            if milestone["title"] == f"v{version}":
+                gh("api", "-X", "PATCH", f"repos/{{owner}}/{{repo}}/milestones/{milestone['number']}",
+                   "-f", "state=closed")
+                print(f"closed milestone v{version}")
 
 
 def existing_issues() -> dict[str, dict]:
@@ -256,6 +264,7 @@ def main() -> int:
         for entry in entries[version]:
             link_sub_issue(epic_numbers[version], entry["number"])
 
+    close_completed_milestones(specs)
     print(f"sync-issues: {len(specs)} specs, {len(epic_numbers)} epics, {created} created, {updated} updated")
     return 0
 
