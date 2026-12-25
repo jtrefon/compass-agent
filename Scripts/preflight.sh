@@ -16,6 +16,8 @@ echo "== spec check =="
 ./Scripts/spec-check.sh --check
 echo "== context pack =="
 ./Scripts/context-pack.sh --check
+echo "== version =="
+./Scripts/version.sh check
 echo "== deps & secrets =="
 ./Scripts/deps-check.sh
 echo "== clone check =="

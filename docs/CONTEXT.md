@@ -29,7 +29,8 @@
 9. **Swift 6 strict concurrency.** Services that own mutable state are `actor` or `@MainActor`. No `@unchecked Sendable` escapes hatches without a written justification in [docs/DECISIONS.md](docs/DECISIONS.md).
 10. **Weight-free tests by default.** Engine tests use `MLXScriptedLM` or scripted providers (deterministic, no weights). No unit test requires downloading multi-GB weights or network access. Integration tests assert observable outcomes (files on disk, tool calls made, approvals requested), never internal string snapshots.
 11. **Spec first, traceable by construction.** Every behavior change gets a `specs/SPEC-NNN-*.md` with Given/When/Then ACs. Tests carry `// spec: SPEC-NNN-ACk` immediately above the test. Regenerate `docs/TRACEABILITY.md` and `docs/CONTEXT.md` with `./Scripts/spec-check.sh --write` and `./Scripts/context-pack.sh --write`. Do not edit generated docs by hand.
-12. **No untracked debt.** Dead code is either deleted or listed in `.outskirts-baseline.json` (which may only shrink). Coverage is a ratchet in `coverage-baseline.json` (may only improve). No `// cov:ignore` without a reason and SPEC/ADR reference. No silent bypasses.
+12. **Version is a contract.** `VERSION`, `MARKETING_VERSION` (Debug + Release), `CHANGELOG.md`, and the git tag `vX.Y.Z` move together via `./Scripts/version.sh` / `./Scripts/release.sh` (see `docs/VERSIONING.md`). Specs carry `Target-Version` and `Priority`; `./Scripts/sync-issues.sh` mirrors them to GitHub milestones/issues.
+13. **No untracked debt.** Dead code is either deleted or listed in `.outskirts-baseline.json` (which may only shrink). Coverage is a ratchet in `coverage-baseline.json` (may only improve). No `// cov:ignore` without a reason and SPEC/ADR reference. No silent bypasses.
 
 ## Layout
 
@@ -197,7 +198,7 @@ No `@unchecked Sendable` in MVP. If one becomes unavoidable, document why in `do
 
 ## 3. Active Specs and Acceptance Criteria
 
-### SPEC-000 — Spec-driven SDLC and anti-slop CI gates (`green`)
+### SPEC-000 — Spec-driven SDLC and anti-slop CI gates (`green` · v0.1.0 · P0)
 File: `specs/SPEC-000-sdlc.md`
 - SPEC-000-AC1 — Every acceptance criterion is traceable to a verifier
 - SPEC-000-AC2 — Generated context and traceability never drift
@@ -209,13 +210,13 @@ File: `specs/SPEC-000-sdlc.md`
 - SPEC-000-AC8 — Secrets and dependency drift are rejected
 - SPEC-000-AC9 — Local preflight mirrors CI
 
-### SPEC-001 — Path containment for all workspace file access (`green`)
+### SPEC-001 — Path containment for all workspace file access (`green` · v0.1.0 · P0)
 File: `specs/SPEC-001-path-containment.md`
 - SPEC-001-AC1 — Workspace-relative paths resolve inside the workspace
 - SPEC-001-AC2 — Absolute paths, parent traversal, and empty paths are rejected
 - SPEC-001-AC3 — Symlinks escaping the workspace are rejected
 
-### SPEC-002 — Tool execution choke point (`green`)
+### SPEC-002 — Tool execution choke point (`green` · v0.1.0 · P0)
 File: `specs/SPEC-002-tool-execution.md`
 - SPEC-002-AC1 — Valid calls execute and return structured results
 - SPEC-002-AC2 — Unknown tools, missing required fields, and unexpected fields are rejected
@@ -224,18 +225,170 @@ File: `specs/SPEC-002-tool-execution.md`
 - SPEC-002-AC5 — Long-running tools are cancelled at their declared timeout
 - SPEC-002-AC6 — A cancelled signal prevents execution
 
-### SPEC-003 — Single agent loop (`green`)
+### SPEC-003 — Single agent loop (`green` · v0.1.0 · P0)
 File: `specs/SPEC-003-agent-loop.md`
 - SPEC-003-AC1 — Tool calls execute in order and the loop finishes on a tool-free answer
 - SPEC-003-AC2 — The iteration cap is enforced
 - SPEC-003-AC3 — Cancellation stops the loop before further model or tool work
 - SPEC-003-AC4 — Iteration count is clamped to the hard maximum
 
-### SPEC-004 — Append-only JSONL conversation persistence (`green`)
+### SPEC-004 — Append-only JSONL conversation persistence (`green` · v0.1.0 · P0)
 File: `specs/SPEC-004-conversation-store.md`
 - SPEC-004-AC1 — Creating a conversation writes a header record
 - SPEC-004-AC2 — Messages append and reload losslessly in order
 - SPEC-004-AC3 — Files without a valid header are rejected
+
+### SPEC-005 — Local MLX model provider (`draft` · v0.2.0 · P0)
+File: `specs/SPEC-005-local-mlx-provider.md`
+- SPEC-005-AC1 — Load the pinned model into a ChatSession
+- SPEC-005-AC2 — Stream upstream generation events as ModelEvents
+- SPEC-005-AC3 — Stop cancels generation but keeps the model loaded
+- SPEC-005-AC4 — Memory pressure unloads the model and reloads transparently
+
+### SPEC-006 — Local model catalog and downloads (`draft` · v0.2.0 · P0)
+File: `specs/SPEC-006-model-catalog.md`
+- SPEC-006-AC1 — The default model spec is pinned and validated
+- SPEC-006-AC2 — Missing model files are downloaded with progress
+- SPEC-006-AC3 — Cached model works offline and corrupt files are re-fetched
+- SPEC-006-AC4 — Model storage never touches the workspace
+
+### SPEC-007 — Streaming chat experience (`draft` · v0.2.0 · P1)
+File: `specs/SPEC-007-streaming-chat-ux.md`
+- SPEC-007-AC1 — Streaming text updates in place
+- SPEC-007-AC2 — Reasoning is rendered separately from the answer
+- SPEC-007-AC3 — Stop cancels, preserves partial output, and re-enables input
+- SPEC-007-AC4 — Provider errors are recoverable
+
+### SPEC-008 — Workspace write and edit tools (`draft` · v0.3.0 · P0)
+File: `specs/SPEC-008-write-edit-tools.md`
+- SPEC-008-AC1 — `write` creates or replaces a file atomically
+- SPEC-008-AC2 — `edit` requires a unique exact match
+- SPEC-008-AC3 — Concurrent writes to one path are serialized
+- SPEC-008-AC4 — Oversized and binary targets are rejected
+
+### SPEC-009 — Workspace search tool (`draft` · v0.3.0 · P0)
+File: `specs/SPEC-009-search-tool.md`
+- SPEC-009-AC1 — Literal search returns bounded relative results
+- SPEC-009-AC2 — Regex mode is explicit and invalid patterns return errors
+- SPEC-009-AC3 — Noise directories and binary/long lines are excluded
+- SPEC-009-AC4 — Timeout and cancellation terminate the search process
+
+### SPEC-010 — Guided structured tool calling (`draft` · v0.3.0 · P0)
+File: `specs/SPEC-010-guided-tool-calling.md`
+- SPEC-010-AC1 — Tool schemas compile into the guided-decoding grammar
+- SPEC-010-AC2 — Only declared tools and valid arguments reach the executor
+- SPEC-010-AC3 — No free-text tool-call parser exists in the codebase
+- SPEC-010-AC4 — Tool-call format is selected per model
+
+### SPEC-011 — Conversation auto-save and restore (`draft` · v0.3.0 · P1)
+File: `specs/SPEC-011-conversation-wiring.md`
+- SPEC-011-AC1 — First send creates a persisted conversation
+- SPEC-011-AC2 — Every committed message is appended exactly once
+- SPEC-011-AC3 — Relaunch restores the most recent conversation
+- SPEC-011-AC4 — A corrupt trailing record does not lose prior history
+
+### SPEC-012 — Sandboxed shell tool (`draft` · v0.4.0 · P0)
+File: `specs/SPEC-012-sandboxed-shell-tool.md`
+- SPEC-012-AC1 — Unapproved shell calls never spawn a process
+- SPEC-012-AC2 — Approved commands run under a generated sandbox profile
+- SPEC-012-AC3 — Host secrets are stripped from the child environment
+- SPEC-012-AC4 — Timeout and cancel kill the whole process group
+- SPEC-012-AC5 — Non-zero exit returns structured failure
+
+### SPEC-013 — Permission policy and approval UI (`draft` · v0.4.0 · P0)
+File: `specs/SPEC-013-permission-policy.md`
+- SPEC-013-AC1 — Tier policy is enforced centrally
+- SPEC-013-AC2 — Approval UI shows exact intent with safe defaults
+- SPEC-013-AC3 — Every approval decision is audited
+- SPEC-013-AC4 — Workspace-write toggle is scoped and reset
+
+### SPEC-014 — Workspace picker and recent workspaces (`draft` · v0.4.0 · P1)
+File: `specs/SPEC-014-workspace-picker.md`
+- SPEC-014-AC1 — Choosing a folder sets the active workspace
+- SPEC-014-AC2 — Recent workspaces persist in Application Support
+- SPEC-014-AC3 — Switching workspace isolates conversations
+
+### SPEC-015 — Conversation history sidebar (`draft` · v0.4.0 · P2)
+File: `specs/SPEC-015-conversation-history-ui.md`
+- SPEC-015-AC1 — Sidebar lists conversations newest first
+- SPEC-015-AC2 — Selecting a conversation loads its transcript
+- SPEC-015-AC3 — Deleting a conversation requires confirmation and removes its file
+- SPEC-015-AC4 — Empty and error states are explicit
+
+### SPEC-016 — Packaging, signing, and notarization (`draft` · v0.5.0 · P1)
+File: `specs/SPEC-016-packaging-signing.md`
+- SPEC-016-AC1 — Release archive is signed with hardened runtime
+- SPEC-016-AC2 — Notarization and stapling succeed
+- SPEC-016-AC3 — DMG and checksum match the release version
+- SPEC-016-AC4 — Release credentials never live in the repository
+
+### SPEC-017 — Trace and diagnostics viewer (`draft` · v0.5.0 · P2)
+File: `specs/SPEC-017-diagnostics-viewer.md`
+- SPEC-017-AC1 — Viewer lists recent trace events with filters
+- SPEC-017-AC2 — Export produces a redacted bundle
+- SPEC-017-AC3 — Trace storage is bounded
+
+### SPEC-018 — Accessibility and keyboard-first UX (`draft` · v0.5.0 · P1)
+File: `specs/SPEC-018-accessibility-keyboard.md`
+- SPEC-018-AC1 — Interactive controls expose accessibility labels and identifiers
+- SPEC-018-AC2 — Core keyboard shortcuts work and are documented
+- SPEC-018-AC3 — System accessibility settings are respected
+- SPEC-018-AC4 — Text and status colors meet WCAG AA
+
+### SPEC-019 — Remote OpenAI-compatible model provider (`draft` · v0.6.0 · P1)
+File: `specs/SPEC-019-remote-provider.md`
+- SPEC-019-AC1 — Remote provider streams text and tool calls through ModelProvider
+- SPEC-019-AC2 — API keys live in Keychain only
+- SPEC-019-AC3 — Provider choice is per conversation and offline-safe
+- SPEC-019-AC4 — Transport errors and cancellation are handled
+
+### SPEC-020 — Project instructions and context compaction (`draft` · v0.6.0 · P0)
+File: `specs/SPEC-020-project-instructions.md`
+- SPEC-020-AC1 — Workspace instruction files are discovered and injected deterministically
+- SPEC-020-AC2 — Pinned rules persist per workspace
+- SPEC-020-AC3 — Long transcripts compact without breaking tool pairs
+- SPEC-020-AC4 — Compaction records persist and replay
+
+### SPEC-021 — MCP client and tool integration (`draft` · v0.6.0 · P0)
+File: `specs/SPEC-021-mcp-client.md`
+- SPEC-021-AC1 — Stdio MCP servers connect and expose tools
+- SPEC-021-AC2 — MCP tool calls use the standard execution choke point
+- SPEC-021-AC3 — Server failure is isolated and recoverable
+- SPEC-021-AC4 — Server environment is explicit and secret-safe
+
+### SPEC-022 — Checkpointed edits and turn undo (`draft` · v0.7.0 · P0)
+File: `specs/SPEC-022-checkpointed-edits.md`
+- SPEC-022-AC1 — Mutating file tools snapshot affected files before changing them
+- SPEC-022-AC2 — Undo restores the workspace to the checkpoint
+- SPEC-022-AC3 — Snapshots are bounded and cleaned up
+- SPEC-022-AC4 — Shell side effects are surfaced as non-revertible
+
+### SPEC-023 — Performance budgets and benchmarks (`draft` · v0.7.0 · P1)
+File: `specs/SPEC-023-performance-budgets.md`
+- SPEC-023-AC1 — A Release benchmark run records the core metrics
+- SPEC-023-AC2 — Published budgets are reproducible
+- SPEC-023-AC3 — Regressions block release
+- SPEC-023-AC4 — Memory guard holds under load
+
+### SPEC-024 — Privacy-preserving telemetry (`draft` · v0.7.0 · P1)
+File: `specs/SPEC-024-privacy-telemetry.md`
+- SPEC-024-AC1 — Telemetry is off by default and opt-in is explicit
+- SPEC-024-AC2 — Telemetry events contain no content or identifiers
+- SPEC-024-AC3 — Local trace works fully offline
+- SPEC-024-AC4 — Disabling telemetry removes queued data and stops traffic
+
+### SPEC-025 — Parallel tool execution and subagents (`draft` · v0.8.0 · P2)
+File: `specs/SPEC-025-subagents.md`
+- SPEC-025-AC1 — Read-only tools may execute concurrently up to a cap
+- SPEC-025-AC2 — Mutating tools remain serialized per path
+- SPEC-025-AC3 — Subagent permissions only narrow
+- SPEC-025-AC4 — Shared budgets are enforced
+
+### SPEC-026 — Curated project memory (`draft` · v0.8.0 · P2)
+File: `specs/SPEC-026-project-memory.md`
+- SPEC-026-AC1 — Users and the model can save a note explicitly
+- SPEC-026-AC2 — Only selected notes enter the prompt
+- SPEC-026-AC3 — Notes are editable, deletable, and local-only
 
 ## 4. Architecture Decision Records
 
@@ -256,6 +409,7 @@ File: `specs/SPEC-004-conversation-store.md`
 
 ## 5. Toolchain and Dependencies
 
+- project version: `0.1.0`
 - macOS 27.0+, Xcode 27.3+, Swift 6.4, Apple Silicon only
 - First-time setup: `xcodebuild -downloadComponent MetalToolchain`
 

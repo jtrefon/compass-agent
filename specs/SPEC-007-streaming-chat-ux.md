@@ -1,0 +1,60 @@
+---
+ID: SPEC-007
+Title: Streaming chat experience
+Status: draft
+Owner: "@jack"
+Created: 2026-12-25
+Verified: TBD
+Target-Version: 0.2.0
+Priority: P1
+ADRs: ADR-008, ADR-014
+---
+
+# SPEC-007 — Streaming chat experience
+
+## Context
+
+The single window must feel responsive: user input appears immediately, assistant text streams, reasoning is visible but separate, and Stop always leaves the UI in a consistent state.
+
+## Behavior
+
+### SPEC-007-AC1 — Streaming text updates in place
+
+**Given** an empty conversation  
+**When** the user sends a message and the provider streams deltas  
+**Then** the user bubble appears immediately and a single assistant bubble grows with each delta until committed.
+
+**Verified-By:** test
+
+### SPEC-007-AC2 — Reasoning is rendered separately from the answer
+
+**Given** a model emitting reasoning and answer channels  
+**When** the response streams  
+**Then** reasoning appears in a distinct collapsible region and never appears in the final committed message content.
+
+**Verified-By:** test
+
+### SPEC-007-AC3 — Stop cancels, preserves partial output, and re-enables input
+
+**Given** a generation in progress  
+**When** the user presses Stop  
+**Then** the run cancels, partial assistant text is retained and marked stopped, and the composer accepts a new message.
+
+**Verified-By:** test
+
+### SPEC-007-AC4 — Provider errors are recoverable
+
+**Given** a provider failure  
+**When** the stream ends with an error  
+**Then** an inline error with retry appears, `isSending` returns to false, and no half-committed assistant message remains.
+
+**Verified-By:** test
+
+## Out of scope
+
+- Multi-conversation tabs (see SPEC-015).
+- Markdown editing or rich text input.
+
+## Notes
+
+View model state transitions are tested directly; SwiftUI rendering is covered by the UI test target.

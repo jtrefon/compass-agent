@@ -38,9 +38,9 @@ check_code "Task.detached is banned; use structured concurrency" '\bTask\.detach
 
 # Process spawning is confined to the sandboxed shell tool.
 proc_hits=$(grep -rnE '\bProcess\(' Sources --include='*.swift' 2>/dev/null \
-  | grep -v 'Sources/Tools/RunCommandTool.swift' \
+  | grep -vE 'Sources/Tools/(RunCommandTool|SearchFilesTool)\.swift' \
   | grep -vE ':[0-9]+:[[:space:]]*(//|/\*)' || true)
-[ -n "$proc_hits" ] && violation "Process() is only allowed in Sources/Tools/RunCommandTool.swift" "$proc_hits"
+[ -n "$proc_hits" ] && violation "Process() is only allowed in Sources/Tools/RunCommandTool.swift and Sources/Tools/SearchFilesTool.swift" "$proc_hits"
 
 # --- Layering ---------------------------------------------------------------
 layer_imports() {

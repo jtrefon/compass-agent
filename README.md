@@ -39,6 +39,7 @@ Verified on macOS 27.3.1 / Xcode 27.3 / Swift 6.4.4.
 
 ## Start here
 
+0. [ROADMAP.md](ROADMAP.md) — versioned plan (0.1.0 → 1.0.0), competitive position, [docs/FEATURES.md](docs/FEATURES.md)
 1. [AGENTS.md](AGENTS.md) — invariants and workflow entry point
 2. [docs/CONTEXT.md](docs/CONTEXT.md) — generated single-file context pack (start every AI/human session here)
 3. [docs/WORKFLOW.md](docs/WORKFLOW.md) — spec → red → green → harden → ship SDLC
@@ -47,7 +48,8 @@ Verified on macOS 27.3.1 / Xcode 27.3 / Swift 6.4.4.
 6. [specs/](specs/) — behavior specs and acceptance criteria; [docs/TRACEABILITY.md](docs/TRACEABILITY.md) is their generated matrix
 7. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/MVP_SCOPE.md](docs/MVP_SCOPE.md) · [docs/DECISIONS.md](docs/DECISIONS.md) · [docs/SECURITY.md](docs/SECURITY.md)
 8. [docs/BORROW_FROM_COMPASS.md](docs/BORROW_FROM_COMPASS.md) — what (not) to port from `~/Projects/osx/osx-ide`
-9. [BOOTSTRAP_PROMPT.md](BOOTSTRAP_PROMPT.md) — ready-to-run prompt for Phase 1
+9. [docs/VERSIONING.md](docs/VERSIONING.md) — SemVer rules, release process, GitHub milestone/issue linkage
+10. [BOOTSTRAP_PROMPT.md](BOOTSTRAP_PROMPT.md) — ready-to-run prompt for Phase 1
 
 ## Relationship to Compass IDE
 

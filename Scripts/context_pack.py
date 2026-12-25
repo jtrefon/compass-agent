@@ -22,7 +22,10 @@ def specs_summary() -> str:
         fm = re.match(r"^---\n(.*?)\n---\n", text, re.DOTALL)
         fields = dict(re.findall(r"^([A-Za-z-]+):\s*(.+)$", fm.group(1) if fm else "", re.MULTILINE))
         acs = re.findall(r"^###\s+(SPEC-\d{3}-AC\d+)\s+—\s+(.+)$", text, re.MULTILINE)
-        lines.append(f"### {fields.get('ID', '?')} — {fields.get('Title', path.stem)} (`{fields.get('Status', '?')}`)")
+        lines.append(
+            f"### {fields.get('ID', '?')} — {fields.get('Title', path.stem)} "
+            f"(`{fields.get('Status', '?')}` · v{fields.get('Target-Version', '?')} · {fields.get('Priority', '?')})"
+        )
         lines.append(f"File: `specs/{path.name}`")
         for ac_id, title in acs:
             lines.append(f"- {ac_id} — {title.strip()}")
@@ -85,6 +88,7 @@ def build() -> str:
 
 ## 5. Toolchain and Dependencies
 
+- project version: `{read('VERSION')}`
 - macOS 27.0+, Xcode 27.3+, Swift 6.4, Apple Silicon only
 - First-time setup: `xcodebuild -downloadComponent MetalToolchain`
 

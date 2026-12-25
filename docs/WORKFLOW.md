@@ -29,6 +29,7 @@ A change is done only when all of these hold:
 3. `./Scripts/context-pack.sh --write` run if architecture, specs, ADRs, or pins changed.
 4. No new `outskirts:ignore`, `cov:ignore`, or baseline entries (or an ADR explains why).
 5. If an architectural decision changed, an ADR is added to `docs/DECISIONS.md` and referenced from the spec.
+6. Spec front matter has `Target-Version` + `Priority`; run `./Scripts/sync-issues.sh` when specs are added or change version/priority. Releases go through `./Scripts/release.sh` (see `docs/VERSIONING.md`).
 
 ## The gate pipeline (fast → slow)
 

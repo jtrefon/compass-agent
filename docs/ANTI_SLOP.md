@@ -13,7 +13,7 @@ AI-generated code fails in predictable ways: duplicated implementations with ren
 | Formatting drift | SwiftFormat `--lint` | Zero diffs. | `.swiftformat` |
 | Compiler warnings | xcodebuild | `SWIFT_TREAT_WARNINGS_AS_ERRORS = YES`, Swift 6 strict concurrency | `project.pbxproj` |
 | Crash-prone / unsound Swift | `guardrails.sh` | Banned: `@unchecked Sendable`, `nonisolated(unsafe)`, `unsafeBitCast`, `unsafeDowncast`, pointer APIs, `Task.detached` | `Scripts/guardrails.sh` |
-| Architecture erosion | `guardrails.sh` | Layering (Domain ↛ SwiftUI/AppKit/MLX, Engine ↛ UI/MLX, …), no singletons, no EventBus, no `.ide/`, `Process()` only in `RunCommandTool` | `Scripts/guardrails.sh` |
+| Architecture erosion | `guardrails.sh` | Layering (Domain ↛ SwiftUI/AppKit/MLX, Engine ↛ UI/MLX, …), no singletons, no EventBus, no `.ide/`, `Process()` only in `RunCommandTool` / `SearchFilesTool` | `Scripts/guardrails.sh` |
 | Legacy resurrection | `guardrails.sh` | Banned identifiers: `OrchestrationGraph`, `ToolLoopHandler`, `ToolAliasRegistry`, `RequestClassifier`, `MissionControl`, `ToolMarkupStripper`, `FAISS`, `VectorStore` | `Scripts/guardrails.sh` |
 | Spec/test drift | `spec-check.sh` | Every AC verified; every `// spec:` valid; `docs/TRACEABILITY.md` byte-exact | `Scripts/spec_check.py` |
 | Stale context/docs | `context-pack.sh --check` | `docs/CONTEXT.md` byte-exact | `Scripts/context_pack.py` |

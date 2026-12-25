@@ -4,7 +4,9 @@ Title: Short behavior title
 Status: draft
 Owner: "@owner"
 Created: YYYY-MM-DD
-Verified: YYYY-MM-DD
+Verified: TBD
+Target-Version: X.Y.Z
+Priority: P0
 ADRs: ADR-NNN
 ---
 

@@ -5,6 +5,8 @@ Status: green
 Owner: "@jack"
 Created: 2026-12-25
 Verified: 2026-12-25
+Target-Version: 0.1.0
+Priority: P0
 ADRs: ADR-007
 ---
 
