@@ -1,5 +1,9 @@
 # Compass Agent
 
+[![CI](https://github.com/jtrefon/compass-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/jtrefon/compass-agent/actions/workflows/ci.yml)
+[![Release](https://github.com/jtrefon/compass-agent/actions/workflows/release.yml/badge.svg)](https://github.com/jtrefon/compass-agent/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A single-window, local-first agentic chat app for macOS 27+. No editor, no IDE, no RAG, no legacy compatibility.
 
 **Status: bootstrap** — architecture, contracts, docs, and build scaffold are in place; implementation proceeds via [BOOTSTRAP_PROMPT.md](BOOTSTRAP_PROMPT.md).
