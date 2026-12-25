@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  OUTSKIRTS_VERSION: 3.35.0
+  OUTSKIRTS_SHA256: 0fc207bf4157853e7a95517f11db70c6957285af2116dd7fa9d0f6979fb10c00
+
+jobs:
+  static:
+    name: Static gates (lint, spec, context, deps, clones)
+    runs-on: xcode-27
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install static analysis tools
+        run: brew install swiftlint swiftformat pmd gitleaks
+
+      - run: ./Scripts/guardrails.sh
+      - run: ./Scripts/lint.sh
+      - run: ./Scripts/spec-check.sh
+      - run: ./Scripts/context-pack.sh
+      - run: ./Scripts/deps-check.sh
+      - run: ./Scripts/clone-check.sh
+
+  red-green:
+    name: Test-first history check
+    if: github.event_name == 'pull_request'
+    runs-on: xcode-27
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - run: ./Scripts/red-green.sh "origin/${{ github.base_ref }}" HEAD
+
+  build-test:
+    name: Build, tests, coverage ratchet, dead code
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dead-code analyzer (outskirts, pinned + checksum)
+        run: |
+          mkdir -p "$HOME/.local/bin" .tools
+          curl -fsSL -o .tools/outskirts.tar.gz \
+            "https://github.com/tiny-earth-moon/outskirts/releases/download/${OUTSKIRTS_VERSION}/outskirts-${OUTSKIRTS_VERSION}-macos-arm64.tar.gz"
+          echo "${OUTSKIRTS_SHA256}  .tools/outskirts.tar.gz" | shasum -a 256 -c -
+          tar xzf .tools/outskirts.tar.gz -C .tools
+          cp ".tools/outskirts-${OUTSKIRTS_VERSION}-macos-arm64/outskirts" "$HOME/.local/bin/outskirts"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Ensure Metal Toolchain (required to compile MLX shaders)
+        run: xcodebuild -downloadComponent MetalToolchain
+
+      - name: Build (Swift 6 strict concurrency, warnings as errors)
+        run: ./Scripts/build.sh
+
+      - name: Tests + coverage ratchet
+        run: ./Scripts/coverage.sh
+
+      - name: Dead code (outskirts, strict baseline)
+        run: ./Scripts/dead-code.sh --skip-build

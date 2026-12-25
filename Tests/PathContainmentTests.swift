@@ -1,34 +1,47 @@
+@testable import CompassAgent
 import Foundation
 import Testing
-@testable import CompassAgent
 
 @Suite("PathContainment")
 struct PathContainmentTests {
-    private let root: URL = {
+    private func makeRoot() throws -> URL {
         let base = FileManager.default.temporaryDirectory
             .appendingPathComponent("compass-agent-path-tests-\(UUID().uuidString)", isDirectory: true)
-        try! FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
         return base
-    }()
+    }
 
+    // spec: SPEC-001-AC1
     @Test("accepts workspace-relative paths")
     func acceptsRelativePaths() throws {
+        let root = try makeRoot()
         let containment = PathContainment(workspaceRoot: root)
         let resolved = try containment.resolve("Sources/App/AppContainer.swift")
         #expect(resolved.path == root.appendingPathComponent("Sources/App/AppContainer.swift").path)
         #expect(containment.relativePath(for: resolved) == "Sources/App/AppContainer.swift")
     }
 
+    // spec: SPEC-001-AC2
     @Test("rejects absolute paths and parent traversal")
-    func rejectsEscapes() {
+    func rejectsEscapes() throws {
+        let root = try makeRoot()
         let containment = PathContainment(workspaceRoot: root)
-        #expect(throws: ToolError.self) { try containment.resolve("/etc/passwd") }
+        do {
+            _ = try containment.resolve("/etc/passwd")
+            Issue.record("expected absolute path rejection")
+        } catch let error as ToolError {
+            #expect(error.errorDescription?.contains("escapes workspace") == true)
+        } catch {
+            Issue.record("unexpected error: \(error)")
+        }
         #expect(throws: ToolError.self) { try containment.resolve("../../etc/passwd") }
         #expect(throws: ToolError.self) { try containment.resolve("") }
     }
 
+    // spec: SPEC-001-AC3
     @Test("rejects symlinks pointing outside the workspace")
     func rejectsSymlinkEscape() throws {
+        let root = try makeRoot()
         let outside = root.deletingLastPathComponent()
             .appendingPathComponent("compass-agent-outside-\(UUID().uuidString)")
         try Data("secret".utf8).write(to: outside)

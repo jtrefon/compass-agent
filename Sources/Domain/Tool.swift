@@ -9,8 +9,6 @@ protocol Tool: Sendable {
     static var schema: JSONSchema { get }
     static var timeout: Duration { get }
 
-    init(workspaceRoot: URL)
-
     func run(arguments: [String: JSONValue], signal: AgentSignal) async throws -> ToolResultPayload
 }
 
@@ -43,11 +41,11 @@ enum ToolError: Error, LocalizedError, Sendable {
 
     var errorDescription: String? {
         switch self {
-        case .invalidArguments(let detail): "Invalid tool arguments: \(detail)"
-        case .pathEscapesWorkspace(let path): "Path escapes workspace: \(path)"
-        case .timedOut(let duration): "Tool timed out after \(duration)"
+        case let .invalidArguments(detail): "Invalid tool arguments: \(detail)"
+        case let .pathEscapesWorkspace(path): "Path escapes workspace: \(path)"
+        case let .timedOut(duration): "Tool timed out after \(duration)"
         case .cancelled: "Tool cancelled"
-        case .executionFailed(let detail): "Tool failed: \(detail)"
+        case let .executionFailed(detail): "Tool failed: \(detail)"
         }
     }
 }

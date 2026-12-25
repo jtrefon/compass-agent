@@ -63,11 +63,11 @@ enum ModelEvent: Sendable {
 
 protocol Tool: Sendable {
     static var name: String { get }
+    static var description: String { get }
     static var tier: PermissionTier { get }
     static var schema: JSONSchema { get }
     static var timeout: Duration { get }
-    init(workspaceRoot: URL)
-    func run(arguments: [String: JSONValue], signal: AgentSignal) async throws -> ToolResult
+    func run(arguments: [String: JSONValue], signal: AgentSignal) async throws -> ToolResultPayload
 }
 
 enum PermissionTier: String, Sendable {

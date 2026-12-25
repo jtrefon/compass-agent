@@ -1,6 +1,8 @@
 # AGENTS.md — Engineering Invariants
 
 > Read this before writing code. This file is short on purpose and is the single source of truth for architecture rules. Update it in the same commit as any architectural change.
+>
+> **Workflow:** every behavior change starts as a spec in `specs/` (ACs `SPEC-NNN-ACk`), lands test-first (red → green), and passes `./Scripts/preflight.sh`. Full process: `docs/WORKFLOW.md`; gates: `docs/ANTI_SLOP.md`; coverage: `docs/COVERAGE_POLICY.md`; context pack: `docs/CONTEXT.md`. Commit subjects are conventional and `feat:`/`fix:` require a `Spec: SPEC-NNN` trailer.
 
 ## Product boundary
 
@@ -17,7 +19,9 @@
 7. **State in Application Support.** Conversations, traces, and model weights live under `~/Library/Application Support/Compass Agent/`. Never write `.ide/` or any state directory into a user's project. Workspace files change only through explicit tool calls.
 8. **macOS 27+ only.** No backwards-compatibility shims, no `#available` branches for older OS, no x86_64, no legacy session decoders, no tool-name aliases.
 9. **Swift 6 strict concurrency.** Services that own mutable state are `actor` or `@MainActor`. No `@unchecked Sendable` escapes hatches without a written justification in [docs/DECISIONS.md](docs/DECISIONS.md).
-10. **Weight-free tests by default.** Engine tests use `MLXScriptedLM` (deterministic scripted tokenizer + model). No test requires downloading multi-GB weights or network access. Integration tests assert observable outcomes (files on disk, tool calls made, approvals requested), never internal string snapshots.
+10. **Weight-free tests by default.** Engine tests use `MLXScriptedLM` or scripted providers (deterministic, no weights). No unit test requires downloading multi-GB weights or network access. Integration tests assert observable outcomes (files on disk, tool calls made, approvals requested), never internal string snapshots.
+11. **Spec first, traceable by construction.** Every behavior change gets a `specs/SPEC-NNN-*.md` with Given/When/Then ACs. Tests carry `// spec: SPEC-NNN-ACk` immediately above the test. Regenerate `docs/TRACEABILITY.md` and `docs/CONTEXT.md` with `./Scripts/spec-check.sh --write` and `./Scripts/context-pack.sh --write`. Do not edit generated docs by hand.
+12. **No untracked debt.** Dead code is either deleted or listed in `.outskirts-baseline.json` (which may only shrink). Coverage is a ratchet in `coverage-baseline.json` (may only improve). No `// cov:ignore` without a reason and SPEC/ADR reference. No silent bypasses.
 
 ## Layout
 

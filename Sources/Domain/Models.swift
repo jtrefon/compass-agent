@@ -13,20 +13,20 @@ enum JSONValue: Codable, Sendable, Equatable {
     case object([String: JSONValue])
 
     var stringValue: String? {
-        if case .string(let value) = self { return value }
+        if case let .string(value) = self { return value }
         return nil
     }
 
     var intValue: Int? {
         switch self {
-        case .int(let value): return value
-        case .double(let value) where value.rounded() == value: return Int(value)
-        default: return nil
+        case let .int(value): value
+        case let .double(value) where value.rounded() == value: Int(value)
+        default: nil
         }
     }
 
     var objectValue: [String: JSONValue]? {
-        if case .object(let value) = self { return value }
+        if case let .object(value) = self { return value }
         return nil
     }
 }
@@ -40,7 +40,7 @@ struct JSONSchema: Codable, Sendable, Equatable {
     struct Property: Codable, Sendable, Equatable {
         var type: String
         var description: String
-        var enumValues: [String]? = nil
+        var enumValues: [String]?
     }
 }
 
@@ -126,7 +126,6 @@ actor CancellationFlag {
     var isCancelled: Bool { cancelled }
 
     func cancel() { cancelled = true }
-    func reset() { cancelled = false }
 }
 
 struct AgentSignal: Sendable {

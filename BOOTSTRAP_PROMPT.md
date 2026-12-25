@@ -4,9 +4,11 @@ Paste the block below into a fresh AI coding session in `~/Projects/compass-agen
 
 ---
 
-> You are implementing **Compass Agent**, a new single-window, local-first agentic chat app for macOS 27+. This is a fresh repository — do **not** import architecture from `~/Projects/osx/osx-ide` (Compass IDE). Read `AGENTS.md`, `docs/ARCHITECTURE.md`, `docs/MVP_SCOPE.md`, `docs/DECISIONS.md`, and `docs/SECURITY.md` first; they are the contract.
+> You are implementing **Compass Agent**, a new single-window, local-first agentic chat app for macOS 27+. This is a fresh repository — do **not** import architecture from `~/Projects/osx/osx-ide` (Compass IDE). Read `AGENTS.md` and `docs/CONTEXT.md` first; they are the contract. Then read the target spec and the ADRs it cites.
 >
-> **Environment:** macOS 27.3+, Xcode 27.3+, Swift 6.4, Apple Silicon. Dependencies are already declared in `Package.swift`: upstream `mlx-swift 0.33.1` (`traits: []`) and `mlx-swift-lm 3.33.0`. Build with `./Scripts/build.sh`, test with `./Scripts/test.sh`.
+> **Environment:** macOS 27.3+, Xcode 27.3+, Swift 6.4, Apple Silicon. Dependencies are already resolved in the Xcode project: upstream `mlx-swift 0.33.1` and `mlx-swift-lm 3.33.0` (no vendored fork). All gates: `./Scripts/preflight.sh`. Fast gates: `./Scripts/preflight.sh --fast`. Run `./Scripts/install-hooks.sh` first.
+>
+> **SDLC rules (enforced by CI):** every behavior change starts with a spec in `specs/SPEC-NNN-*.md` containing Given/When/Then ACs (`SPEC-NNN-ACk`) and `**Verified-By:** test`. The first commit(s) add the spec (`Status: red`) and failing tests annotated `// spec: SPEC-NNN-ACk`; the next commit(s) implement until green and update the spec to `Status: green` with today's `Verified:` date. Conventional commit subjects; `feat:`/`fix:` need a `Spec: SPEC-NNN` trailer. Regenerate `docs/TRACEABILITY.md` (`./Scripts/spec-check.sh --write`) and `docs/CONTEXT.md` (`./Scripts/context-pack.sh --write`). No new dead code (outskirts), no clones (PMD CPD), no `cov:ignore` without reason+SPEC/ADR, no `outskirts:ignore`, no baselines added silently.
 >
 > **Implement Phase 1 (vertical slice) then Phase 2 (core loop), in order. Do not skip ahead to out-of-scope features.**
 >

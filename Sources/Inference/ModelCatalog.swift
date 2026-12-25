@@ -5,7 +5,7 @@ enum ModelCatalog {
     static let `default` = ModelSpec(
         id: "mlx-community/Qwen3.5-4B-MLX-4bit",
         displayName: "Qwen3.5 4B (4-bit)",
-        contextLength: 32_768,
+        contextLength: 32768,
         toolCallFormat: "qwen3"
     )
 

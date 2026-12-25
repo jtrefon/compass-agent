@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "phaseFloor": 0.55,
+  "covIgnoreCount": 0,
+  "overall": {
+    "covered": 552,
+    "executable": 840,
+    "ratio": 0.6571
+  },
+  "files": {
+    "Sources/App/AppContainer.swift": {
+      "covered": 36,
+      "executable": 40,
+      "ratio": 0.9
+    },
+    "Sources/App/CompassAgentApp.swift": {
+      "covered": 15,
+      "executable": 15,
+      "ratio": 1.0
+    },
+    "Sources/Domain/Models.swift": {
+      "covered": 33,
+      "executable": 49,
+      "ratio": 0.6735
+    },
+    "Sources/Domain/Tool.swift": {
+      "covered": 12,
+      "executable": 15,
+      "ratio": 0.8
+    },
+    "Sources/Engine/AgentLoop.swift": {
+      "covered": 48,
+      "executable": 48,
+      "ratio": 1.0
+    },
+    "Sources/Engine/ConversationStore.swift": {
+      "covered": 55,
+      "executable": 57,
+      "ratio": 0.9649
+    },
+    "Sources/Engine/ModelProvider.swift": {
+      "covered": 0,
+      "executable": 6,
+      "ratio": 0.0
+    },
+    "Sources/Engine/ToolExecutor.swift": {
+      "covered": 116,
+      "executable": 126,
+      "ratio": 0.9206
+    },
+    "Sources/Engine/ToolRegistry.swift": {
+      "covered": 30,
+      "executable": 31,
+      "ratio": 0.9677
+    },
+    "Sources/Inference/MLXModelProvider.swift": {
+      "covered": 3,
+      "executable": 30,
+      "ratio": 0.1
+    },
+    "Sources/Inference/ModelCatalog.swift": {
+      "covered": 0,
+      "executable": 5,
+      "ratio": 0.0
+    },
+    "Sources/Inference/PromptCatalog.swift": {
+      "covered": 0,
+      "executable": 10,
+      "ratio": 0.0
+    },
+    "Sources/Support/AppSupport.swift": {
+      "covered": 7,
+      "executable": 7,
+      "ratio": 1.0
+    },
+    "Sources/Support/ApprovalController.swift": {
+      "covered": 12,
+      "executable": 12,
+      "ratio": 1.0
+    },
+    "Sources/Support/Diagnostics.swift": {
+      "covered": 7,
+      "executable": 25,
+      "ratio": 0.28
+    },
+    "Sources/Support/ProcessSandbox.swift": {
+      "covered": 0,
+      "executable": 27,
+      "ratio": 0.0
+    },
+    "Sources/Tools/PathContainment.swift": {
+      "covered": 30,
+      "executable": 31,
+      "ratio": 0.9677
+    },
+    "Sources/Tools/ReadFileTool.swift": {
+      "covered": 28,
+      "executable": 32,
+      "ratio": 0.875
+    },
+    "Sources/UI/ChatView.swift": {
+      "covered": 114,
+      "executable": 217,
+      "ratio": 0.5253
+    },
+    "Sources/UI/ChatViewModel.swift": {
+      "covered": 6,
+      "executable": 57,
+      "ratio": 0.1053
+    }
+  }
+}

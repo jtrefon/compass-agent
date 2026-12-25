@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://outskirts.dev/schemas/config-v2.json
+version: 2
+
+project:
+  path: compass-agent.xcodeproj
+  schemes:
+  - compass-agent
+
+report:
+  format: github-actions
+  strict: true
+
+baseline:
+  path: .outskirts-baseline.json
+  strict: true

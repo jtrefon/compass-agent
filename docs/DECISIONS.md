@@ -59,3 +59,38 @@ Strict Swift 6 concurrency from the start. `@unchecked Sendable` is permitted on
 **Status:** Accepted (2026-12-25)
 
 Building upstream `mlx-swift` from SPM compiles Metal shaders and requires Xcode's Metal Toolchain (`xcodebuild -downloadComponent MetalToolchain`, ~839 MB). Verified at `macOS 27.3.1 / Xcode 27.3 / Swift 6.4.4` with `mlx-swift 0.33.1` and `mlx-swift-lm 3.33.0`. This replaces Compass's pattern of shipping prebuilt `.xcframework` artifacts in `.build/`.
+
+## ADR-011 — Spec-driven development with mechanical traceability
+
+**Status:** Accepted (2026-12-25)
+
+Every behavior change starts with a small spec in `specs/SPEC-NNN-*.md` whose acceptance criteria carry stable IDs (`SPEC-NNN-ACk`) and Given/When/Then statements. Tests reference their AC with `// spec: SPEC-NNN-ACk`; process criteria reference a verifier script. `Scripts/spec-check.sh` fails on untraceable ACs, unknown annotations, or stale `docs/TRACEABILITY.md`. This directly addresses Compass IDE's failure mode where docs and tests were green while the architecture drifted.
+
+## ADR-012 — Anti-AI-slop static gate stack
+
+**Status:** Accepted
+
+Tool choices, verified current on macOS 27.3 / Xcode 27.3 (Dec 2026):
+
+| Gate | Tool | Why |
+|---|---|---|
+| Style + quality lint | SwiftLint 0.65.1 `--strict`, SwiftFormat 0.64.8 `--lint` | Native, fast, zero-config CI; strict mode means zero warnings |
+| Copy-paste / structural clones | PMD CPD 7.30.0 Swift grammar | Maintained; supports Swift; token-level detection tolerates renames |
+| Dead code | **outskirts 3.35.0** (community fork of Periphery; archived Aug 2026) | Actively maintained, Xcode 27 support, rules for unused declarations/imports/params/conformances, baselines with strict pruning |
+| Secrets | gitleaks 8.30.1 | Standard, offline-capable |
+| Architecture/concurrency invariants | `Scripts/guardrails.sh` | Project-specific rules no off-the-shelf tool covers |
+| Coverage ratchet | `Scripts/coverage_report.py` over `xcresulttool export coverage` | No third-party dependency; first-class Xcode data |
+
+Periphery itself is archived (Homebrew formula deprecated) and was rejected. `outskirts` reads `.outskirts.yml` and keeps `periphery` compatibility if ever needed.
+
+## ADR-013 — Coverage policy is a ratchet, not a one-off number
+
+**Status:** Accepted
+
+Blanket 100% line coverage on a UI + MLX app rewards trivial tests and `cov:ignore` abuse. Instead: (1) every pure-logic file (`Domain`, `Engine`, `Tools`, `Support`) must reach 100% via AC tests as it changes; new files require 95% pure / 60% other immediately; (2) existing files may never lose coverage or gain uncovered executable lines — the committed `coverage-baseline.json` is the ceiling on debt; (3) overall coverage must never drop and must climb through phase floors (M0 55%, M1 75%, M2 90%); (4) `cov:ignore` annotations need a reason + SPEC/ADR and their count can never increase silently. Coverage is measured from the app target only via `xcrun xcresulttool export coverage`.
+
+## ADR-014 — Generated context pack and fail-closed baselines
+
+**Status:** Accepted
+
+`docs/CONTEXT.md` is generated deterministically from `AGENTS.md`, `docs/ARCHITECTURE.md`, specs, ADRs, dependency pins, and the coverage policy snapshot. CI fails if it is stale, so an AI or human session always has a single trustworthy context entry point. The very small set of not-yet-wired bootstrap declarations is recorded in `.outskirts-baseline.json` with `strict_baseline: true`: any new dead code fails, and stale baseline entries must be pruned. Baselines never grow silently.

@@ -23,7 +23,7 @@ actor ToolRegistry {
         .sorted { $0.name < $1.name }
     }
 
-    func tool(named name: String) -> (any Tool)? {
+    func tool(named name: String) -> any Tool? {
         tools[name]
     }
 }

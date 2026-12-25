@@ -1,5 +1,5 @@
-import Foundation
 import Darwin
+import Foundation
 
 /// Append-only JSONL conversation persistence in Application Support.
 /// One file descriptor per store, `O_APPEND | O_DSYNC` — no sidecars or id mapping.
@@ -25,9 +25,7 @@ actor ConversationStore {
     private var handle: FileHandle?
 
     init(directory: URL? = nil) {
-        let base = directory ?? FileManager.default
-            .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Compass Agent/conversations", isDirectory: true)
+        let base = directory ?? AppSupport.directory("conversations")
         self.directory = base
         try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
     }
@@ -37,9 +35,9 @@ actor ConversationStore {
         let id = UUID()
         let url = directory.appendingPathComponent("\(id.uuidString).jsonl")
         FileManager.default.createFile(atPath: url.path, contents: nil)
-        let fd = open(url.path, O_WRONLY | O_APPEND | O_DSYNC | O_CLOEXEC, 0o600)
-        guard fd >= 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
-        handle = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
+        let descriptor = open(url.path, O_WRONLY | O_APPEND | O_DSYNC | O_CLOEXEC, 0o600)
+        guard descriptor >= 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+        handle = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
         let header = Header(id: id, workspaceRoot: workspaceRoot.path, modelID: modelID, createdAt: Date())
         try append(header)
         return id
@@ -53,7 +51,8 @@ actor ConversationStore {
         let url = directory.appendingPathComponent("\(id.uuidString).jsonl")
         let data = try Data(contentsOf: url)
         guard let firstNewline = data.firstIndex(of: 0x0A),
-              let _ = try? JSONDecoder().decode(Header.self, from: data[..<firstNewline]) else {
+              (try? JSONDecoder().decode(Header.self, from: data[..<firstNewline])) != nil
+        else {
             throw StoreError.unreadableHeader
         }
         let rest = data[(firstNewline + 1)...]
@@ -73,12 +72,12 @@ actor ConversationStore {
         case message(ChatMessage)
 
         var message: ChatMessage? {
-            if case .message(let value) = self { return value }
+            if case let .message(value) = self { return value }
             return nil
         }
     }
 
-    private func append<T: Encodable>(_ value: T) throws {
+    private func append(_ value: some Encodable) throws {
         guard let handle else { return }
         var data = try JSONEncoder().encode(value)
         data.append(0x0A)

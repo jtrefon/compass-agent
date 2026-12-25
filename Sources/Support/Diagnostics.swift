@@ -8,9 +8,7 @@ actor Diagnostics {
     private var handle: FileHandle?
 
     init(directory: URL? = nil) {
-        let base = directory ?? FileManager.default
-            .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Compass Agent", isDirectory: true)
+        let base = directory ?? AppSupport.directory()
         try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
         self.traceURL = base.appendingPathComponent("trace.ndjson")
     }
@@ -21,8 +19,8 @@ actor Diagnostics {
         var line = data
         line.append(0x0A)
         if handle == nil {
-            let fd = open(traceURL.path, O_WRONLY | O_APPEND | O_CREAT | O_DSYNC | O_CLOEXEC, 0o600)
-            if fd >= 0 { handle = FileHandle(fileDescriptor: fd, closeOnDealloc: true) }
+            let descriptor = open(traceURL.path, O_WRONLY | O_APPEND | O_CREAT | O_DSYNC | O_CLOEXEC, 0o600)
+            if descriptor >= 0 { handle = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true) }
         }
         try? handle?.write(contentsOf: line)
     }

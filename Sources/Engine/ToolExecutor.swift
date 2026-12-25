@@ -14,7 +14,7 @@ actor ToolExecutor {
 
     func execute(_ call: ToolCall, signal: AgentSignal) async -> ToolResult {
         do {
-            guard !(await signal.isCancelled) else { throw ToolError.cancelled }
+            guard await !(signal.isCancelled) else { throw ToolError.cancelled }
             guard let tool = await registry.tool(named: call.name) else {
                 throw ToolError.invalidArguments("unknown tool '\(call.name)'")
             }
@@ -43,7 +43,7 @@ actor ToolExecutor {
                 )
             }
 
-            let payload = try await runWithTimeout(type.timeout, signal: signal) {
+            let payload = try await runWithTimeout(type.timeout) {
                 try await tool.run(arguments: arguments, signal: signal)
             }
             return ToolResult(
@@ -56,7 +56,7 @@ actor ToolExecutor {
             return ToolResult(
                 toolCallID: call.id,
                 toolName: call.name,
-                content: String(describing: error),
+                content: error.localizedDescription,
                 isError: true
             )
         }
@@ -65,7 +65,7 @@ actor ToolExecutor {
     // MARK: - Validation and timeout
 
     private func validate(_ value: JSONValue, against schema: JSONSchema) throws -> [String: JSONValue] {
-        guard case .object(let arguments) = value else {
+        guard case let .object(arguments) = value else {
             throw ToolError.invalidArguments("expected JSON object")
         }
         for key in schema.required where arguments[key] == nil {
@@ -83,20 +83,19 @@ actor ToolExecutor {
     }
 
     private func validateType(_ value: JSONValue, key: String, property: JSONSchema.Property) throws {
-        let matches: Bool
-        switch property.type {
-        case "string": matches = value.stringValue != nil
-        case "integer": matches = value.intValue != nil
+        let matches: Bool = switch property.type {
+        case "string": value.stringValue != nil
+        case "integer": value.intValue != nil
         case "number":
             switch value {
-            case .int, .double: matches = true
-            default: matches = false
+            case .int, .double: true
+            default: false
             }
         case "boolean":
-            if case .bool = value { matches = true } else { matches = false }
+            if case .bool = value { true } else { false }
         case "array":
-            if case .array = value { matches = true } else { matches = false }
-        default: matches = true
+            if case .array = value { true } else { false }
+        default: true
         }
         guard matches else {
             throw ToolError.invalidArguments("'\(key)' must be \(property.type)")
@@ -105,7 +104,6 @@ actor ToolExecutor {
 
     private func runWithTimeout(
         _ duration: Duration,
-        signal: AgentSignal,
         operation: @escaping @Sendable () async throws -> ToolResultPayload
     ) async throws -> ToolResultPayload {
         try await withThrowingTaskGroup(of: ToolResultPayload.self) { group in
@@ -114,7 +112,10 @@ actor ToolExecutor {
                 try await Task.sleep(for: duration)
                 throw ToolError.timedOut(duration)
             }
-            let result = try await group.next()!
+            guard let result = try await group.next() else {
+                group.cancelAll()
+                throw ToolError.executionFailed("tool produced no result")
+            }
             group.cancelAll()
             return result
         }

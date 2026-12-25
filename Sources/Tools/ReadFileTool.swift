@@ -11,7 +11,7 @@ struct ReadFileTool: Tool {
         properties: [
             "path": .init(type: "string", description: "Workspace-relative file path."),
             "start_line": .init(type: "integer", description: "Optional 1-based first line."),
-            "end_line": .init(type: "integer", description: "Optional 1-based last line (inclusive)."),
+            "end_line": .init(type: "integer", description: "Optional 1-based last line (inclusive).")
         ],
         required: ["path"],
         additionalProperties: false
@@ -23,7 +23,7 @@ struct ReadFileTool: Tool {
         self.containment = PathContainment(workspaceRoot: workspaceRoot)
     }
 
-    func run(arguments: [String: JSONValue], signal: AgentSignal) async throws -> ToolResultPayload {
+    func run(arguments: [String: JSONValue], signal _: AgentSignal) async throws -> ToolResultPayload {
         guard let rawPath = arguments["path"]?.stringValue else {
             return .failure("Missing 'path'.")
         }
@@ -46,7 +46,7 @@ struct ReadFileTool: Tool {
         let end = min(lines.count, arguments["end_line"]?.intValue ?? lines.count)
         guard start <= end else { return .failure("Invalid line range.") }
 
-        let slice = lines[(start - 1)..<end].map(String.init).joined(separator: "\n")
+        let slice = lines[(start - 1) ..< end].map(String.init).joined(separator: "\n")
         return .success("\(containment.relativePath(for: url)):\(start)-\(end)\n\(slice)")
     }
 }

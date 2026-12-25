@@ -1,0 +1,186 @@
+{
+  "v2" : {
+    "entries" : [
+      {
+        "file" : "Sources/Engine/ModelProvider.swift",
+        "id" : "param-messages-stream(messages:tools:signal:)-s:12CompassAgent13ModelProviderP6stream8messages5tools6signalScsyAA0C5EventOs5Error_pGSayAA11ChatMessageVG_SayAA14ToolDefinitionVGAA0B6SignalVtF",
+        "kind" : "var.parameter",
+        "name" : "messages"
+      },
+      {
+        "file" : "Sources/Inference/MLXModelProvider.swift",
+        "id" : "param-messages-stream(messages:tools:signal:)-s:12CompassAgent16MLXModelProviderC6stream8messages5tools6signalScsyAA10ModelEventOs5Error_pGSayAA11ChatMessageVG_SayAA14ToolDefinitionVGAA0B6SignalVtF",
+        "kind" : "var.parameter",
+        "name" : "messages"
+      },
+      {
+        "file" : "Tests/AgentLoopTests.swift",
+        "id" : "param-messages-stream(messages:tools:signal:)-s:17CompassAgentTests15LoopingProvider33_63754489BB31E406A819CA05AEA0B2F4LLC6stream8messages5tools6signalScsy0aB010ModelEventOs5Error_pGSayAI11ChatMessageVG_SayAI14ToolDefinitionVGAI0B6SignalVtF",
+        "kind" : "var.parameter",
+        "name" : "messages"
+      },
+      {
+        "file" : "Tests/AgentLoopTests.swift",
+        "id" : "param-messages-stream(messages:tools:signal:)-s:17CompassAgentTests16ScriptedProvider33_63754489BB31E406A819CA05AEA0B2F4LLC6stream8messages5tools6signalScsy0aB010ModelEventOs5Error_pGSayAI11ChatMessageVG_SayAI14ToolDefinitionVGAI0B6SignalVtF",
+        "kind" : "var.parameter",
+        "name" : "messages"
+      },
+      {
+        "file" : "Sources/Engine/ModelProvider.swift",
+        "id" : "param-tools-stream(messages:tools:signal:)-s:12CompassAgent13ModelProviderP6stream8messages5tools6signalScsyAA0C5EventOs5Error_pGSayAA11ChatMessageVG_SayAA14ToolDefinitionVGAA0B6SignalVtF",
+        "kind" : "var.parameter",
+        "name" : "tools"
+      },
+      {
+        "file" : "Sources/Inference/MLXModelProvider.swift",
+        "id" : "param-tools-stream(messages:tools:signal:)-s:12CompassAgent16MLXModelProviderC6stream8messages5tools6signalScsyAA10ModelEventOs5Error_pGSayAA11ChatMessageVG_SayAA14ToolDefinitionVGAA0B6SignalVtF",
+        "kind" : "var.parameter",
+        "name" : "tools"
+      },
+      {
+        "file" : "Tests/AgentLoopTests.swift",
+        "id" : "param-tools-stream(messages:tools:signal:)-s:17CompassAgentTests15LoopingProvider33_63754489BB31E406A819CA05AEA0B2F4LLC6stream8messages5tools6signalScsy0aB010ModelEventOs5Error_pGSayAI11ChatMessageVG_SayAI14ToolDefinitionVGAI0B6SignalVtF",
+        "kind" : "var.parameter",
+        "name" : "tools"
+      },
+      {
+        "file" : "Tests/AgentLoopTests.swift",
+        "id" : "param-tools-stream(messages:tools:signal:)-s:17CompassAgentTests16ScriptedProvider33_63754489BB31E406A819CA05AEA0B2F4LLC6stream8messages5tools6signalScsy0aB010ModelEventOs5Error_pGSayAI11ChatMessageVG_SayAI14ToolDefinitionVGAI0B6SignalVtF",
+        "kind" : "var.parameter",
+        "name" : "tools"
+      },
+      {
+        "file" : "Sources/Domain/Models.swift",
+        "id" : "s:12CompassAgent10JSONSchemaV4typeSSvp",
+        "kind" : "var.instance",
+        "name" : "type"
+      },
+      {
+        "file" : "Sources/Domain/Models.swift",
+        "id" : "s:12CompassAgent10JSONSchemaV8PropertyV10enumValuesSaySSGSgvp",
+        "kind" : "var.instance",
+        "name" : "enumValues"
+      },
+      {
+        "file" : "Sources/Domain/Models.swift",
+        "id" : "s:12CompassAgent10JSONSchemaV8PropertyV11descriptionSSvp",
+        "kind" : "var.instance",
+        "name" : "description"
+      },
+      {
+        "file" : "Sources/Domain/Models.swift",
+        "id" : "s:12CompassAgent10TokenUsageV11inputTokensSivp",
+        "kind" : "var.instance",
+        "name" : "inputTokens"
+      },
+      {
+        "file" : "Sources/Domain/Models.swift",
+        "id" : "s:12CompassAgent10TokenUsageV12outputTokensSivp",
+        "kind" : "var.instance",
+        "name" : "outputTokens"
+      },
+      {
+        "file" : "Sources/Domain/Models.swift",
+        "id" : "s:12CompassAgent11ChatMessageV9createdAt10Foundation4DateVvp",
+        "kind" : "var.instance",
+        "name" : "createdAt"
+      },
+      {
+        "file" : "Sources/Support/Diagnostics.swift",
+        "id" : "s:12CompassAgent11DiagnosticsC",
+        "kind" : "class",
+        "name" : "Diagnostics"
+      },
+      {
+        "file" : "Sources/App/AppContainer.swift",
+        "id" : "s:12CompassAgent12AppContainerC11diagnosticsAA11DiagnosticsCvp",
+        "kind" : "var.instance",
+        "name" : "diagnostics"
+      },
+      {
+        "file" : "Sources/App/AppContainer.swift",
+        "id" : "s:12CompassAgent12AppContainerC13workspaceRoot10Foundation3URLVvp",
+        "kind" : "var.instance",
+        "name" : "workspaceRoot"
+      },
+      {
+        "file" : "Sources/App/AppContainer.swift",
+        "id" : "s:12CompassAgent12AppContainerC17conversationStoreAA012ConversationF0Cvp",
+        "kind" : "var.instance",
+        "name" : "conversationStore"
+      },
+      {
+        "file" : "Sources/Inference/ModelCatalog.swift",
+        "id" : "s:12CompassAgent12ModelCatalogO0C4SpecV11displayNameSSvp",
+        "kind" : "var.instance",
+        "name" : "displayName"
+      },
+      {
+        "file" : "Sources/Inference/ModelCatalog.swift",
+        "id" : "s:12CompassAgent12ModelCatalogO0C4SpecV13contextLengthSivp",
+        "kind" : "var.instance",
+        "name" : "contextLength"
+      },
+      {
+        "file" : "Sources/Inference/ModelCatalog.swift",
+        "id" : "s:12CompassAgent12ModelCatalogO0C4SpecV14toolCallFormatSSvp",
+        "kind" : "var.instance",
+        "name" : "toolCallFormat"
+      },
+      {
+        "file" : "Sources/Inference/ModelCatalog.swift",
+        "id" : "s:12CompassAgent12ModelCatalogO15modelsDirectory10Foundation3URLVyFZ",
+        "kind" : "function.method.static",
+        "name" : "modelsDirectory()"
+      },
+      {
+        "file" : "Sources/Inference/PromptCatalog.swift",
+        "id" : "s:12CompassAgent13PromptCatalogO",
+        "kind" : "enum",
+        "name" : "PromptCatalog"
+      },
+      {
+        "file" : "Sources/Support/ProcessSandbox.swift",
+        "id" : "s:12CompassAgent14ProcessSandboxO",
+        "kind" : "enum",
+        "name" : "ProcessSandbox"
+      },
+      {
+        "file" : "Sources/Domain/Tool.swift",
+        "id" : "s:12CompassAgent14ToolDefinitionV11descriptionSSvp",
+        "kind" : "var.instance",
+        "name" : "description"
+      },
+      {
+        "file" : "Sources/Domain/Tool.swift",
+        "id" : "s:12CompassAgent14ToolDefinitionV4tierAA14PermissionTierOvp",
+        "kind" : "var.instance",
+        "name" : "tier"
+      },
+      {
+        "file" : "Sources/Domain/Tool.swift",
+        "id" : "s:12CompassAgent14ToolDefinitionV6schemaAA10JSONSchemaVvp",
+        "kind" : "var.instance",
+        "name" : "schema"
+      },
+      {
+        "file" : "Sources/Inference/MLXModelProvider.swift",
+        "id" : "s:12CompassAgent16MLXModelProviderC7modelID33_D79690ED1FAD9AEAC6E6129BA209812CLLSSvp",
+        "kind" : "var.instance",
+        "name" : "modelID"
+      },
+      {
+        "file" : "Sources/Engine/ConversationStore.swift",
+        "id" : "s:12CompassAgent17ConversationStoreC6HeaderV9createdAt10Foundation4DateVvp",
+        "kind" : "var.instance",
+        "name" : "createdAt"
+      },
+      {
+        "file" : "Sources/Domain/Models.swift",
+        "id" : "s:12CompassAgent9JSONValueO11objectValueSDySSACGSgvp",
+        "kind" : "var.instance",
+        "name" : "objectValue"
+      }
+    ]
+  }
+}

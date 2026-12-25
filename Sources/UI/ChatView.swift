@@ -45,7 +45,9 @@ struct ChatView: View {
             Button("Deny", role: .cancel) { container.chatViewModel.resolveApproval(false) }
             Button("Allow") { container.chatViewModel.resolveApproval(true) }
         } message: {
-            Text(container.chatViewModel.pendingApproval?.summary ?? "")
+            if let request = container.chatViewModel.pendingApproval {
+                Text("\(request.toolName) [\(request.tier.rawValue)] — \(request.summary)")
+            }
         }
     }
 }

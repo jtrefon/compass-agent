@@ -8,7 +8,8 @@ enum PromptCatalog {
     static func load() throws -> String {
         let bundle = Bundle.main
         guard let systemURL = bundle.url(forResource: system, withExtension: "md"),
-              let guidanceURL = bundle.url(forResource: toolGuidance, withExtension: "md") else {
+              let guidanceURL = bundle.url(forResource: toolGuidance, withExtension: "md")
+        else {
             return ""
         }
         return try String(contentsOf: systemURL, encoding: .utf8)

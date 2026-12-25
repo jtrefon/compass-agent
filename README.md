@@ -23,23 +23,31 @@ A single-window, local-first agentic chat app for macOS 27+. No editor, no IDE, 
 | Dependencies | `mlx-swift` 0.33.1, `mlx-swift-lm` 3.33.0 — upstream SPM, no vendored fork |
 | First-time setup | `xcodebuild -downloadComponent MetalToolchain` (required to compile MLX Metal shaders) |
 
-## Build
+## Build and workflow
 
 ```sh
-./Scripts/build.sh       # xcodebuild (Debug)
-./Scripts/test.sh        # invariant guardrail + Swift Testing, headless, no weights required
+./Scripts/install-hooks.sh   # enable pre-commit (fast gates) + commit-msg checks
+./Scripts/preflight.sh       # all gates: lint, spec, context, deps, clones, build, coverage, dead code
+./Scripts/preflight.sh --fast
+./Scripts/build.sh           # xcodebuild (Debug)
+./Scripts/coverage.sh        # tests + coverage ratchet
+./Scripts/spec-check.sh --write   # regenerate docs/TRACEABILITY.md
+./Scripts/context-pack.sh --write # regenerate docs/CONTEXT.md
 ```
 
-Verified on macOS 27.3.1 / Xcode 27.3 / Swift 6.4.4: build succeeds and 6 weight-free tests pass.
+Verified on macOS 27.3.1 / Xcode 27.3 / Swift 6.4.4.
 
 ## Start here
 
-1. [AGENTS.md](AGENTS.md) — invariants for anyone (human or AI) working in this repo
-2. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — layers, data flow, and contracts
-3. [docs/MVP_SCOPE.md](docs/MVP_SCOPE.md) — what ships in MVP and what is explicitly deferred
-4. [docs/DECISIONS.md](docs/DECISIONS.md) — architecture decision records
-5. [docs/BORROW_FROM_COMPASS.md](docs/BORROW_FROM_COMPASS.md) — what to port from `~/Projects/osx/osx-ide` and what to leave behind
-6. [BOOTSTRAP_PROMPT.md](BOOTSTRAP_PROMPT.md) — ready-to-run prompt to implement Phase 1
+1. [AGENTS.md](AGENTS.md) — invariants and workflow entry point
+2. [docs/CONTEXT.md](docs/CONTEXT.md) — generated single-file context pack (start every AI/human session here)
+3. [docs/WORKFLOW.md](docs/WORKFLOW.md) — spec → red → green → harden → ship SDLC
+4. [docs/ANTI_SLOP.md](docs/ANTI_SLOP.md) — every CI gate, threshold, and rationale
+5. [docs/COVERAGE_POLICY.md](docs/COVERAGE_POLICY.md) — coverage ratchet and floors
+6. [specs/](specs/) — behavior specs and acceptance criteria; [docs/TRACEABILITY.md](docs/TRACEABILITY.md) is their generated matrix
+7. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/MVP_SCOPE.md](docs/MVP_SCOPE.md) · [docs/DECISIONS.md](docs/DECISIONS.md) · [docs/SECURITY.md](docs/SECURITY.md)
+8. [docs/BORROW_FROM_COMPASS.md](docs/BORROW_FROM_COMPASS.md) — what (not) to port from `~/Projects/osx/osx-ide`
+9. [BOOTSTRAP_PROMPT.md](BOOTSTRAP_PROMPT.md) — ready-to-run prompt for Phase 1
 
 ## Relationship to Compass IDE
 

@@ -1,0 +1,32 @@
+#!/bin/sh
+# Enforces conventional commit subjects and Spec trailers for feat/fix commits.
+set -eu
+MSG_FILE="$1"
+SUBJECT=$(head -n 1 "$MSG_FILE")
+
+case "$SUBJECT" in
+  "Merge "*|"Revert "*|"fixup! "*|"squash! "*)
+    exit 0
+    ;;
+esac
+
+if ! printf '%s' "$SUBJECT" | grep -qE '^(feat|fix|refactor|perf|docs|test|spec|chore|build|ci|style)(\([a-z0-9-]+\))?: .+'; then
+  echo "commit-msg: subject must be conventional: 'type(scope): summary'"
+  echo "  got: $SUBJECT"
+  exit 1
+fi
+
+if [ "${#SUBJECT}" -gt 72 ]; then
+  echo "commit-msg: subject is ${#SUBJECT} chars (max 72)"
+  exit 1
+fi
+
+case "$SUBJECT" in
+  feat:*|feat\(*\):*|fix:*|fix\(*\):*)
+    if ! grep -qE '^Spec: SPEC-[0-9]{3}(, ?SPEC-[0-9]{3})*$' "$MSG_FILE"; then
+      echo "commit-msg: feat/fix commits need a 'Spec: SPEC-NNN' trailer (see docs/WORKFLOW.md)"
+      exit 1
+    fi
+    ;;
+esac
+exit 0

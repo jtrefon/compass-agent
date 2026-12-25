@@ -30,7 +30,7 @@ actor AgentLoop {
     ) async throws -> [ChatMessage] {
         var transcript = messages
 
-        for _ in 0..<maxIterations {
+        for _ in 0 ..< maxIterations {
             if await signal.isCancelled { throw ToolError.cancelled }
 
             var text = ""
@@ -39,15 +39,15 @@ actor AgentLoop {
 
             for try await event in await provider.stream(
                 messages: transcript,
-                tools: await registry.definitions,
+                tools: registry.definitions,
                 signal: signal
             ) {
                 if await signal.isCancelled { throw ToolError.cancelled }
                 switch event {
-                case .textDelta(let delta): text += delta
+                case let .textDelta(delta): text += delta
                 case .reasoningDelta: break
-                case .toolCalls(let calls): toolCalls.append(contentsOf: calls)
-                case .completed(let tokenUsage): usage = tokenUsage
+                case let .toolCalls(calls): toolCalls.append(contentsOf: calls)
+                case let .completed(tokenUsage): usage = tokenUsage
                 }
             }
 

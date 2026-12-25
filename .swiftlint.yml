@@ -1,0 +1,80 @@
+included:
+  - Sources
+  - Tests
+excluded:
+  - .build
+  - Vendor
+
+opt_in_rules:
+  - contains_over_filter_count
+  - contains_over_first_not_nil
+  - convenience_type
+  - empty_count
+  - empty_string
+  - empty_xctest_method
+  - explicit_init
+  - fatal_error_message
+  - first_where
+  - flatmap_over_map_reduce
+  - force_cast
+  - force_try
+  - force_unwrapping
+  - identical_operands
+  - implicitly_unwrapped_optional
+  - joined_default_parameter
+  - last_where
+  - lower_acl_than_parent
+  - overridden_super_call
+  - prefer_zero_over_explicit_init
+  - private_over_fileprivate
+  - redundant_nil_coalescing
+  - sorted_first_last
+  - toggle_bool
+  - trailing_closure
+  - unneeded_break_in_switch
+  - unused_closure_parameter
+  - vertical_parameter_alignment_on_call
+  - yoda_condition
+
+disabled_rules:
+  - trailing_comma
+
+line_length:
+  warning: 140
+  error: 160
+
+file_length:
+  warning: 400
+  error: 500
+
+type_body_length:
+  warning: 250
+  error: 350
+
+function_body_length:
+  warning: 60
+  error: 100
+
+cyclomatic_complexity:
+  warning: 12
+  error: 20
+
+nesting:
+  type_level: 2
+  function_level: 3
+
+type_name:
+  max_length: 50
+
+identifier_name:
+  excluded:
+    - id
+    - x
+    - xs
+    - sm
+    - md
+    - lg
+    - xl
+
+todo:
+  severity: error

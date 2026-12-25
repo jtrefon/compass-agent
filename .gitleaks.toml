@@ -1,0 +1,11 @@
+title = "Compass Agent secret scan"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Build and tooling output"
+paths = [
+  '''^\.build/''',
+  '''^Vendor/''',
+]
