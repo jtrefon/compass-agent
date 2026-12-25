@@ -16,12 +16,13 @@ struct MLXMessageMapperTests {
                 content: "",
                 toolResult: ToolResult(toolCallID: "c1", toolName: "read", content: "data", isError: false)
             ),
+            ChatMessage(role: .tool, content: "raw tool text"),
             ChatMessage(role: .assistant, content: "final")
         ]
 
         let mapped = MLXMessageMapper.upstreamMessages(from: messages)
 
-        #expect(mapped.count == 4)
+        #expect(mapped.count == 5)
         #expect(mapped[0].role == .user)
         #expect(mapped[0].content == "hello")
         #expect(mapped[1].role == .assistant)
@@ -30,14 +31,22 @@ struct MLXMessageMapperTests {
         #expect(mapped[2].role == .tool)
         #expect(mapped[2].content == "data")
         #expect(mapped[2].tool != nil)
-        #expect(mapped[3].role == .assistant)
-        #expect(mapped[3].content == "final")
-        #expect(mapped[3].tool == nil)
+        #expect(mapped[3].role == .tool)
+        #expect(mapped[3].content == "raw tool text")
+        #expect(mapped[4].role == .assistant)
+        #expect(mapped[4].content == "final")
+        #expect(mapped[4].tool == nil)
+    }
+
+    @Test("falls back to null for values JSON cannot encode")
+    func unencodableValueFallsBackToNull() {
+        #expect(MLXMessageMapper.upstreamValue(from: .double(.nan)) == .null)
+        #expect(MLXMessageMapper.value(from: .double(.nan)) == .null)
     }
 
     @Test("round-trips every domain JSON value case")
     func roundTripsValues() {
-        let values: [JSONValue] = [
+        let values: [CompassAgent.JSONValue] = [
             .null,
             .bool(true),
             .int(42),

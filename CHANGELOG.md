@@ -6,6 +6,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+### Added
+
+- **Local inference (SPEC-005):** `MLXChatEngine` runs upstream `ChatSession` in-process with the pinned Qwen3.5-4B model; `MLXModelProvider` streams text, reasoning, tool calls, and usage through `ChatSession.streamDetails`, keeps the loaded model across Stop, and forwards cancellation.
+- **Model catalog & storage (SPEC-006):** pinned `ModelSpec` with required-file minimums, `ModelStore` downloads with progress and one retry on truncated files, verified offline cache, all files under `Application Support/Compass Agent/models`.
+- **Resource governor (SPEC-030):** load headroom authorization, bounded KV cache + prefill chunking from `InferenceSettings`, RSS ceiling abort, FIFO single-inference slot, OS memory-pressure unload with transparent reload, and a hard reasoning-token budget so answers are never starved.
+- **Streaming UI (SPEC-007):** live draft assistant messages in `AgentLoop`, separate `reasoning` field on `ChatMessage`, Stop preserving partial output as incomplete, recoverable inline errors, and a macOS 27 Liquid Glass single-window interface with header pills, tool-call chips, approval card, and offscreen render tests.
+- `swift-transformers 1.4.0` added as the app-supplied `TokenizerLoader` required by upstream `mlx-swift-lm 3.33.0` (ADR-003 updated, dependency allowlist extended).
+- Gated real-weight smoke tests (`Scripts/mlx-smoke.sh`) proving local text generation and structured tool calls against the downloaded Qwen3.5-4B model.
+- Stub allowlist emptied; `notImplemented` placeholder removed.
+
 ## [0.1.0] - 2026-12-25
 
 ### Added

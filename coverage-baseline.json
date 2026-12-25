@@ -3,34 +3,34 @@
   "phaseFloor": 0.55,
   "covIgnoreCount": 0,
   "overall": {
-    "covered": 552,
-    "executable": 840,
-    "ratio": 0.6571
+    "covered": 2035,
+    "executable": 2285,
+    "ratio": 0.8906
   },
   "files": {
     "Sources/App/AppContainer.swift": {
-      "covered": 36,
-      "executable": 40,
-      "ratio": 0.9
+      "covered": 53,
+      "executable": 57,
+      "ratio": 0.9298
     },
     "Sources/App/CompassAgentApp.swift": {
+      "covered": 16,
+      "executable": 16,
+      "ratio": 1.0
+    },
+    "Sources/Domain/Models.swift": {
+      "covered": 65,
+      "executable": 81,
+      "ratio": 0.8025
+    },
+    "Sources/Domain/Tool.swift": {
       "covered": 15,
       "executable": 15,
       "ratio": 1.0
     },
-    "Sources/Domain/Models.swift": {
-      "covered": 33,
-      "executable": 49,
-      "ratio": 0.6735
-    },
-    "Sources/Domain/Tool.swift": {
-      "covered": 12,
-      "executable": 15,
-      "ratio": 0.8
-    },
     "Sources/Engine/AgentLoop.swift": {
-      "covered": 48,
-      "executable": 48,
+      "covered": 57,
+      "executable": 57,
       "ratio": 1.0
     },
     "Sources/Engine/ConversationStore.swift": {
@@ -39,9 +39,9 @@
       "ratio": 0.9649
     },
     "Sources/Engine/ModelProvider.swift": {
-      "covered": 0,
-      "executable": 6,
-      "ratio": 0.0
+      "covered": 22,
+      "executable": 25,
+      "ratio": 0.88
     },
     "Sources/Engine/ToolExecutor.swift": {
       "covered": 116,
@@ -53,20 +53,50 @@
       "executable": 31,
       "ratio": 0.9677
     },
+    "Sources/Inference/InferenceSettings.swift": {
+      "covered": 18,
+      "executable": 18,
+      "ratio": 1.0
+    },
+    "Sources/Inference/MLXChatEngine.swift": {
+      "covered": 135,
+      "executable": 213,
+      "ratio": 0.6338
+    },
+    "Sources/Inference/MLXGenerationMapper.swift": {
+      "covered": 18,
+      "executable": 19,
+      "ratio": 0.9474
+    },
+    "Sources/Inference/MLXMessageMapper.swift": {
+      "covered": 111,
+      "executable": 113,
+      "ratio": 0.9823
+    },
     "Sources/Inference/MLXModelProvider.swift": {
-      "covered": 3,
+      "covered": 91,
+      "executable": 97,
+      "ratio": 0.9381
+    },
+    "Sources/Inference/MemoryPressureMonitor.swift": {
+      "covered": 25,
       "executable": 30,
-      "ratio": 0.1
+      "ratio": 0.8333
     },
     "Sources/Inference/ModelCatalog.swift": {
-      "covered": 0,
-      "executable": 5,
-      "ratio": 0.0
+      "covered": 3,
+      "executable": 3,
+      "ratio": 1.0
+    },
+    "Sources/Inference/ModelStore.swift": {
+      "covered": 113,
+      "executable": 126,
+      "ratio": 0.8968
     },
     "Sources/Inference/PromptCatalog.swift": {
-      "covered": 0,
+      "covered": 9,
       "executable": 10,
-      "ratio": 0.0
+      "ratio": 0.9
     },
     "Sources/Support/AppSupport.swift": {
       "covered": 7,
@@ -88,25 +118,40 @@
       "executable": 27,
       "ratio": 0.0
     },
+    "Sources/Support/ResourceGovernor.swift": {
+      "covered": 112,
+      "executable": 114,
+      "ratio": 0.9825
+    },
     "Sources/Tools/PathContainment.swift": {
-      "covered": 30,
+      "covered": 31,
       "executable": 31,
-      "ratio": 0.9677
+      "ratio": 1.0
     },
     "Sources/Tools/ReadFileTool.swift": {
-      "covered": 28,
+      "covered": 29,
       "executable": 32,
-      "ratio": 0.875
+      "ratio": 0.9062
+    },
+    "Sources/UI/ApprovalCard.swift": {
+      "covered": 105,
+      "executable": 107,
+      "ratio": 0.9813
     },
     "Sources/UI/ChatView.swift": {
-      "covered": 114,
-      "executable": 217,
-      "ratio": 0.5253
+      "covered": 428,
+      "executable": 468,
+      "ratio": 0.9145
     },
     "Sources/UI/ChatViewModel.swift": {
-      "covered": 6,
-      "executable": 57,
-      "ratio": 0.1053
+      "covered": 70,
+      "executable": 85,
+      "ratio": 0.8235
+    },
+    "Sources/UI/MessageViews.swift": {
+      "covered": 282,
+      "executable": 283,
+      "ratio": 0.9965
     }
   }
 }

@@ -3,7 +3,7 @@ import Foundation
 // MARK: - JSON value and schema
 
 /// Minimal JSON value used for tool arguments. Same type drives schema validation and model-facing schemas.
-enum JSONValue: Codable, Sendable, Equatable {
+enum JSONValue: Sendable, Equatable {
     case null
     case bool(Bool)
     case int(Int)
@@ -28,6 +28,40 @@ enum JSONValue: Codable, Sendable, Equatable {
     var objectValue: [String: JSONValue]? {
         if case let .object(value) = self { return value }
         return nil
+    }
+}
+
+extension JSONValue: Codable {
+    init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        if container.decodeNil() {
+            self = .null
+        } else if let value = try? container.decode(Bool.self) {
+            self = .bool(value)
+        } else if let value = try? container.decode(Int.self) {
+            self = .int(value)
+        } else if let value = try? container.decode(Double.self) {
+            self = .double(value)
+        } else if let value = try? container.decode(String.self) {
+            self = .string(value)
+        } else if let value = try? container.decode([JSONValue].self) {
+            self = .array(value)
+        } else {
+            self = try .object(container.decode([String: JSONValue].self))
+        }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        switch self {
+        case .null: try container.encodeNil()
+        case let .bool(value): try container.encode(value)
+        case let .int(value): try container.encode(value)
+        case let .double(value): try container.encode(value)
+        case let .string(value): try container.encode(value)
+        case let .array(value): try container.encode(value)
+        case let .object(value): try container.encode(value)
+        }
     }
 }
 
@@ -91,6 +125,8 @@ struct ChatMessage: Identifiable, Codable, Sendable, Equatable {
     var content: String
     var toolCalls: [ToolCall]
     var toolResult: ToolResult?
+    var reasoning: String?
+    var isIncomplete: Bool?
     let createdAt: Date
 
     init(
@@ -99,6 +135,8 @@ struct ChatMessage: Identifiable, Codable, Sendable, Equatable {
         content: String = "",
         toolCalls: [ToolCall] = [],
         toolResult: ToolResult? = nil,
+        reasoning: String? = nil,
+        isIncomplete: Bool? = nil,
         createdAt: Date = Date()
     ) {
         self.id = id
@@ -106,6 +144,8 @@ struct ChatMessage: Identifiable, Codable, Sendable, Equatable {
         self.content = content
         self.toolCalls = toolCalls
         self.toolResult = toolResult
+        self.reasoning = reasoning
+        self.isIncomplete = isIncomplete
         self.createdAt = createdAt
     }
 }

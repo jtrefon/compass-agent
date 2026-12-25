@@ -82,7 +82,7 @@ func makeInstalledStore(
     let directory = base.appendingPathComponent(spec.storageName, isDirectory: true)
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     let defaults: [String: Data] = [
-        "config.json": Data("{}".utf8),
+        "config.json": Data("{\"ok\":1}".utf8),
         "tokenizer.json": Data("tok!".utf8),
         "weights.safetensors": Data(repeating: 1, count: 64)
     ]

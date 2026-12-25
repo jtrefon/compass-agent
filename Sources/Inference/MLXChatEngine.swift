@@ -1,0 +1,258 @@
+import Foundation
+import MLX
+@preconcurrency import MLXLLM
+import MLXLMCommon
+import Tokenizers
+
+/// In-process MLX engine: owns the loaded model handle and streams generation events.
+/// All policy (headroom, serialization, RSS, cancellation) lives in `MLXModelProvider`.
+actor MLXChatEngine: MLXEngine {
+    private let modelDirectory: URL
+    private let settings: InferenceSettings
+    private let loader: any MLXModelLoading
+    private var loadedModel: any MLXLoadedModel?
+
+    init(modelDirectory: URL, spec: ModelSpec, settings: InferenceSettings? = nil) {
+        self.init(modelDirectory: modelDirectory, spec: spec, settings: settings, loader: LiveMLXModelLoader())
+    }
+
+    init(
+        modelDirectory: URL,
+        spec: ModelSpec,
+        settings: InferenceSettings? = nil,
+        loader: any MLXModelLoading
+    ) {
+        self.modelDirectory = modelDirectory
+        self.settings = settings ?? .default(for: spec)
+        self.loader = loader
+    }
+
+    var isLoaded: Bool {
+        loadedModel != nil
+    }
+
+    func load() async throws {
+        guard loadedModel == nil else { return }
+        loadedModel = try await loader.loadModel(from: modelDirectory)
+    }
+
+    func unload() async {
+        loadedModel = nil
+        await loader.release()
+    }
+
+    func stream(request: MLXRequest, signal: AgentSignal) -> AsyncThrowingStream<ModelEvent, Error> {
+        makeModelEventStream { continuation in
+            await self.produce(request: request, signal: signal, continuation: continuation)
+        }
+    }
+
+    private func emit(
+        _ kind: MLXGenerationKind,
+        to continuation: AsyncThrowingStream<ModelEvent, Error>.Continuation,
+        emittedCompletion: inout Bool
+    ) -> Bool {
+        switch kind {
+        case let .text(text):
+            continuation.yield(.textDelta(text))
+        case let .reasoning(text):
+            continuation.yield(.reasoningDelta(text))
+        case let .toolCall(call):
+            continuation.yield(.toolCalls([call]))
+        case let .rejected(reason):
+            continuation.finish(throwing: ModelProviderError.invalidToolCall(reason))
+            return false
+        case let .completed(usage):
+            emittedCompletion = true
+            continuation.yield(.completed(usage))
+        case .ignored:
+            break
+        }
+        return true
+    }
+
+    private func produce(
+        request: MLXRequest,
+        signal: AgentSignal,
+        continuation: AsyncThrowingStream<ModelEvent, Error>.Continuation
+    ) async {
+        do {
+            guard let loadedModel else {
+                continuation.finish(throwing: ModelProviderError.modelNotInstalled(modelDirectory.path))
+                return
+            }
+            if await signal.isCancelled {
+                continuation.finish(throwing: ModelProviderError.cancelled)
+                return
+            }
+            let mapped = MLXMessageMapper.upstreamMessages(from: request.messages)
+            guard let last = mapped.last else {
+                continuation.finish()
+                return
+            }
+            var history = Array(mapped.dropLast())
+            if let instructions = request.instructions {
+                history.insert(.system(instructions), at: 0)
+            }
+            let tools = request.tools.isEmpty ? nil : MLXMessageMapper.upstreamToolSpecs(from: request.tools)
+
+            var emittedCompletion = false
+            let generationRequest = MLXGenerationRequest(
+                history: history,
+                last: last,
+                tools: tools,
+                parameters: settings.generateParameters()
+            )
+            let generations = await loadedModel.stream(generationRequest, signal: signal)
+            for try await generation in generations {
+                let taskCancelled = Task.isCancelled
+                let signalCancelled = await signal.isCancelled
+                if taskCancelled || signalCancelled {
+                    continuation.finish(throwing: ModelProviderError.cancelled)
+                    return
+                }
+                let keepGoing = emit(
+                    MLXGenerationMapper.map(generation),
+                    to: continuation,
+                    emittedCompletion: &emittedCompletion
+                )
+                if !keepGoing { return }
+            }
+            if !emittedCompletion {
+                continuation.yield(.completed(TokenUsage()))
+            }
+            continuation.finish()
+        } catch {
+            continuation.finish(throwing: ModelProviderError.wrap(error))
+        }
+    }
+}
+
+/// Live loader: upstream `LLMModelFactory` + `swift-transformers` tokenizer bridge.
+struct LiveMLXModelLoader: MLXModelLoading {
+    func loadModel(from directory: URL) async throws -> any MLXLoadedModel {
+        let container = try await LLMModelFactory.shared.loadContainer(
+            from: directory,
+            using: SwiftTransformersTokenizerLoader()
+        )
+        return LiveMLXLoadedModel(container: container)
+    }
+
+    func release() async {
+        Memory.clearCache()
+    }
+}
+
+/// Owns the loaded `ModelContainer`; builds a local `ChatSession` per request so no non-Sendable
+/// session state crosses actor boundaries.
+actor LiveMLXLoadedModel: MLXLoadedModel {
+    private let container: ModelContainer
+
+    init(container: ModelContainer) {
+        self.container = container
+    }
+
+    func stream(_ request: MLXGenerationRequest, signal: AgentSignal) async -> AsyncThrowingStream<Generation, Error> {
+        let (stream, continuation) = AsyncThrowingStream<Generation, Error>.makeStream()
+        let configuration = await container.configuration
+        let tokenizer = await container.tokenizer
+        let components = Self.generationComponents(configuration: configuration, tokenizer: tokenizer)
+        let session = ChatSession(
+            container,
+            history: request.history,
+            generateParameters: request.parameters,
+            components: components,
+            tools: request.tools
+        )
+        let generations = session.streamDetails(to: [request.last])
+        let task = Task {
+            do {
+                for try await generation in generations {
+                    let taskCancelled = Task.isCancelled
+                    let signalCancelled = await signal.isCancelled
+                    if taskCancelled || signalCancelled {
+                        continuation.finish(throwing: ModelProviderError.cancelled)
+                        return
+                    }
+                    continuation.yield(generation)
+                }
+                continuation.finish()
+            } catch is CancellationError {
+                continuation.finish(throwing: ModelProviderError.cancelled)
+            } catch {
+                continuation.finish(throwing: error)
+            }
+        }
+        continuation.onTermination = { _ in task.cancel() }
+        return stream
+    }
+
+    static func generationComponents(
+        configuration: ModelConfiguration,
+        tokenizer: any MLXLMCommon.Tokenizer
+    ) -> GenerationComponents {
+        var components = GenerationComponents()
+        guard let reasoning = configuration.reasoningConfig,
+              let budget = try? ThinkingBudgetConfiguration(
+                  maximumTokenCount: InferenceSettings.reasoningBudgetTokens,
+                  minimumAnswerTokenCount: InferenceSettings.minimumAnswerTokens
+              )
+        else {
+            return components
+        }
+        do {
+            components = try components.applyingThinkingBudget(budget, reasoning: reasoning, tokenizer: tokenizer)
+        } catch {
+            // This model/tokenizer has no validated hard thinking-budget transition; keep token caps only.
+        }
+        return components
+    }
+}
+
+/// Bridges `swift-transformers`' tokenizer into the `MLXLMCommon.Tokenizer` protocol.
+struct SwiftTransformersTokenizerLoader: TokenizerLoader {
+    func load(from directory: URL) async throws -> any MLXLMCommon.Tokenizer {
+        let upstream = try await AutoTokenizer.from(modelFolder: directory)
+        return TokenizerBridge(upstream: upstream)
+    }
+}
+
+private struct TokenizerBridge: MLXLMCommon.Tokenizer {
+    let upstream: any Tokenizers.Tokenizer
+
+    func encode(text: String, addSpecialTokens: Bool) -> [Int] {
+        upstream.encode(text: text, addSpecialTokens: addSpecialTokens)
+    }
+
+    func decode(tokenIds: [Int], skipSpecialTokens: Bool) -> String {
+        upstream.decode(tokens: tokenIds, skipSpecialTokens: skipSpecialTokens)
+    }
+
+    func convertTokenToId(_ token: String) -> Int? {
+        upstream.convertTokenToId(token)
+    }
+
+    func convertIdToToken(_ id: Int) -> String? {
+        upstream.convertIdToToken(id)
+    }
+
+    var bosToken: String? { upstream.bosToken }
+    var eosToken: String? { upstream.eosToken }
+    var unknownToken: String? { upstream.unknownToken }
+
+    func applyChatTemplate(
+        messages: [[String: any Sendable]],
+        tools: [[String: any Sendable]]?,
+        additionalContext: [String: any Sendable]?
+    ) throws -> [Int] {
+        do {
+            return try upstream.applyChatTemplate(
+                messages: messages,
+                tools: tools,
+                additionalContext: additionalContext
+            )
+        } catch Tokenizers.TokenizerError.missingChatTemplate {
+            throw MLXLMCommon.TokenizerError.missingChatTemplate
+        }
+    }
+}

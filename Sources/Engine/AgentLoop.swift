@@ -33,37 +33,45 @@ actor AgentLoop {
         for _ in 0 ..< maxIterations {
             if await signal.isCancelled { throw ToolError.cancelled }
 
-            var text = ""
-            var toolCalls: [ToolCall] = []
-            var usage = TokenUsage()
+            let requestMessages = transcript
+            var draft = ChatMessage(role: .assistant, content: "")
+            let draftIndex = transcript.count
+            transcript.append(draft)
+            await onUpdate(transcript)
 
+            let tools = await registry.definitions
             for try await event in await provider.stream(
-                messages: transcript,
-                tools: registry.definitions,
+                messages: requestMessages,
+                tools: tools,
                 signal: signal
             ) {
                 if await signal.isCancelled { throw ToolError.cancelled }
                 switch event {
-                case let .textDelta(delta): text += delta
-                case .reasoningDelta: break
-                case let .toolCalls(calls): toolCalls.append(contentsOf: calls)
-                case let .completed(tokenUsage): usage = tokenUsage
+                case let .textDelta(delta):
+                    draft.content += delta
+                    transcript[draftIndex] = draft
+                    await onUpdate(transcript)
+                case let .reasoningDelta(delta):
+                    draft.reasoning = (draft.reasoning ?? "") + delta
+                    transcript[draftIndex] = draft
+                    await onUpdate(transcript)
+                case let .toolCalls(calls):
+                    draft.toolCalls.append(contentsOf: calls)
+                    transcript[draftIndex] = draft
+                    await onUpdate(transcript)
+                case .completed:
+                    break
                 }
             }
 
-            let assistant = ChatMessage(role: .assistant, content: text, toolCalls: toolCalls)
-            transcript.append(assistant)
-            await onUpdate(transcript)
+            if draft.toolCalls.isEmpty { return transcript }
 
-            if toolCalls.isEmpty { return transcript }
-
-            for call in toolCalls {
+            for call in draft.toolCalls {
                 if await signal.isCancelled { throw ToolError.cancelled }
                 let result = await executor.execute(call, signal: signal)
                 transcript.append(ChatMessage(role: .tool, content: "", toolResult: result))
                 await onUpdate(transcript)
             }
-            _ = usage
         }
 
         throw ToolError.executionFailed("Iteration cap (\(maxIterations)) reached without a final answer.")

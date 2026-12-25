@@ -34,10 +34,6 @@ actor ScriptedMLXEngine: MLXEngine {
         isLoaded = false
     }
 
-    func replaceScripts(_ newScripts: [Script]) {
-        scripts = newScripts
-    }
-
     func stream(request: MLXRequest, signal: AgentSignal) -> AsyncThrowingStream<ModelEvent, Error> {
         requests.append(request)
         let script = scripts.isEmpty ? Script(events: []) : scripts.removeFirst()
@@ -55,14 +51,14 @@ actor ScriptedMLXEngine: MLXEngine {
                 if script.hangAfterEvents {
                     while !Task.isCancelled {
                         if await signal.isCancelled {
-                            await self.streamEnded()
+                            self.streamEnded()
                             continuation.finish(throwing: ModelProviderError.cancelled)
                             return
                         }
                         try? await Task.sleep(for: .milliseconds(5))
                     }
                 }
-                await self.streamEnded()
+                self.streamEnded()
                 continuation.finish()
             }
             continuation.onTermination = { _ in task.cancel() }
@@ -101,7 +97,6 @@ struct MLXModelProviderTests {
         let engine: ScriptedMLXEngine
         let probe: MutableProbe
         let monitor: FakePressureMonitor
-        let store: ModelStore
     }
 
     private func makeHarness(
@@ -134,7 +129,7 @@ struct MLXModelProviderTests {
             instructions: instructions,
             memoryPressure: monitor
         )
-        return Harness(provider: provider, engine: engine, probe: probe, monitor: monitor, store: store)
+        return Harness(provider: provider, engine: engine, probe: probe, monitor: monitor)
     }
 
     private func collect(_ stream: AsyncThrowingStream<ModelEvent, Error>) async -> Result<[ModelEvent], Error> {
@@ -298,6 +293,9 @@ struct MLXModelProviderTests {
         #expect(loadCount == 2)
         let requests = await harness.engine.requests
         #expect(requests.last?.messages == messages)
+
+        await harness.provider.shutdown()
+        #expect(await harness.monitor.stopCount == 1)
     }
 
     // spec: SPEC-030-AC3

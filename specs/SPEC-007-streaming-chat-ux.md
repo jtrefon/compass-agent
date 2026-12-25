@@ -1,10 +1,10 @@
 ---
 ID: SPEC-007
 Title: Streaming chat experience
-Status: red
+Status: green
 Owner: "@jack"
 Created: 2026-12-25
-Verified: TBD
+Verified: 2026-12-25
 Target-Version: 0.2.0
 Priority: P1
 ADRs: ADR-008, ADR-014

@@ -19,13 +19,13 @@ struct ResourceGovernorTests {
 
     // spec: SPEC-030-AC1
     @Test("authorizes a load only when projected peak fits the budget")
-    func authorizesLoadWithinBudget() throws {
+    func authorizesLoadWithinBudget() async throws {
         let (governor, _) = makeGovernor()
 
-        try governor.authorizeLoad(weightsBytes: 7000)
+        try await governor.authorizeLoad(weightsBytes: 7000)
 
         do {
-            try governor.authorizeLoad(weightsBytes: 7001)
+            try await governor.authorizeLoad(weightsBytes: 7001)
             Issue.record("expected insufficientHeadroom")
         } catch let error as ResourceError {
             #expect(error == .insufficientHeadroom(requestedBytes: 8001, budgetBytes: 8000))
@@ -52,23 +52,25 @@ struct ResourceGovernorTests {
 
     // spec: SPEC-030-AC3
     @Test("aborts when process RSS exceeds the ceiling")
-    func rssCeilingEnforced() throws {
+    func rssCeilingEnforced() async throws {
         let (governor, probe) = makeGovernor()
-        #expect(try governor.rssCeilingBytes() == 12000)
+        let ceiling = await governor.rssCeilingBytes()
+        #expect(ceiling == 12000)
 
         probe.setRSS(11999)
-        try governor.checkRSS()
+        try await governor.checkRSS()
         probe.setRSS(12000)
-        try governor.checkRSS()
+        try await governor.checkRSS()
 
         probe.setRSS(12001)
         do {
-            try governor.checkRSS()
+            try await governor.checkRSS()
             Issue.record("expected rssCeilingExceeded")
         } catch let error as ResourceError {
             #expect(error == .rssCeilingExceeded(rssBytes: 12001, ceilingBytes: 12000))
         }
-        #expect(try governor.currentRSSBytes() == 12001)
+        let rss = await governor.currentRSSBytes()
+        #expect(rss == 12001)
     }
 
     // spec: SPEC-030-AC4

@@ -1,10 +1,10 @@
 ---
 ID: SPEC-006
 Title: Local model catalog and downloads
-Status: red
+Status: green
 Owner: "@jack"
 Created: 2026-12-25
-Verified: TBD
+Verified: 2026-12-25
 Target-Version: 0.2.0
 Priority: P0
 ADRs: ADR-003, ADR-007

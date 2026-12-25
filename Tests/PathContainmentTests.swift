@@ -19,6 +19,8 @@ struct PathContainmentTests {
         let resolved = try containment.resolve("Sources/App/AppContainer.swift")
         #expect(resolved.path == root.appendingPathComponent("Sources/App/AppContainer.swift").path)
         #expect(containment.relativePath(for: resolved) == "Sources/App/AppContainer.swift")
+        #expect(containment.relativePath(for: root) == ".")
+        #expect(containment.relativePath(for: URL(fileURLWithPath: "/tmp/elsewhere")) == "/tmp/elsewhere")
     }
 
     // spec: SPEC-001-AC2

@@ -9,36 +9,48 @@ final class ChatViewModel: ObservableObject {
     @Published private(set) var pendingApproval: ApprovalRequest?
 
     private let loop: AgentLoop
-    private let signal: AgentSignal
+    private var activeSignal: AgentSignal?
     private var approvalContinuation: CheckedContinuation<Bool, Never>?
 
-    init(loop: AgentLoop, signal: AgentSignal) {
+    init(loop: AgentLoop) {
         self.loop = loop
-        self.signal = signal
     }
 
     func send(_ text: String) {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, !isSending else { return }
         errorMessage = nil
-        let userMessage = ChatMessage(role: .user, content: trimmed)
-        messages.append(userMessage)
+        messages.append(ChatMessage(role: .user, content: trimmed))
         isSending = true
+        let signal = AgentSignal()
+        activeSignal = signal
 
         Task {
             do {
-                _ = try await loop.run(messages: messages, signal: signal) { [weak self] transcript in
+                let final = try await loop.run(messages: messages, signal: signal) { [weak self] transcript in
                     self?.messages = transcript
                 }
+                messages = final
             } catch {
-                errorMessage = String(describing: error)
+                if Self.isCancellation(error) {
+                    if let last = messages.indices.last, messages[last].role == .assistant {
+                        messages[last].isIncomplete = true
+                    }
+                } else {
+                    if let last = messages.indices.last, messages[last].role == .assistant {
+                        messages.remove(at: last)
+                    }
+                    errorMessage = error.localizedDescription
+                }
             }
             isSending = false
+            activeSignal = nil
         }
     }
 
     func stop() {
-        Task { await signal.cancel() }
+        let signal = activeSignal
+        Task { await signal?.cancel() }
     }
 
     func requestApproval(_ request: ApprovalRequest) async -> Bool {
@@ -52,5 +64,11 @@ final class ChatViewModel: ObservableObject {
         pendingApproval = nil
         approvalContinuation?.resume(returning: granted)
         approvalContinuation = nil
+    }
+
+    private static func isCancellation(_ error: Error) -> Bool {
+        if let toolError = error as? ToolError, case .cancelled = toolError { return true }
+        if let providerError = error as? ModelProviderError, providerError == .cancelled { return true }
+        return error is CancellationError
     }
 }

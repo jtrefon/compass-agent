@@ -6,7 +6,6 @@ import Testing
 private actor FakeFileDownloader: ModelFileDownloading {
     struct Request: Sendable, Equatable {
         let url: URL
-        let destination: URL
     }
 
     private(set) var requests: [Request] = []
@@ -25,7 +24,7 @@ private actor FakeFileDownloader: ModelFileDownloading {
         to destination: URL,
         onProgress: @escaping @Sendable (Double) -> Void
     ) async throws -> Int64 {
-        requests.append(Request(url: url, destination: destination))
+        requests.append(Request(url: url))
         onProgress(0.25)
         let name = url.lastPathComponent
         var data = payloads[name] ?? Data()
