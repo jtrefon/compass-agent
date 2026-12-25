@@ -64,6 +64,10 @@ cov_hits=$(grep -rn 'cov:ignore' Sources --include='*.swift' 2>/dev/null \
   | grep -vE 'cov:ignore:[[:space:]]+[A-Za-z].*(SPEC-[0-9]{3}|ADR-[0-9]{3})' || true)
 [ -n "$cov_hits" ] && violation "cov:ignore requires a reason and SPEC/ADR reference (// cov:ignore: reason SPEC-001)" "$cov_hits"
 
+ignore_hits=$(grep -rn 'outskirts:ignore' Sources Tests --include='*.swift' 2>/dev/null \
+  | grep -vE 'outskirts:ignore[^ ]*.*(SPEC-[0-9]{3}|ADR-[0-9]{3})' || true)
+[ -n "$ignore_hits" ] && violation "outskirts:ignore requires a SPEC/ADR reference on the same line" "$ignore_hits"
+
 long_files=$(find Sources -name '*.swift' -exec wc -l {} + | awk '$2 != "total" && $1 > 400 {print $1, $2}' || true)
 [ -n "$long_files" ] && violation "source files over 400 lines must be split (SPEC-000 threshold)" "$long_files"
 

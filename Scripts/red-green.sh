@@ -67,16 +67,11 @@ if [ -z "$first_source_commit" ]; then
   echo "red-green: no Sources changes in range (tests/spec-only change)"
   exit 0
 fi
-if [ "$first_test_index" -gt "$first_source_index" ]; then
+if [ "$first_test_index" -ge "$first_source_index" ]; then
   echo "red-green: FAILED — implementation preceded tests."
   echo "  first implementation commit: $(git log -1 --format='%h %s' "$first_source_commit")"
   echo "  first test/spec commit:      $(git log -1 --format='%h %s' "$first_test_commit")"
   echo "  Reorder history so tests + spec (status: red) land first, then implementation."
   exit 1
 fi
-if [ "$first_test_index" -eq "$first_source_index" ]; then
-  # Same commit: allowed only if it is the first test commit and does not touch Sources before tests exist.
-  fails=0
-fi
-
 echo "red-green: OK — first test/spec commit $(git log -1 --format='%h %s' "$first_test_commit") precedes sources $(git log -1 --format='%h' "$first_source_commit")"

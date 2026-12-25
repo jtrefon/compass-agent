@@ -8,7 +8,7 @@ AI-generated code fails in predictable ways: duplicated implementations with ren
 |---|---|---|---|
 | Duplicate logic (copy-paste with renames) | PMD CPD, Swift grammar | Sources: ≥ 40 normalized tokens (identifiers + literals ignored). Tests: ≥ 80 tokens (literals ignored). | `Scripts/clone-check.sh` |
 | Dead declarations / imports / conformances | outskirts (maintained Periphery fork) | `strict: true` + `strict_baseline: true`. New finding fails. Baseline entries must be pruned when fixed. | `.outskirts.yml`, `Scripts/dead-code.sh` |
-| Assign-only properties, unused parameters | outskirts built-in rules | Same as above; protocol-mandated parameters are tracked in the baseline until the protocol consumer exists. | `.outskirts.yml` |
+| Assign-only properties, unused parameters | outskirts built-in rules | Same as above; protocol-mandated parameters are tracked in the baseline until the protocol consumer exists. Any `// outskirts:ignore` must cite a `SPEC-NNN`/`ADR-NNN` on the same line. | `.outskirts.yml`, `Scripts/guardrails.sh` |
 | Lint / style / complexity | SwiftLint `--strict` | Zero warnings. Complexity ≤ 12, function ≤ 60 lines, file ≤ 400 lines, type ≤ 250 lines, nesting ≤ 2, no force cast/try/unwrap, no TODO. | `.swiftlint.yml` |
 | Formatting drift | SwiftFormat `--lint` | Zero diffs. | `.swiftformat` |
 | Compiler warnings | xcodebuild | `SWIFT_TREAT_WARNINGS_AS_ERRORS = YES`, Swift 6 strict concurrency | `project.pbxproj` |
