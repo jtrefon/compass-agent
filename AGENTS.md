@@ -22,7 +22,8 @@
 10. **Weight-free tests by default.** Engine tests use `MLXScriptedLM` or scripted providers (deterministic, no weights). No unit test requires downloading multi-GB weights or network access. Integration tests assert observable outcomes (files on disk, tool calls made, approvals requested), never internal string snapshots.
 11. **Spec first, traceable by construction.** Every behavior change gets a `specs/SPEC-NNN-*.md` with Given/When/Then ACs. Tests carry `// spec: SPEC-NNN-ACk` immediately above the test. Regenerate `docs/TRACEABILITY.md` and `docs/CONTEXT.md` with `./Scripts/spec-check.sh --write` and `./Scripts/context-pack.sh --write`. Do not edit generated docs by hand.
 12. **Version is a contract.** `VERSION`, `MARKETING_VERSION` (Debug + Release), `CHANGELOG.md`, and the git tag `vX.Y.Z` move together via `./Scripts/version.sh` / `./Scripts/release.sh` (see `docs/VERSIONING.md`). Specs carry `Target-Version` and `Priority`; `./Scripts/sync-issues.sh` mirrors them to GitHub milestones/issues.
-13. **No untracked debt.** Dead code is either deleted or listed in `.outskirts-baseline.json` (which may only shrink). Coverage is a ratchet in `coverage-baseline.json` (may only improve). No `// cov:ignore` without a reason and SPEC/ADR reference. No silent bypasses.
+13. **No stubs, no dead scaffolding.** Do not add placeholder implementations, `notImplemented` branches, or unused types "for later". A type lands with its spec's implementation and tests. `Scripts/guardrails.sh` bans stubs outside the shrink-only `Scripts/stub-allowlist.txt` (currently one entry, removed by SPEC-005) and fails on stale entries.
+14. **Untracked debt is banned.** Dead code is either deleted or listed in `.outskirts-baseline.json` (which may only shrink). Coverage is a ratchet in `coverage-baseline.json` (may only improve). No `// cov:ignore` without a reason and SPEC/ADR reference. No silent bypasses.
 
 ## Layout
 

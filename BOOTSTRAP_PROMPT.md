@@ -10,7 +10,7 @@ Paste the block below into a fresh AI coding session in `~/Projects/compass-agen
 >
 > **SDLC rules (enforced by CI):** every behavior change starts with a spec in `specs/SPEC-NNN-*.md` containing Given/When/Then ACs (`SPEC-NNN-ACk`) and `**Verified-By:** test`. The first commit(s) add the spec (`Status: red`) and failing tests annotated `// spec: SPEC-NNN-ACk`; the next commit(s) implement until green and update the spec to `Status: green` with today's `Verified:` date. Conventional commit subjects; `feat:`/`fix:` need a `Spec: SPEC-NNN` trailer. Regenerate `docs/TRACEABILITY.md` (`./Scripts/spec-check.sh --write`) and `docs/CONTEXT.md` (`./Scripts/context-pack.sh --write`). No new dead code (outskirts), no clones (PMD CPD), no `cov:ignore` without reason+SPEC/ADR, no `outskirts:ignore`, no baselines added silently.
 >
-> **Implement Phase 1 (vertical slice) then Phase 2 (core loop), in order. Do not skip ahead to out-of-scope features.**
+> **Build order follows the versioned roadmap.** Start with **v0.2.0 — Local inference you can trust**: SPEC-005 (real MLX provider via `ChatSession` + `MLXGuidedGeneration`), SPEC-006 (catalog/downloads), SPEC-023 (Release benchmark budgets), SPEC-030 (resource governor), SPEC-007 (streaming UI). Then v0.3.0 (SPEC-008/009/010/011/027/029) and v0.4.0 (SPEC-012/013/014/015/028/031). No stubs: implement each spec completely with tests in the same change; `Scripts/stub-allowlist.txt` may only shrink. Do not skip ahead to out-of-scope features (no subagents, no RAG/vector store, no editor).
 >
 > **Phase 1 — vertical slice**
 > 1. `Sources/App/CompassAgentApp.swift` + `AppContainer.swift`: single `WindowGroup` window, one `AppContainer`, explicit injection via `@Environment`. No singletons, no global `EventBus`.

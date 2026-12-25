@@ -71,6 +71,23 @@ ignore_hits=$(grep -rn 'outskirts:ignore' Sources Tests --include='*.swift' 2>/d
 long_files=$(find Sources -name '*.swift' -exec wc -l {} + | awk '$2 != "total" && $1 > 400 {print $1, $2}' || true)
 [ -n "$long_files" ] && violation "source files over 400 lines must be split (SPEC-000 threshold)" "$long_files"
 
+# --- No stubs (shrink-only allowlist) ---------------------------------------
+stub_allow="Scripts/stub-allowlist.txt"
+while IFS= read -r rel; do
+  [ -z "$rel" ] && continue
+  case "$rel" in \#*) continue ;; esac
+  if [ ! -f "$rel" ] || ! grep -qiE 'not[ _-]?implemented' "$rel"; then
+    violation "stale stub-allowlist entry (prune it): $rel"
+  fi
+done < "$stub_allow"
+
+stub_hits=$(grep -rliE 'not[ _-]?implemented' Sources --include='*.swift' 2>/dev/null || true)
+for rel in $stub_hits; do
+  if ! grep -qxF "$rel" "$stub_allow"; then
+    violation "stub placeholder is not allowed outside the shrinking allowlist: $rel"
+  fi
+done
+
 # --- Prompts are referenced -------------------------------------------------
 for p in Prompts/*.md; do
   [ -f "$p" ] || continue

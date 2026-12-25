@@ -61,4 +61,4 @@ Model weights are multi-GB and must be downloaded on demand into Application Sup
 
 ## Notes
 
-Download concurrency and retry policy are implementation details bounded by a single in-flight task per file.
+Download concurrency and retry policy are implementation details bounded by a single in-flight task per file. Available-memory validation before claiming a model is available belongs to SPEC-030.

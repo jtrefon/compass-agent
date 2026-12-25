@@ -30,7 +30,8 @@
 10. **Weight-free tests by default.** Engine tests use `MLXScriptedLM` or scripted providers (deterministic, no weights). No unit test requires downloading multi-GB weights or network access. Integration tests assert observable outcomes (files on disk, tool calls made, approvals requested), never internal string snapshots.
 11. **Spec first, traceable by construction.** Every behavior change gets a `specs/SPEC-NNN-*.md` with Given/When/Then ACs. Tests carry `// spec: SPEC-NNN-ACk` immediately above the test. Regenerate `docs/TRACEABILITY.md` and `docs/CONTEXT.md` with `./Scripts/spec-check.sh --write` and `./Scripts/context-pack.sh --write`. Do not edit generated docs by hand.
 12. **Version is a contract.** `VERSION`, `MARKETING_VERSION` (Debug + Release), `CHANGELOG.md`, and the git tag `vX.Y.Z` move together via `./Scripts/version.sh` / `./Scripts/release.sh` (see `docs/VERSIONING.md`). Specs carry `Target-Version` and `Priority`; `./Scripts/sync-issues.sh` mirrors them to GitHub milestones/issues.
-13. **No untracked debt.** Dead code is either deleted or listed in `.outskirts-baseline.json` (which may only shrink). Coverage is a ratchet in `coverage-baseline.json` (may only improve). No `// cov:ignore` without a reason and SPEC/ADR reference. No silent bypasses.
+13. **No stubs, no dead scaffolding.** Do not add placeholder implementations, `notImplemented` branches, or unused types "for later". A type lands with its spec's implementation and tests. `Scripts/guardrails.sh` bans stubs outside the shrink-only `Scripts/stub-allowlist.txt` (currently one entry, removed by SPEC-005) and fails on stale entries.
+14. **Untracked debt is banned.** Dead code is either deleted or listed in `.outskirts-baseline.json` (which may only shrink). Coverage is a ratchet in `coverage-baseline.json` (may only improve). No `// cov:ignore` without a reason and SPEC/ADR reference. No silent bypasses.
 
 ## Layout
 
@@ -209,6 +210,7 @@ File: `specs/SPEC-000-sdlc.md`
 - SPEC-000-AC7 — Behavior changes land test-first
 - SPEC-000-AC8 — Secrets and dependency drift are rejected
 - SPEC-000-AC9 — Local preflight mirrors CI
+- SPEC-000-AC10 — No new stubs or placeholder implementations
 
 ### SPEC-001 — Path containment for all workspace file access (`green` · v0.1.0 · P0)
 File: `specs/SPEC-001-path-containment.md`
@@ -289,18 +291,19 @@ File: `specs/SPEC-011-conversation-wiring.md`
 
 ### SPEC-012 — Sandboxed shell tool (`draft` · v0.4.0 · P0)
 File: `specs/SPEC-012-sandboxed-shell-tool.md`
-- SPEC-012-AC1 — Unapproved shell calls never spawn a process
-- SPEC-012-AC2 — Approved commands run under a generated sandbox profile
+- SPEC-012-AC1 — Shell invocations are classified before spawn and denials never execute
+- SPEC-012-AC2 — Every shell command runs under a workspace-confined sandbox profile
 - SPEC-012-AC3 — Host secrets are stripped from the child environment
 - SPEC-012-AC4 — Timeout and cancel kill the whole process group
 - SPEC-012-AC5 — Non-zero exit returns structured failure
 
-### SPEC-013 — Permission policy and approval UI (`draft` · v0.4.0 · P0)
+### SPEC-013 — Risk-based permission policy and approval UX (`draft` · v0.4.0 · P0)
 File: `specs/SPEC-013-permission-policy.md`
-- SPEC-013-AC1 — Tier policy is enforced centrally
-- SPEC-013-AC2 — Approval UI shows exact intent with safe defaults
-- SPEC-013-AC3 — Every approval decision is audited
-- SPEC-013-AC4 — Workspace-write toggle is scoped and reset
+- SPEC-013-AC1 — Tier and risk policy is enforced centrally
+- SPEC-013-AC2 — Approvals explain risk in plain language with safe defaults
+- SPEC-013-AC3 — Every decision, automatic or human, is audited
+- SPEC-013-AC4 — Session toggles reset and never widen silently
+- SPEC-013-AC5 — Batch approval keeps decisions reviewable
 
 ### SPEC-014 — Workspace picker and recent workspaces (`draft` · v0.4.0 · P1)
 File: `specs/SPEC-014-workspace-picker.md`
@@ -363,7 +366,7 @@ File: `specs/SPEC-022-checkpointed-edits.md`
 - SPEC-022-AC3 — Snapshots are bounded and cleaned up
 - SPEC-022-AC4 — Shell side effects are surfaced as non-revertible
 
-### SPEC-023 — Performance budgets and benchmarks (`draft` · v0.7.0 · P1)
+### SPEC-023 — Performance budgets and benchmarks (`draft` · v0.2.0 · P0)
 File: `specs/SPEC-023-performance-budgets.md`
 - SPEC-023-AC1 — A Release benchmark run records the core metrics
 - SPEC-023-AC2 — Published budgets are reproducible
@@ -377,18 +380,50 @@ File: `specs/SPEC-024-privacy-telemetry.md`
 - SPEC-024-AC3 — Local trace works fully offline
 - SPEC-024-AC4 — Disabling telemetry removes queued data and stops traffic
 
-### SPEC-025 — Parallel tool execution and subagents (`draft` · v0.8.0 · P2)
-File: `specs/SPEC-025-subagents.md`
-- SPEC-025-AC1 — Read-only tools may execute concurrently up to a cap
-- SPEC-025-AC2 — Mutating tools remain serialized per path
-- SPEC-025-AC3 — Subagent permissions only narrow
-- SPEC-025-AC4 — Shared budgets are enforced
-
-### SPEC-026 — Curated project memory (`draft` · v0.8.0 · P2)
+### SPEC-026 — Curated project memory (`draft` · v0.7.0 · P2)
 File: `specs/SPEC-026-project-memory.md`
 - SPEC-026-AC1 — Users and the model can save a note explicitly
 - SPEC-026-AC2 — Only selected notes enter the prompt
 - SPEC-026-AC3 — Notes are editable, deletable, and local-only
+
+### SPEC-027 — Run budgets and loop circuit breaker (`draft` · v0.3.0 · P0)
+File: `specs/SPEC-027-run-budgets-loop-circuit-breaker.md`
+- SPEC-027-AC1 — Duplicate tool calls trip a circuit breaker
+- SPEC-027-AC2 — No-progress turns stop the run
+- SPEC-027-AC3 — Hard per-run budgets are enforced
+- SPEC-027-AC4 — Compaction cannot re-trigger in a loop
+- SPEC-027-AC5 — Every run emits a structured stop report
+
+### SPEC-028 — Sensitive data guard and zero-network local mode (`draft` · v0.4.0 · P0)
+File: `specs/SPEC-028-sensitive-data-guard.md`
+- SPEC-028-AC1 — Sensitive-file policy is enforced consistently across all tools
+- SPEC-028-AC2 — Sandbox confinement cannot be bypassed by the shell
+- SPEC-028-AC3 — Zero outbound network with the local provider
+- SPEC-028-AC4 — No silent cloud fallback
+- SPEC-028-AC5 — No leftover background processes
+
+### SPEC-029 — Context ledger and working set (`draft` · v0.3.0 · P0)
+File: `specs/SPEC-029-context-ledger.md`
+- SPEC-029-AC1 — The ledger tracks the working set explicitly
+- SPEC-029-AC2 — Redundant re-reads are detected and short-circuited
+- SPEC-029-AC3 — Compaction preserves rules and ledger facts
+- SPEC-029-AC4 — The ledger persists and replays deterministically
+- SPEC-029-AC5 — Context budget is visible and enforced
+
+### SPEC-030 — Resource governor for local inference (`draft` · v0.2.0 · P0)
+File: `specs/SPEC-030-resource-governor.md`
+- SPEC-030-AC1 — Model load requires a verified memory budget
+- SPEC-030-AC2 — KV and prompt caches are bounded
+- SPEC-030-AC3 — Peak process memory is capped and surfaced
+- SPEC-030-AC4 — One inference request at a time is guaranteed
+- SPEC-030-AC5 — Memory pressure unloads gracefully and preserves the session
+
+### SPEC-031 — Minimal-change scope guard and diff review (`draft` · v0.4.0 · P1)
+File: `specs/SPEC-031-scope-guard-diff-review.md`
+- SPEC-031-AC1 — Every mutating turn produces a reviewable diff summary
+- SPEC-031-AC2 — Out-of-scope file changes require confirmation
+- SPEC-031-AC3 — Change claims are verified against evidence
+- SPEC-031-AC4 — One review surface handles approval and diff evidence
 
 ## 4. Architecture Decision Records
 
@@ -406,6 +441,9 @@ File: `specs/SPEC-026-project-memory.md`
 - ADR-012 — Anti-AI-slop static gate stack
 - ADR-013 — Coverage policy is a ratchet, not a one-off number
 - ADR-014 — Generated context pack and fail-closed baselines
+- ADR-015 — No subagents or parallel agent orchestration
+- ADR-016 — Sandbox-first, risk-based approvals
+- ADR-017 — Context ledger instead of RAG or hope-based compaction
 
 ## 5. Toolchain and Dependencies
 

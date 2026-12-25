@@ -13,7 +13,8 @@ Competitors referenced generically: **Codex** (OpenAI desktop/CLI agent), **Clau
 | Pinned model catalog + on-demand download with integrity check | 📋 | P0 | 0.2.0 | SPEC-006 | Zero config beyond first download; offline afterwards |
 | Memory-pressure unload + transparent reload | 📋 | P0 | 0.2.0 | SPEC-005 | Hard requirement on 16 GB Macs |
 | Streaming chat UX: live text, separate reasoning, stop, retry | 📋 | P1 | 0.2.0 | SPEC-007 | Table-stakes UX |
-| Release performance budgets (TTFT, tok/s, RSS) | 📋 | P1 | 0.7.0 | SPEC-023 | Public benchmark gate — rare among open agents |
+| Release performance budgets (TTFT, tok/s, RSS) | 📋 | P0 | 0.2.0 | SPEC-023 | Measured from the first inference milestone; published gate |
+| Resource governor: headroom check, bounded KV/prompt caches, RSS cap, single inference lock | 📋 | P0 | 0.2.0 | SPEC-030 | Prevents the OOM freezes/panics reported with local agents on Apple Silicon |
 | Model picker / multiple local models | 💡 | P3 | post-1.0 | — | Deliberately single pinned model until benchmarks justify more |
 | Inline code completion / FIM | 💡 | — | not planned | — | Compass IDE's job; not this product |
 
@@ -24,13 +25,16 @@ Competitors referenced generically: **Codex** (OpenAI desktop/CLI agent), **Clau
 | Single bounded loop (no graph/phase machinery) | ✅ | P0 | 0.1.0 | SPEC-003 | Directly fixes Compass IDE's collapse mode |
 | Tool executor choke point: schema validation, containment, approval, deadline timeout | ✅ | P0 | 0.1.0 | SPEC-002 | |
 | Path containment (symlink-safe) | ✅ | P0 | 0.1.0 | SPEC-001 | |
-| Guided structured tool calling (grammar-constrained decoding) | 📋 | P0 | 0.3.0 | SPEC-010 | **Differentiator:** no text tool-markup parsers or repair heuristics |
+| Guided structured tool calling (grammar-constrained decoding) | 📋 | P0 | 0.3.0 | SPEC-010 | **Differentiator:** no text tool-markup parsers or repair heuristics; real-model round-trip tests |
+| Run budgets & loop circuit breaker (duplicate calls, no-progress, empty turns, compaction guard) | 📋 | P0 | 0.3.0 | SPEC-027 | **Differentiator:** deterministic stop before Cursor/Codex-style runaway loops burn quota |
+| Context ledger / working set (file hashes, read ranges, mutations, pinned rules) | 📋 | P0 | 0.3.0 | SPEC-029 | **Differentiator:** compaction without amnesia; redundant reads short-circuited |
 | `read` tool (bounded line ranges) | ✅ | P0 | 0.1.0 | SPEC-001, 002 | |
 | `write` / `edit` tools (atomic, unique-match, serialized, size/binary caps) | 📋 | P0 | 0.3.0 | SPEC-008 | |
 | `search` tool (bounded `rg -F`, regex opt-in, excludes) | 📋 | P0 | 0.3.0 | SPEC-009 | No index/RAG in MVP |
-| Sandboxed `bash` tool (approval, Seatbelt, clean env, process-group kill) | 📋 | P0 | 0.4.0 | SPEC-012 | Stronger default than many agents' "auto-run" modes |
+| Sandboxed `bash` tool (Seatbelt profile, clean env, process-group kill, risk classification) | 📋 | P0 | 0.4.0 | SPEC-012 | Sandbox first; elevated commands always prompt |
 | Turn checkpoint & undo with non-revertible side-effect warning | 📋 | P0 | 0.7.0 | SPEC-022 | Explicit about shell limits |
-| Bounded parallel read-only tools + restricted subagents | 📋 | P2 | 0.8.0 | SPEC-025 | No unlimited swarm frameworks |
+| Minimal-change scope guard + diff review cards + evidence-checked claims | 📋 | P1 | 0.4.0 | SPEC-031 | Prevents scope overreach and "tests pass" claims without a run |
+| Subagents / parallel agent orchestration | 🚫 | — | not planned | ADR-015 | Removed from scope by product decision |
 | Multi-file patch proposals / staging UI | 💡 | P3 | post-1.0 | — | |
 
 ## Pillar 3 — Safety, permissions, and auditability
@@ -38,8 +42,11 @@ Competitors referenced generically: **Codex** (OpenAI desktop/CLI agent), **Clau
 | Feature | Status | Priority | Version | Spec | Notes vs market |
 |---|---|---|---|---|---|
 | Permission tiers (`readOnly`, `workspaceWrite`, `shell`) enforced centrally | ✅ | P0 | 0.1.0 | SPEC-002 | |
-| Shell-tier approval gate + UI (exact command, deny default) | 📋 | P0 | 0.4.0 | SPEC-013 | |
-| Session-scoped workspace-write toggle (resets; never affects shell) | 📋 | P0 | 0.4.0 | SPEC-013 | |
+| Risk-based shell policy: contained auto-runs in sandbox when enabled; elevated always prompts | 📋 | P0 | 0.4.0 | SPEC-012, 013 | Fixes approval fatigue (93–97% click-through) without YOLO mode |
+| Approval UI: plain-language risk breakdown, batch review, deny default | 📋 | P0 | 0.4.0 | SPEC-013 | Unreadable pipeline prompts rendered structurally |
+| Sensitive-data guard across ALL tools (`.env`, keys, credential dirs) + sandbox confinement | 📋 | P0 | 0.4.0 | SPEC-028 | Closes the read-tool-guarded/`cat .env`-bypass hole |
+| Zero-network local mode + no silent cloud fallback + no leftover processes | 📋 | P0 | 0.4.0 | SPEC-028 | Verified by network-denied test harness |
+| Session-scoped workspace-write / contained-shell toggles (reset; never affect elevated shell) | 📋 | P0 | 0.4.0 | SPEC-013 | |
 | NDJSON audit trace for tool calls and approval decisions | 📋 | P0 | 0.4.0 | SPEC-013, 017 | Local-first, redacted export |
 | Trace & diagnostics viewer with redacted export | 📋 | P2 | 0.5.0 | SPEC-017 | |
 | Opt-in privacy-preserving telemetry (no content, offline by default) | 📋 | P1 | 0.7.0 | SPEC-024 | |
@@ -50,10 +57,10 @@ Competitors referenced generically: **Codex** (OpenAI desktop/CLI agent), **Clau
 | Feature | Status | Priority | Version | Spec | Notes vs market |
 |---|---|---|---|---|---|
 | Project instructions (`AGENTS.md` / `COMPASS.md`) + pinned rules | 📋 | P0 | 0.6.0 | SPEC-020 | Parity with Claude Code / Codex instruction files |
-| Context compaction for long conversations (tool-pair safe) | 📋 | P0 | 0.6.0 | SPEC-020 | |
+| Context compaction for long conversations (tool-pair safe, ledger + pinned rules preserved) | 📋 | P0 | 0.6.0 | SPEC-020, 029 | Compaction never evicts rules or causes re-read storms |
 | MCP client (stdio servers, tool discovery, permission mapping) | 📋 | P0 | 0.6.0 | SPEC-021 | Parity; same permission model as native tools |
 | Remote OpenAI-compatible provider (BYO key in Keychain) | 📋 | P1 | 0.6.0 | SPEC-019 | Optional; local stays default |
-| Curated project memory (explicit notes, no RAG ingestion) | 📋 | P2 | 0.8.0 | SPEC-026 | Deliberately not an embedding pipeline |
+| Curated project memory (explicit notes, no RAG ingestion) | 📋 | P2 | 0.7.0 | SPEC-026 | Deliberately not an embedding pipeline |
 | RAG / vector index / symbol index | 💡 | — | not planned | — | Measured need only; see ADR-005 |
 | Anthropic-native / other provider SDKs | 💡 | P3 | post-1.0 | — | OpenAI-compatible covers most |
 
@@ -82,7 +89,7 @@ Competitors referenced generically: **Codex** (OpenAI desktop/CLI agent), **Clau
 | Coverage ratchet with per-file floors | ✅ | 0.1.0 | `docs/COVERAGE_POLICY.md`, `coverage-baseline.json` |
 | Generated context pack for humans + AI agents | ✅ | 0.1.0 | `docs/CONTEXT.md`, `docs/CONTEXT_CONTRACT.md` |
 | SemVer release automation tied to GitHub milestones/releases | ✅ | 0.1.0 | `docs/VERSIONING.md`, `Scripts/release.sh`, `.github/workflows/release.yml` |
-| Reproducible benchmarks + regression gate | 📋 | 0.7.0 | SPEC-023 |
+| Reproducible benchmarks + regression gate | 📋 | 0.2.0 | SPEC-023 |
 | Signed release artifact verification | 📋 | 0.5.0 | SPEC-016 |
 
 ## Post-1.0 candidates (unspecified — collect feedback before speccing)

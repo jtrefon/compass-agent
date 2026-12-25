@@ -94,3 +94,21 @@ Blanket 100% line coverage on a UI + MLX app rewards trivial tests and `cov:igno
 **Status:** Accepted
 
 `docs/CONTEXT.md` is generated deterministically from `AGENTS.md`, `docs/ARCHITECTURE.md`, specs, ADRs, dependency pins, and the coverage policy snapshot. CI fails if it is stale, so an AI or human session always has a single trustworthy context entry point. The very small set of not-yet-wired bootstrap declarations is recorded in `.outskirts-baseline.json` with `strict_baseline: true`: any new dead code fails, and stale baseline entries must be pruned. Baselines never grow silently.
+
+## ADR-015 — No subagents or parallel agent orchestration
+
+**Status:** Accepted (2026-12-25)
+
+Subagents were removed from the roadmap (SPEC-025 retired; number never reused). Rationale: deterministic single-agent loops are easier to audit, bound, and test; multi-agent orchestration was a top source of confusing behavior and unbounded cost in both Compass IDE's history and public agent complaints; the product's wedge is a fast, trustworthy single-window agent with explicit safety. Bounded parallelism of read-only tool calls remains allowed as an internal implementation detail of `AgentLoop` if it preserves deterministic transcript order, but no separate agent entities, delegation, or orchestration graphs exist.
+
+## ADR-016 — Sandbox-first, risk-based approvals
+
+**Status:** Accepted (2026-12-25)
+
+Public evidence shows per-command approval prompts fail: users approve 93–97% of prompts, catch only ~13.6% of injected dangerous commands (≈5% after 50 prompts), and enable YOLO modes to avoid prompt volume. Regex blocklists are not a security boundary. Policy: containment comes from the OS sandbox (Seatbelt profile) and a single sensitive-path policy; commands classified `contained` may run without a prompt only when the session toggle is on, while `elevated` commands always prompt with a plain-language risk breakdown and batch review. All decisions (auto or human) are audited. No persistent "always allow" grants in MVP.
+
+## ADR-017 — Context ledger instead of RAG or hope-based compaction
+
+**Status:** Accepted (2026-12-25)
+
+Compaction that evicts file contents and rules causes re-read loops and instruction loss. Compass Agent maintains a structured, persisted `ContextLedger` (working set: file hashes, line ranges read, mutations, pinned rules, open plan/decisions) that is retained byte-for-byte across compaction; summaries reference ledger ids instead of restating content; redundant reads are short-circuited; pinned rules can never be evicted. No embeddings or vector store are introduced (ADR-005).

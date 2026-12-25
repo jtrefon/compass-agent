@@ -58,4 +58,4 @@ ADRs: ADR-003, ADR-004, ADR-010
 
 ## Notes
 
-Use `MLXScriptedLM` for weight-free unit tests; real-weight integration tests belong to the gated benchmark suite (SPEC-023).
+Use `MLXScriptedLM` for weight-free unit tests; real-weight integration tests belong to the gated benchmark suite (SPEC-023). Loading and memory limits are governed by SPEC-030 (Resource Governor); provider and governor are tested together so a model that cannot fit is refused before allocation.

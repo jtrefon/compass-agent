@@ -5,8 +5,8 @@ Status: draft
 Owner: "@jack"
 Created: 2026-12-25
 Verified: TBD
-Target-Version: 0.7.0
-Priority: P1
+Target-Version: 0.2.0
+Priority: P0
 ADRs: ADR-010, ADR-013
 ---
 
@@ -57,4 +57,4 @@ Compass Agent's promise is native, local-first speed. Budgets must be measured i
 
 ## Notes
 
-Real-weight benchmarks run outside the PR gate (gated workflow); weight-free suites never download models.
+Real-weight benchmarks run outside the PR gate (gated workflow); weight-free suites never download models. Measurement starts in 0.2.0 so budgets shape architecture, not document it after the fact; SPEC-030 enforces the runtime governor using the same metrics.

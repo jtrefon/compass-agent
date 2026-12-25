@@ -1,0 +1,5 @@
+# Files allowed to contain an explicit not-implemented placeholder until their spec lands.
+# Shrink-only ratchet: remove a line when the stub is implemented; adding lines fails review.
+# SPEC-005 (0.2.0) removes both entries.
+Sources/Engine/ModelProvider.swift
+Sources/Inference/MLXModelProvider.swift

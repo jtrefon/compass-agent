@@ -43,7 +43,7 @@ Verified on macOS 27.3.1 / Xcode 27.3 / Swift 6.4.4.
 
 ## Start here
 
-0. [ROADMAP.md](ROADMAP.md) — versioned plan (0.1.0 → 1.0.0), competitive position, [docs/FEATURES.md](docs/FEATURES.md)
+0. [docs/PRODUCT_THESIS.md](docs/PRODUCT_THESIS.md) — what makes a world-class agent: 2026 public pain points → root cause → our spec · [ROADMAP.md](ROADMAP.md) · [docs/FEATURES.md](docs/FEATURES.md)
 1. [AGENTS.md](AGENTS.md) — invariants and workflow entry point
 2. [docs/CONTEXT.md](docs/CONTEXT.md) — generated single-file context pack (start every AI/human session here)
 3. [docs/WORKFLOW.md](docs/WORKFLOW.md) — spec → red → green → harden → ship SDLC

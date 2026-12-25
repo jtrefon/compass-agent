@@ -90,6 +90,14 @@ Compass IDE's biggest failure mode was architectural drift: three generations of
 
 **Verified-By:** script:Scripts/preflight.sh
 
+### SPEC-000-AC10 — No new stubs or placeholder implementations
+
+**Given** any source file under `Sources/`  
+**When** `Scripts/guardrails.sh` runs  
+**Then** explicit not-implemented placeholders fail unless the file is listed in the shrink-only `Scripts/stub-allowlist.txt`, and stale allowlist entries fail so the allowlist can only get smaller.
+
+**Verified-By:** script:Scripts/guardrails.sh
+
 ## Out of scope
 
 - Choosing specific CI vendors beyond GitHub Actions.

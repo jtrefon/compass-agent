@@ -21,6 +21,7 @@ AI-generated code fails in predictable ways: duplicated implementations with ren
 | Unjustified coverage holes | coverage ratchet | See `docs/COVERAGE_POLICY.md`; `cov:ignore` needs reason + SPEC/ADR | `Scripts/coverage.sh` |
 | Dependency creep | `deps-check.sh` | SPM roots limited to mlx-swift, mlx-swift-lm, swift-numerics, swift-syntax; `Vendor/` must stay empty | `Scripts/deps-check.sh` |
 | Secrets / personal keys | gitleaks | Default rules + repo config; zero findings | `Scripts/deps-check.sh` |
+| Stub / placeholder implementations | `guardrails.sh` | `not implemented` placeholders banned outside shrink-only `Scripts/stub-allowlist.txt`; stale entries fail | `Scripts/guardrails.sh` |
 | Unbounded files | `guardrails.sh` | Source files > 400 lines fail | `Scripts/guardrails.sh` |
 | Test-first violation | `red-green.sh` | First Tests/specs commit precedes first Sources commit for feat/fix ranges | `Scripts/red-green.sh` |
 

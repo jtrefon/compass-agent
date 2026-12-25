@@ -29,8 +29,8 @@ Users expect repository-level instructions (AGENTS.md / COMPASS.md) and long ses
 ### SPEC-020-AC2 — Pinned rules persist per workspace
 
 **Given** rules pinned by the user in a workspace  
-**When** the app relaunches  
-**Then** pinned rules are restored from Application Support and included in the prompt in deterministic order.
+**When** the app relaunches or the transcript undergoes compaction  
+**Then** pinned rules are restored from Application Support and included in the prompt in deterministic order, and compaction never evicts or rewrites them (see SPEC-029).
 
 **Verified-By:** test
 
