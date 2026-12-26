@@ -58,6 +58,7 @@ struct MessageRow: View {
             if !message.content.isEmpty {
                 StructuredText(markdown: MarkdownImagePolicy.sanitized(MarkdownLineBreaks.promoted(message.content)))
                     .textual.structuredTextStyle(.gitHub)
+                    .textual.inlineStyle(CompassMarkdownStyle.inlineStyle)
                     .textual.headingStyle(CompassHeadingStyle())
                     .textual.highlighterTheme(CompassMarkdownStyle.highlighterTheme)
                     .textual.textSelection(.enabled)
