@@ -43,7 +43,7 @@ if [ "$MODE" = "run" ]; then
   xcodebuild -project compass-agent.xcodeproj -scheme compass-agent \
     -configuration Release -derivedDataPath .build \
     -destination 'platform=macOS,arch=arm64' \
-    -only-testing:"$TEST_CLASS" test
+    -only-testing:"$TEST_CLASS" ENABLE_TESTABILITY=YES test
   if [ ! -f "$RESULTS" ]; then
     echo "benchmark: run produced no $RESULTS (SPEC-023-AC1)" >&2
     exit 1

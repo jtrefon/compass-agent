@@ -62,7 +62,7 @@ struct LocalBenchmarkTests {
 
     @Test("records load time, TTFT, decode rate, and peak RSS", .enabled(if: enabled))
     func recordsCoreMetrics() async throws {
-        let setup = try makeSetup()
+        let setup = try await makeSetup()
         var sessions: [SessionRecord] = []
         for prompt in Self.prompts {
             try await sessions.append(measure(name: prompt.name, content: prompt.content, tools: [], setup: setup))
@@ -88,7 +88,7 @@ struct LocalBenchmarkTests {
 
     @Test("multi-turn tool session stays under the RSS ceiling", .enabled(if: enabled))
     func memoryGuardHoldsUnderLoad() async throws {
-        let setup = try makeSetup()
+        let setup = try await makeSetup()
         var history: [ChatMessage] = []
         var peakBytes = setup.probe.currentRSSBytes()
         for prompt in Self.prompts {
@@ -115,7 +115,7 @@ struct LocalBenchmarkTests {
         var loadSeconds: Double
     }
 
-    private func makeSetup() throws -> Setup {
+    private func makeSetup() async throws -> Setup {
         let store = ModelStore()
         #expect(store.state().isInstalled, "pinned model is not installed at \(store.directory.path)")
         let probe = SystemMemoryProbe()
