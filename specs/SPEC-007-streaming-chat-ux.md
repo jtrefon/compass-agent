@@ -81,4 +81,4 @@ The single window must feel responsive: user input appears immediately, assistan
 
 ## Notes
 
-View model state transitions are tested directly; SwiftUI rendering is covered by the UI test target.
+View model state transitions are tested directly; SwiftUI rendering is covered by the UI test target. Assistant markdown rendering is delegated to Textual (SPEC-033, ADR-019); AC6/AC7 are verified at the preparation seam plus a render smoke — offscreen pixel verification is impossible because ImageRenderer cannot flatten Textual's layout (see SPEC-033 notes).

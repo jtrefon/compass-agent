@@ -22,6 +22,9 @@ allowed = {
     "mlx-swift", "mlx-swift-lm", "swift-numerics", "swift-syntax",
     "swift-transformers", "swift-huggingface", "swift-jinja", "swift-collections",
     "swift-crypto", "swift-asn1", "yyjson", "eventsource",
+    # Textual renders assistant markdown (SPEC-033, ADR-019); its transitive
+    # runtime deps are ConcurrencyExtras (pointfree) and SwiftUIMath.
+    "textual", "swift-concurrency-extras", "swiftui-math",
 }
 required = {"mlx-swift": "0.33.1", "mlx-swift-lm": "3.33.0", "swift-transformers": "1.4.0"}
 found = {}

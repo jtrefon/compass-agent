@@ -428,6 +428,13 @@ File: `specs/SPEC-031-scope-guard-diff-review.md`
 - SPEC-031-AC3 — Change claims are verified against evidence
 - SPEC-031-AC4 — One review surface handles approval and diff evidence
 
+### SPEC-033 — Rich markdown rendering for assistant replies (`green` · v0.3.0 · P2)
+File: `specs/SPEC-033-rich-markdown-rendering.md`
+- SPEC-033-AC1 — Block-structured rendering
+- SPEC-033-AC2 — Syntax-highlighted code blocks
+- SPEC-033-AC3 — Media attachments are https-only
+- SPEC-033-AC4 — Streaming degradation
+
 ## 4. Architecture Decision Records
 
 - ADR-001 — Fresh repository, not a fork of Compass IDE
@@ -448,6 +455,7 @@ File: `specs/SPEC-031-scope-guard-diff-review.md`
 - ADR-016 — Sandbox-first, risk-based approvals
 - ADR-017 — Context ledger instead of RAG or hope-based compaction
 - ADR-018 — Ad-hoc signing without hardened runtime for local builds
+- ADR-019 — Adopt Textual for assistant markdown rendering
 
 ## 5. Toolchain and Dependencies
 
@@ -460,12 +468,15 @@ File: `specs/SPEC-031-scope-guard-diff-review.md`
 - `mlx-swift-lm` @ `3.33.0`
 - `swift-asn1` @ `1.8.1`
 - `swift-collections` @ `1.7.8`
+- `swift-concurrency-extras` @ `1.4.3`
 - `swift-crypto` @ `4.5.2`
 - `swift-huggingface` @ `1.0.2`
 - `swift-jinja` @ `3.4.0`
 - `swift-numerics` @ `1.1.1`
 - `swift-syntax` @ `603.0.2`
 - `swift-transformers` @ `1.4.0`
+- `swiftui-math` @ `0.1.0`
+- `textual` @ `0.5.0`
 - `yyjson` @ `0.13.0`
 
 ## 6. Coverage Policy Snapshot
