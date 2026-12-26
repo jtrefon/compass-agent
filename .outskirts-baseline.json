@@ -9,27 +9,9 @@
       },
       {
         "file" : "Sources/Domain/Models.swift",
-        "id" : "s:12CompassAgent10TokenUsageV11inputTokensSivp",
-        "kind" : "var.instance",
-        "name" : "inputTokens"
-      },
-      {
-        "file" : "Sources/Domain/Models.swift",
         "id" : "s:12CompassAgent11ChatMessageV9createdAt10Foundation4DateVvp",
         "kind" : "var.instance",
         "name" : "createdAt"
-      },
-      {
-        "file" : "Sources/Support/Diagnostics.swift",
-        "id" : "s:12CompassAgent11DiagnosticsC",
-        "kind" : "class",
-        "name" : "Diagnostics"
-      },
-      {
-        "file" : "Sources/App/AppContainer.swift",
-        "id" : "s:12CompassAgent12AppContainerC11diagnosticsAA11DiagnosticsCvp",
-        "kind" : "var.instance",
-        "name" : "diagnostics"
       },
       {
         "file" : "Sources/App/AppContainer.swift",

@@ -14,7 +14,7 @@ actor Diagnostics {
     }
 
     func record(_ event: TraceEvent) {
-        os_log("%{public}@", log: log, type: .info, event.message)
+        os_log("%{public}@", log: log, type: .info, event.summary)
         guard let data = try? JSONEncoder().encode(event) else { return }
         var line = data
         line.append(0x0A)
@@ -38,6 +38,16 @@ actor Diagnostics {
             self.message = message
             self.toolName = toolName
             self.approved = approved
+        }
+
+        /// Digest of the structured fields for logging and the diagnostics viewer.
+        var summary: String {
+            var text = timestamp.formatted(.iso8601)
+            text += " \(kind)"
+            if let toolName { text += " \(toolName)" }
+            if let approved { text += " approved=\(approved)" }
+            text += " \(message)"
+            return text
         }
     }
 }

@@ -5,14 +5,23 @@ actor ToolExecutor {
     private let registry: ToolRegistry
     private let approval: ApprovalController
     private let containment: PathContainment
+    private let diagnostics: Diagnostics?
 
-    init(registry: ToolRegistry, approval: ApprovalController, containment: PathContainment) {
+    init(
+        registry: ToolRegistry,
+        approval: ApprovalController,
+        containment: PathContainment,
+        diagnostics: Diagnostics? = nil
+    ) {
         self.registry = registry
         self.approval = approval
         self.containment = containment
+        self.diagnostics = diagnostics
     }
 
     func execute(_ call: ToolCall, signal: AgentSignal) async -> ToolResult {
+        let started = Date()
+        var tierName = "unknown"
         do {
             guard await !(signal.isCancelled) else { throw ToolError.cancelled }
             guard let tool = await registry.tool(named: call.name) else {
@@ -20,6 +29,7 @@ actor ToolExecutor {
             }
 
             let type = type(of: tool)
+            tierName = "\(type.tier)"
             let arguments = try validate(call.arguments, against: type.schema)
 
             // Every tool that accepts a `path` argument goes through the single containment check.
@@ -35,6 +45,7 @@ actor ToolExecutor {
                 )
             )
             guard approved else {
+                await recordTool(name: call.name, tier: tierName, approved: false, started: started, status: "error")
                 return ToolResult(
                     toolCallID: call.id,
                     toolName: call.name,
@@ -46,6 +57,13 @@ actor ToolExecutor {
             let payload = try await runWithTimeout(type.timeout) {
                 try await tool.run(arguments: arguments, signal: signal)
             }
+            await recordTool(
+                name: call.name,
+                tier: tierName,
+                approved: true,
+                started: started,
+                status: payload.isError ? "error" : "ok"
+            )
             return ToolResult(
                 toolCallID: call.id,
                 toolName: call.name,
@@ -53,6 +71,7 @@ actor ToolExecutor {
                 isError: payload.isError
             )
         } catch {
+            await recordTool(name: call.name, tier: tierName, approved: nil, started: started, status: "error")
             return ToolResult(
                 toolCallID: call.id,
                 toolName: call.name,
@@ -60,6 +79,18 @@ actor ToolExecutor {
                 isError: true
             )
         }
+    }
+
+    /// SPEC-032-AC2: decision metadata only — never arguments, contents, or output.
+    private func recordTool(name: String, tier: String, approved: Bool?, started: Date, status: String) async {
+        let durationMs = Int(Date().timeIntervalSince(started) * 1000)
+        var message = "tier=\(tier) durationMs=\(durationMs) status=\(status)"
+        if let approved {
+            message += " approved=\(approved)"
+        }
+        await diagnostics?.record(
+            Diagnostics.TraceEvent(kind: "tool", message: message, toolName: name)
+        )
     }
 
     // MARK: - Validation and timeout
