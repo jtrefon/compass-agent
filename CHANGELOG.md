@@ -6,8 +6,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-26
+
 ### Added
 
+- **Rich markdown rendering (SPEC-033, ADR-019):** assistant replies render through Textual `StructuredText` — block views for headings, lists, quotes, and tables; Prism syntax highlighting with an app-palette `HighlighterTheme`; https-only image policy (model output is untrusted); soft-break promotion outside fenced code so the model's line structure survives rendering.
+- **Transcript scroll-follow and composer sizing (SPEC-007):** the transcript follows the newest streamed output, and the composer starts single-line-sized and grows only for multiline input, clamped 34–140pt.
 - **Local inference (SPEC-005):** `MLXChatEngine` runs upstream `ChatSession` in-process with the pinned Qwen3.5-4B model; `MLXModelProvider` streams text, reasoning, tool calls, and usage through `ChatSession.streamDetails`, keeps the loaded model across Stop, and forwards cancellation.
 - **Model catalog & storage (SPEC-006):** pinned `ModelSpec` with required-file minimums, `ModelStore` downloads with progress and one retry on truncated files, verified offline cache, all files under `Application Support/Compass Agent/models`.
 - **Resource governor (SPEC-030):** load headroom authorization, bounded KV cache + prefill chunking from `InferenceSettings`, RSS ceiling abort, FIFO single-inference slot, OS memory-pressure unload with transparent reload, and a hard reasoning-token budget so answers are never starved.
@@ -19,7 +23,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ### Fixed
 
+- **Markdown line structure (SPEC-007-AC6/AC7):** assistant replies no longer render as one glued paragraph; markdown block markers render explicitly; dark-mode inline code chips and fenced code blocks adapt to the color scheme instead of painting broken dark boxes.
 - **Release launch crash:** ad-hoc-signed Release apps refused to load embedded MLX frameworks (dyld Team-ID mismatch under hardened runtime). `ENABLE_HARDENED_RUNTIME` is now off in every configuration (ADR-018); Release builds launch like Debug.
+
+### Changed
+
+- Retired the in-house `ChatMarkdown` renderer in favor of Textual (ADR-019); the dependency allowlist gained `textual` and its transitive runtime deps (`swift-concurrency-extras`, `swiftui-math`).
 
 ## [0.1.0] - 2026-12-25
 

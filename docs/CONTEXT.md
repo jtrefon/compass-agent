@@ -466,7 +466,7 @@ File: `specs/SPEC-033-rich-markdown-rendering.md`
 
 ## 5. Toolchain and Dependencies
 
-- project version: `0.1.0`
+- project version: `0.2.0`
 - macOS 27.0+, Xcode 27.3+, Swift 6.4, Apple Silicon only
 - First-time setup: `xcodebuild -downloadComponent MetalToolchain`
 
