@@ -43,7 +43,8 @@
 | SPEC-007 | v0.2.0 · P1 | SPEC-007-AC3 — Stop cancels, preserves partial output, and re-enables input | green | `Tests/ChatViewModelTests.swift::stopKeepsPartialOutput` — stop cancels, keeps partial output marked incomplete, and accepts a new message |
 | SPEC-007 | v0.2.0 · P1 | SPEC-007-AC4 — Provider errors are recoverable | green | `Tests/ChatViewModelTests.swift::providerErrorRecoverable` — provider errors surface inline, drop the failed draft, and allow retry |
 | SPEC-007 | v0.2.0 · P1 | SPEC-007-AC5 — Composer matches content size | green | `Tests/ComposerSizingTests.swift::composerHeightClamps` — composer height clamps between control height and maximum |
-| SPEC-007 | v0.2.0 · P1 | SPEC-007-AC6 — Assistant replies preserve the model's line structure | green | `Tests/ChatMarkdownTests.swift::singleLineBreaksRenderAsBreaks` — single line breaks render as line breaks, not spaces<br>`Tests/ChatMarkdownTests.swift::fencedCodeUnchanged` — fenced code blocks pass through unchanged<br>`Tests/ChatMarkdownTests.swift::paragraphBreaksIntact` — existing paragraph breaks are left intact |
+| SPEC-007 | v0.2.0 · P1 | SPEC-007-AC6 — Assistant replies preserve the model's line structure | green | `Tests/ChatMarkdownTests.swift::singleLineBreaksRenderAsBreaks` — single line breaks survive as newline characters<br>`Tests/ChatMarkdownTests.swift::fencedCodeUnchanged` — fenced code blocks pass through unchanged<br>`Tests/ChatMarkdownTests.swift::paragraphBreaksIntact` — paragraph breaks are preserved |
+| SPEC-007 | v0.2.0 · P1 | SPEC-007-AC7 — Markdown block markers render explicitly | green | `Tests/ChatMarkdownTests.swift::headingMarkersRenderExplicitly` — heading markers are removed and the heading is emphasized<br>`Tests/ChatMarkdownTests.swift::unorderedMarkersRenderAsBullets` — unordered list markers render as bullets<br>`Tests/ChatMarkdownTests.swift::orderedAndThematicStayLiteral` — ordered markers and thematic breaks stay literal<br>`Tests/ChatMarkdownTests.swift::inlineMarkdownAppliesPerLine` — inline markdown still applies within a line |
 | SPEC-008 | v0.3.0 · P0 | SPEC-008-AC1 — `write` creates or replaces a file atomically | draft | **MISSING** |
 | SPEC-008 | v0.3.0 · P0 | SPEC-008-AC2 — `edit` requires a unique exact match | draft | **MISSING** |
 | SPEC-008 | v0.3.0 · P0 | SPEC-008-AC3 — Concurrent writes to one path are serialized | draft | **MISSING** |
@@ -140,4 +141,4 @@
 | SPEC-031 | v0.4.0 · P1 | SPEC-031-AC3 — Change claims are verified against evidence | draft | **MISSING** |
 | SPEC-031 | v0.4.0 · P1 | SPEC-031-AC4 — One review surface handles approval and diff evidence | draft | **MISSING** |
 
-Specs: 31 · Acceptance criteria: 135 · Tagged tests: 46
+Specs: 31 · Acceptance criteria: 136 · Tagged tests: 50

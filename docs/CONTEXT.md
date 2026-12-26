@@ -262,6 +262,7 @@ File: `specs/SPEC-007-streaming-chat-ux.md`
 - SPEC-007-AC4 — Provider errors are recoverable
 - SPEC-007-AC5 — Composer matches content size
 - SPEC-007-AC6 — Assistant replies preserve the model's line structure
+- SPEC-007-AC7 — Markdown block markers render explicitly
 
 ### SPEC-008 — Workspace write and edit tools (`draft` · v0.3.0 · P0)
 File: `specs/SPEC-008-write-edit-tools.md`

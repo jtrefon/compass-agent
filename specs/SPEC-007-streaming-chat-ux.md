@@ -66,6 +66,14 @@ The single window must feel responsive: user input appears immediately, assistan
 
 **Verified-By:** test
 
+### SPEC-007-AC7 — Markdown block markers render explicitly
+
+**Given** an assistant reply containing ATX headings, list items, thematic breaks, and inline markdown  
+**When** the reply is rendered  
+**Then** heading markers are removed and the heading text is emphasized, unordered markers (`-`, `*`, `+`) render as `•`, ordered markers and thematic breaks are preserved literally, and inline markdown (bold, code) still applies within each line.
+
+**Verified-By:** test
+
 ## Out of scope
 
 - Multi-conversation tabs (see SPEC-015).
