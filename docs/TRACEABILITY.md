@@ -42,6 +42,7 @@
 | SPEC-007 | v0.2.0 · P1 | SPEC-007-AC2 — Reasoning is rendered separately from the answer | green | `Tests/ChatViewModelTests.swift::reasoningStaysSeparate` — reasoning is kept out of the committed content |
 | SPEC-007 | v0.2.0 · P1 | SPEC-007-AC3 — Stop cancels, preserves partial output, and re-enables input | green | `Tests/ChatViewModelTests.swift::stopKeepsPartialOutput` — stop cancels, keeps partial output marked incomplete, and accepts a new message |
 | SPEC-007 | v0.2.0 · P1 | SPEC-007-AC4 — Provider errors are recoverable | green | `Tests/ChatViewModelTests.swift::providerErrorRecoverable` — provider errors surface inline, drop the failed draft, and allow retry |
+| SPEC-007 | v0.2.0 · P1 | SPEC-007-AC5 — Composer matches content size | green | `Tests/ComposerSizingTests.swift::composerHeightClamps` — composer height clamps between control height and maximum |
 | SPEC-008 | v0.3.0 · P0 | SPEC-008-AC1 — `write` creates or replaces a file atomically | draft | **MISSING** |
 | SPEC-008 | v0.3.0 · P0 | SPEC-008-AC2 — `edit` requires a unique exact match | draft | **MISSING** |
 | SPEC-008 | v0.3.0 · P0 | SPEC-008-AC3 — Concurrent writes to one path are serialized | draft | **MISSING** |
@@ -138,4 +139,4 @@
 | SPEC-031 | v0.4.0 · P1 | SPEC-031-AC3 — Change claims are verified against evidence | draft | **MISSING** |
 | SPEC-031 | v0.4.0 · P1 | SPEC-031-AC4 — One review surface handles approval and diff evidence | draft | **MISSING** |
 
-Specs: 31 · Acceptance criteria: 133 · Tagged tests: 42
+Specs: 31 · Acceptance criteria: 134 · Tagged tests: 43

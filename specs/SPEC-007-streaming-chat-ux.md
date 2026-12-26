@@ -50,6 +50,14 @@ The single window must feel responsive: user input appears immediately, assistan
 
 **Verified-By:** test
 
+### SPEC-007-AC5 — Composer matches content size
+
+**Given** an empty composer or one holding a single line  
+**When** the user types additional lines, up to the composer maximum  
+**Then** the composer height tracks the measured content, clamped between the control height and the composer maximum.
+
+**Verified-By:** test
+
 ## Out of scope
 
 - Multi-conversation tabs (see SPEC-015).
