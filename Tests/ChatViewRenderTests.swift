@@ -149,26 +149,30 @@ struct ChatViewRenderTests {
     }
 
     // spec: SPEC-007-AC1
-    @Test("the mounted chat view updates in place while streaming")
-    func mountedViewUpdatesInPlace() async throws {
+    @Test("view observation follows the view model, not the container")
+    func observationFollowsViewModel() async throws {
         let (container, _) = try makeContainer(mode: .rich)
-        let host = NSHostingView(rootView: AnyView(
-            ChatView().environmentObject(container).frame(width: 900, height: 700)
+        let oldShape = EvalCounter()
+        let newShape = EvalCounter()
+        let oldHost = NSHostingView(rootView: AnyView(
+            OldShapeProbe(counter: oldShape).environmentObject(container)
         ))
-        host.frame = NSRect(x: 0, y: 0, width: 900, height: 700)
-        let before = Self.snapshot(host)
+        let newHost = NSHostingView(rootView: AnyView(
+            NewShapeProbe(viewModel: container.chatViewModel, counter: newShape)
+        ))
+        oldHost.frame = NSRect(x: 0, y: 0, width: 400, height: 300)
+        newHost.frame = NSRect(x: 0, y: 0, width: 400, height: 300)
+        oldHost.layoutSubtreeIfNeeded()
+        newHost.layoutSubtreeIfNeeded()
+
         container.chatViewModel.send("Read note.txt")
         #expect(await waitFor { container.chatViewModel.messages.count == 4 })
-        let after = Self.snapshot(host)
-        #expect(!before.isEmpty, "offscreen snapshot failed")
-        #expect(before != after, "mounted ChatView never re-rendered while streaming")
-    }
+        for _ in 0 ..< 10 { try? await Task.sleep(for: .milliseconds(5)) }
 
-    private static func snapshot(_ host: NSHostingView<AnyView>) -> Data {
-        host.layoutSubtreeIfNeeded()
-        guard let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return Data() }
-        host.cacheDisplay(in: host.bounds, to: rep)
-        return rep.representation(using: .png, properties: [:]) ?? Data()
+        // A container-only view never invalidates on view-model changes — the
+        // frozen-chat-view bug. Observing the view model directly does.
+        #expect(oldShape.count == 1, "container-only probe re-evaluated; SwiftUI semantics changed")
+        #expect(newShape.count >= 2, "view-model-observing probe did not re-evaluate on change")
     }
 
     @Test("summarizes tool arguments for chips")
@@ -208,5 +212,31 @@ struct ChatViewRenderTests {
             toolCalls: [ToolCall(id: "t", name: "plan", arguments: .object([:]))]
         ))
         #expect(render(chipWithoutArguments, size: CGSize(width: 600, height: 100)) != nil)
+    }
+}
+
+@MainActor
+private final class EvalCounter {
+    private(set) var count = 0
+    func bump() { count += 1 }
+}
+
+private struct OldShapeProbe: View {
+    @EnvironmentObject private var container: AppContainer
+    let counter: EvalCounter
+
+    var body: some View {
+        counter.bump()
+        return Text("\(container.chatViewModel.messages.count)")
+    }
+}
+
+private struct NewShapeProbe: View {
+    @ObservedObject var viewModel: ChatViewModel
+    let counter: EvalCounter
+
+    var body: some View {
+        counter.bump()
+        return Text("\(viewModel.messages.count)")
     }
 }

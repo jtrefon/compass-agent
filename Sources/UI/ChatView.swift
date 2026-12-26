@@ -2,8 +2,24 @@ import SwiftUI
 
 struct ChatView: View {
     @EnvironmentObject private var container: AppContainer
+
+    var body: some View {
+        ChatSurface(viewModel: container.chatViewModel)
+    }
+}
+
+/// Owns observation of the chat view model: a plain `let` on AppContainer never
+/// fires AppContainer's objectWillChange, so a view that only observes the
+/// container never re-renders while the model streams (SPEC-007-AC1).
+private struct ChatSurface: View {
+    @ObservedObject private var viewModel: ChatViewModel
+    @EnvironmentObject private var container: AppContainer
     @State private var draft = ""
     @FocusState private var composerFocused: Bool
+
+    init(viewModel: ChatViewModel) {
+        _viewModel = ObservedObject(wrappedValue: viewModel)
+    }
 
     private static let suggestions = [
         "Summarize this workspace",
@@ -17,7 +33,7 @@ struct ChatView: View {
             VStack(spacing: 0) {
                 header
                 transcript
-                if let error = container.chatViewModel.errorMessage {
+                if let error = viewModel.errorMessage {
                     errorBanner(error)
                 }
                 composer
@@ -28,9 +44,9 @@ struct ChatView: View {
             minHeight: DesignTokens.Control.windowMinHeight
         )
         .sheet(isPresented: approvalBinding) {
-            if let request = container.chatViewModel.pendingApproval {
+            if let request = viewModel.pendingApproval {
                 ApprovalCard(request: request) { granted in
-                    container.chatViewModel.resolveApproval(granted)
+                    viewModel.resolveApproval(granted)
                 }
             }
         }
@@ -88,10 +104,10 @@ struct ChatView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: DesignTokens.Spacing.md) {
-                    if container.chatViewModel.messages.isEmpty {
+                    if viewModel.messages.isEmpty {
                         emptyState
                     } else {
-                        ForEach(container.chatViewModel.messages) { message in
+                        ForEach(viewModel.messages) { message in
                             MessageRow(message: message)
                                 .id(message.id)
                         }
@@ -101,8 +117,8 @@ struct ChatView: View {
                 .frame(maxWidth: DesignTokens.Control.maxContentWidth)
                 .frame(maxWidth: .infinity)
             }
-            .onChange(of: container.chatViewModel.messages.last?.content) { _, _ in
-                guard let last = container.chatViewModel.messages.last else { return }
+            .onChange(of: viewModel.messages.last?.content) { _, _ in
+                guard let last = viewModel.messages.last else { return }
                 withAnimation(.easeOut(duration: 0.15)) {
                     proxy.scrollTo(last.id, anchor: .bottom)
                 }
@@ -153,7 +169,7 @@ struct ChatView: View {
                 .lineLimit(2)
             Spacer(minLength: DesignTokens.Spacing.sm)
             Button("Dismiss") {
-                container.chatViewModel.errorMessage = nil
+                viewModel.errorMessage = nil
             }
             .buttonStyle(.plain)
             .font(.caption.weight(.semibold))
@@ -186,23 +202,23 @@ struct ChatView: View {
                     }
                 }
             Button(action: sendOrStop) {
-                Image(systemName: container.chatViewModel.isSending ? "stop.fill" : "arrow.up")
+                Image(systemName: viewModel.isSending ? "stop.fill" : "arrow.up")
                     .font(.system(size: 13, weight: .bold))
                     .frame(width: 30, height: 30)
             }
             .buttonStyle(.plain)
             .glassEffect(
-                container.chatViewModel.isSending
+                viewModel.isSending
                     ? .regular.tint(.red.opacity(0.5))
                     : .regular.tint(.accentColor.opacity(0.7)),
                 in: Circle()
             )
             .disabled(
-                !container.chatViewModel.isSending
+                !viewModel.isSending
                     && draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             )
             .keyboardShortcut(.return, modifiers: .command)
-            .accessibilityLabel(container.chatViewModel.isSending ? "Stop generating" : "Send message")
+            .accessibilityLabel(viewModel.isSending ? "Stop generating" : "Send message")
             .accessibilityIdentifier("composer.send")
         }
         .padding(DesignTokens.Spacing.md)
@@ -213,22 +229,22 @@ struct ChatView: View {
 
     private var approvalBinding: Binding<Bool> {
         Binding(
-            get: { container.chatViewModel.pendingApproval != nil },
+            get: { viewModel.pendingApproval != nil },
             set: { presented in
                 if !presented {
-                    container.chatViewModel.resolveApproval(false)
+                    viewModel.resolveApproval(false)
                 }
             }
         )
     }
 
     private func sendOrStop() {
-        if container.chatViewModel.isSending {
-            container.chatViewModel.stop()
+        if viewModel.isSending {
+            viewModel.stop()
             return
         }
         let text = draft
         draft = ""
-        container.chatViewModel.send(text)
+        viewModel.send(text)
     }
 }
