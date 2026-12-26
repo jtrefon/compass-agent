@@ -55,12 +55,9 @@ struct MessageRow: View {
                 }
             }
             if !message.content.isEmpty {
-                Text(
-                    (try? AttributedString(markdown: message.content))
-                        ?? AttributedString(message.content)
-                )
-                .textSelection(.enabled)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                Text(ChatMarkdown.attributed(message.content))
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             if !message.toolCalls.isEmpty {
                 toolCallChips
