@@ -261,6 +261,7 @@ File: `specs/SPEC-007-streaming-chat-ux.md`
 - SPEC-007-AC3 — Stop cancels, preserves partial output, and re-enables input
 - SPEC-007-AC4 — Provider errors are recoverable
 - SPEC-007-AC5 — Composer matches content size
+- SPEC-007-AC6 — Assistant replies preserve the model's line structure
 
 ### SPEC-008 — Workspace write and edit tools (`draft` · v0.3.0 · P0)
 File: `specs/SPEC-008-write-edit-tools.md`
