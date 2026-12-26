@@ -107,7 +107,7 @@ Subagents were removed from the roadmap (SPEC-025 retired; number never reused).
 
 **Status:** Accepted (2026-12-25)
 
-Public evidence shows per-command approval prompts fail: users approve 93–97% of prompts, catch only ~13.6% of injected dangerous commands (≈5% after 50 prompts), and enable YOLO modes to avoid prompt volume. Regex blocklists are not a security boundary. Policy: containment comes from the OS sandbox (Seatbelt profile) and a single sensitive-path policy; commands classified `contained` may run without a prompt only when the session toggle is on, while `elevated` commands always prompt with a plain-language risk breakdown and batch review. All decisions (auto or human) are audited. No persistent "always allow" grants in MVP.
+Public evidence shows per-command approval prompts fail: users approve 93–97% of prompts, catch only ~13.6% of injected dangerous commands (≈5% after 50 prompts), and enable YOLO modes to avoid prompt volume. Regex blocklists are not a security boundary. Policy: containment comes from the OS sandbox (Seatbelt profile) and a single sensitive-path policy; all shell commands require explicit approval under ADR-006 and AGENTS.md, including contained commands, with a plain-language risk breakdown and batch review. All decisions (auto or human) are audited. No persistent "always allow" grants in MVP.
 
 ## ADR-017 — Context ledger instead of RAG or hope-based compaction
 

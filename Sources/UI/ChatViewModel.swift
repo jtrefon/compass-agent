@@ -9,6 +9,7 @@ final class ChatViewModel: ObservableObject {
     @Published private(set) var pendingApproval: ApprovalRequest?
 
     private let loop: AgentLoop
+    private var activeTask: Task<Void, Never>?
     private var activeSignal: AgentSignal?
     private var approvalContinuation: CheckedContinuation<Bool, Never>?
 
@@ -25,14 +26,14 @@ final class ChatViewModel: ObservableObject {
         let signal = AgentSignal()
         activeSignal = signal
 
-        Task {
+        activeTask = Task {
             do {
                 let final = try await loop.run(messages: messages, signal: signal) { [weak self] transcript in
                     self?.messages = transcript
                 }
                 messages = final
             } catch {
-                if Self.isCancellation(error) {
+                if AgentLoop.isCancellation(error) {
                     if let last = messages.indices.last, messages[last].role == .assistant {
                         messages[last].isIncomplete = true
                     }
@@ -44,17 +45,21 @@ final class ChatViewModel: ObservableObject {
                 }
             }
             isSending = false
+            activeTask = nil
             activeSignal = nil
         }
     }
 
     func stop() {
+        activeTask?.cancel()
+        resolveApproval(false)
         let signal = activeSignal
         Task { await signal?.cancel() }
     }
 
     func requestApproval(_ request: ApprovalRequest) async -> Bool {
-        await withCheckedContinuation { continuation in
+        guard activeTask?.isCancelled != true, !Task.isCancelled else { return false }
+        return await withCheckedContinuation { continuation in
             pendingApproval = request
             approvalContinuation = continuation
         }
@@ -64,11 +69,5 @@ final class ChatViewModel: ObservableObject {
         pendingApproval = nil
         approvalContinuation?.resume(returning: granted)
         approvalContinuation = nil
-    }
-
-    private static func isCancellation(_ error: Error) -> Bool {
-        if let toolError = error as? ToolError, case .cancelled = toolError { return true }
-        if let providerError = error as? ModelProviderError, providerError == .cancelled { return true }
-        return error is CancellationError
     }
 }

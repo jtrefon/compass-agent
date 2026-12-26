@@ -28,6 +28,8 @@ if [ "$MODE" = "--fast" ]; then
   exit 0
 fi
 
+echo "== benchmark gate fixtures =="
+python3 Tests/benchmark_gate_test.py
 echo "== build =="
 ./Scripts/build.sh
 

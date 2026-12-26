@@ -58,6 +58,7 @@ actor ResourceGovernor {
     private let budget: ResourceBudget
     private var slotBusy = false
     private var waiters: [CheckedContinuation<Void, Never>] = []
+    var waitingCount: Int { waiters.count }
 
     init(probe: any MemoryProbing, budget: ResourceBudget = ResourceBudget()) {
         self.probe = probe
@@ -99,7 +100,7 @@ actor ResourceGovernor {
     }
 
     func releaseInferenceSlot() {
-        if waiters.isEmpty {
+        if waitingCount == 0 {
             slotBusy = false
         } else {
             let next = waiters.removeFirst()

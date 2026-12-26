@@ -1,9 +1,10 @@
 @testable import CompassAgent
 import Foundation
+import MLX
 import MLXLMCommon
 import Testing
 
-@Suite("MLXLiveRuntime")
+@Suite("MLXLiveRuntime", .serialized)
 struct MLXLiveRuntimeTests {
     private func makeTokenizerDirectory(includeTemplate: Bool) throws -> URL {
         let directory = FileManager.default.temporaryDirectory
@@ -67,20 +68,13 @@ struct MLXLiveRuntimeTests {
         #expect(!chatIDs.isEmpty)
     }
 
-    @Test("missing chat templates surface as a typed error")
+    // spec: SPEC-038-AC4
+    @Test("missing chat templates fail during tokenizer loading")
     func missingChatTemplate() async throws {
         let directory = try makeTokenizerDirectory(includeTemplate: false)
 
-        do {
-            let tokenizer = try await SwiftTransformersTokenizerLoader().load(from: directory)
-            _ = try tokenizer.applyChatTemplate(
-                messages: [["role": "user", "content": "hello"]],
-                tools: nil,
-                additionalContext: nil
-            )
-            Issue.record("expected missingChatTemplate")
-        } catch {
-            // swift-transformers reports the missing template at load or apply time.
+        await #expect(throws: (any Error).self) {
+            try await SwiftTransformersTokenizerLoader().load(from: directory)
         }
     }
 
@@ -98,5 +92,18 @@ struct MLXLiveRuntimeTests {
             // expected: missing config.json / weights
         }
         await loader.release()
+    }
+
+    // spec: SPEC-038-AC1
+    @Test("the live loader bounds reusable buffers and respects a lower limit")
+    func allocatorBudget() async {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let previous = Memory.cacheLimit
+        defer { Memory.cacheLimit = previous }
+        for limit in [512, 32] {
+            Memory.cacheLimit = limit * 1024 * 1024
+            await #expect(throws: (any Error).self) { try await LiveMLXModelLoader().loadModel(from: directory) }
+            #expect(Memory.cacheLimit == min(limit, 64) * 1024 * 1024)
+        }
     }
 }

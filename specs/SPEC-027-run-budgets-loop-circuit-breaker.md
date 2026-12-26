@@ -5,7 +5,7 @@ Status: draft
 Owner: "@jack"
 Created: 2026-12-25
 Verified: TBD
-Target-Version: 0.3.0
+Target-Version: 0.4.0
 Priority: P0
 ADRs: ADR-004
 ---
@@ -28,15 +28,15 @@ The most damaging public failures of 2026 agents are runaway loops: an agent re-
 
 ### SPEC-027-AC2 — No-progress turns stop the run
 
-**Given** K consecutive assistant turns that emit neither visible text nor a new tool result (including empty assistant messages)  
-**When** K is reached  
+**Given** one assistant turn that emits neither visible text nor a new tool result (including empty assistant messages)\
+**When** the stream ends without a tool call\
 **Then** the loop terminates deterministically instead of re-invoking the model.
 
 **Verified-By:** test
 
 ### SPEC-027-AC3 — Hard per-run budgets are enforced
 
-**Given** a configured per-run budget (max iterations, max input/output token estimate, max wall-clock duration)  
+**Given** a configured per-run budget (max iterations, max input/output token estimate, max tool calls, cumulative result bytes, max wall-clock duration)\
 **When** any budget is exhausted  
 **Then** in-flight model streaming and tool execution are cancelled, a typed budget error is returned, and partial transcript state is committed.
 

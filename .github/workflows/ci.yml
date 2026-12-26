@@ -61,6 +61,9 @@ jobs:
       - name: Dependencies and secrets
         run: ./Scripts/deps-check.sh
 
+      - name: Verify benchmark gate fixtures
+        run: python3 Tests/benchmark_gate_test.py
+
       - name: Clone detection (PMD CPD)
         run: ./Scripts/clone-check.sh
 

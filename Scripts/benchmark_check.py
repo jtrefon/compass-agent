@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
+import subprocess
 import re
 import sys
 from pathlib import Path
@@ -49,7 +51,21 @@ def main() -> int:
 
     try:
         metrics, waivers = parse_baseline(baseline_path)
-        results = json.loads(results_path.read_text())["metrics"]
+        report = json.loads(results_path.read_text())
+        head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+        if report["revision"] != head or report["configuration"] != "Release":
+            raise ValueError("expected Release results for current HEAD")
+        results = report["metrics"]
+        initial = report["initialLoadSeconds"]
+        if type(initial) not in (int, float) or not math.isfinite(initial) or initial <= 0:
+            raise ValueError("invalid initial load")
+        required = {"toolTTFTSeconds", "loadSeconds", "ttftSeconds", "peakRSSMB", "decodeTokPerSecond"}
+        if not required.issubset(metrics):
+            raise ValueError("incomplete benchmark baseline")
+        for key in required:
+            value = results[key]
+            if type(value) not in (int, float) or not math.isfinite(value) or value <= 0:
+                raise ValueError(f"invalid {key}")
     except (ValueError, KeyError, TypeError) as error:
         print(f"benchmark-check: cannot parse inputs: {error}", file=sys.stderr)
         return 2

@@ -185,4 +185,20 @@ struct ChatViewModelTests {
         #expect(viewModel.errorMessage == nil)
         #expect(viewModel.messages.count == 3)
     }
+
+    // spec: SPEC-034-AC3
+    @Test("Stop withdraws a pending approval")
+    func withdrawApproval() async {
+        let viewModel = makeViewModel(provider: ControlledProvider(scripts: [[.waitForCancel]]))
+        viewModel.send("inspect")
+        let answer = Task {
+            await viewModel.requestApproval(ApprovalRequest(toolName: "shell", tier: .shell, summary: "test"))
+        }
+        #expect(await waitMain { viewModel.pendingApproval != nil })
+        viewModel.stop()
+        #expect(viewModel.pendingApproval == nil)
+        viewModel.resolveApproval(false)
+        #expect(await !answer.value)
+        #expect(await waitMain { !viewModel.isSending })
+    }
 }

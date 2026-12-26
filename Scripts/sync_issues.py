@@ -18,14 +18,16 @@ SPECS_DIR = ROOT / "specs"
 THEMES = {
     "0.1.0": "Bootstrap — contracts, specs, CI gates",
     "0.2.0": "Local inference you can trust",
-    "0.3.0": "Rock-solid agent core",
-    "0.4.0": "Safe by default & daily driver",
-    "0.5.0": "Beta polish & distribution",
-    "0.6.0": "Context & interoperability",
-    "0.7.0": "Trust & memory",
-    "0.8.0": "Beta hardening & dogfooding",
-    "0.9.0": "Release candidate hardening",
-    "1.0.0": "General availability",
+    "0.2.1": "Runtime reliability",
+    "0.3.0": "Read-only investigation",
+    "0.4.0": "Reliable multi-turn work",
+    "0.5.0": "Embedded inference",
+    "0.6.0": "Reviewed edits",
+    "0.7.0": "Approved execution",
+    "0.8.0": "Native experience",
+    "0.9.0": "Release candidate",
+    "1.0.0": "Dependable local agent",
+    "1.1.0": "Optional extensions",
 }
 
 LABELS = [
@@ -205,6 +207,10 @@ def link_sub_issue(epic_number: int, child_number: int) -> None:
 
 
 def main() -> int:
+    if DRY_RUN:
+        for spec in parse_specs():
+            print(f"DRY: {spec['id']} -> v{spec['version']} {spec['priority']} {spec['status']}")
+        return 0
     repo = gh("repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner")
     if not repo:
         print("sync-issues: not in a GitHub repo or gh not authenticated")

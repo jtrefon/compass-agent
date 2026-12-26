@@ -40,6 +40,8 @@ struct LocalBenchmarkTests {
     private struct SessionRecord: Codable {
         var name: String
         var ttftSeconds: Double
+        var answerSeconds: Double?
+        var peakBytes: Int64
         var decodeSeconds: Double
         var decodeTokPerSecond: Double
         var outputTokens: Int
@@ -48,11 +50,14 @@ struct LocalBenchmarkTests {
     private struct CoreMetrics: Codable {
         var loadSeconds: Double
         var ttftSeconds: Double
+        var toolTTFTSeconds: Double
         var decodeTokPerSecond: Double
         var peakRSSMB: Double
     }
 
     private struct BenchmarkResults: Codable {
+        var initialLoadSeconds: Double
+        var revision: String
         var generatedAt: String
         var configuration: String
         var model: String
@@ -62,29 +67,41 @@ struct LocalBenchmarkTests {
 
     @Test("records load time, TTFT, decode rate, and peak RSS", .enabled(if: enabled))
     func recordsCoreMetrics() async throws {
-        let setup = try await makeSetup()
+        let setup = try await makeSetup(measureReload: true)
         var sessions: [SessionRecord] = []
         for prompt in Self.prompts {
-            try await sessions.append(measure(name: prompt.name, content: prompt.content, tools: [], setup: setup))
+            let tools = prompt.name == "tool" ? [Self.readTool] : []
+            try await sessions.append(measure(name: prompt.name, content: prompt.content, tools: tools, setup: setup))
         }
-        let ttft = sessions.map(\.ttftSeconds).reduce(0, +) / Double(sessions.count)
-        let decode = sessions.map(\.decodeTokPerSecond).reduce(0, +) / Double(sessions.count)
-        let peakMB = Double(setup.probe.currentRSSBytes()) / 1_000_000
-        let results = BenchmarkResults(
+        let toolTTFT = sessions.map(\.ttftSeconds).reduce(0, +) / 3
+        let toolDecode = sessions.map(\.decodeTokPerSecond).reduce(0, +) / 3
+        // Repeat the third prompt without a tool schema to preserve the original comparison.
+        let control = try await measure(name: "control", content: Self.prompts[2].content, tools: [], setup: setup)
+        let original = Array(sessions.prefix(2)) + [control]
+        let ttft = original.map(\.ttftSeconds).reduce(0, +) / 3
+        let decode = min(toolDecode, original.map(\.decodeTokPerSecond).reduce(0, +) / 3)
+        sessions.append(control)
+        let peakMB = Double(sessions.map(\.peakBytes).max() ?? 0) / 1_000_000
+        let results = try BenchmarkResults(
+            initialLoadSeconds: setup.initialLoadSeconds,
+            revision: String(contentsOf: Self.repositoryRoot.appendingPathComponent(".build/run-benchmark"), encoding: .utf8),
             generatedAt: Self.timestamp(),
             configuration: Self.buildConfiguration,
             model: setup.store.directory.lastPathComponent,
             metrics: CoreMetrics(
                 loadSeconds: setup.loadSeconds,
                 ttftSeconds: ttft,
+                toolTTFTSeconds: toolTTFT,
                 decodeTokPerSecond: decode,
                 peakRSSMB: peakMB
             ),
             sessions: sessions
         )
+        #expect(results.initialLoadSeconds > 0)
+        #expect(results.metrics.toolTTFTSeconds > 0)
         try Self.write(results)
         print(
-            "[benchmark] config=\(results.configuration) model=\(results.model) at \(results.generatedAt)"
+            "[benchmark] revision=\(results.revision) config=\(results.configuration) model=\(results.model) at \(results.generatedAt)"
         )
         print(
             "[benchmark] load=\(results.metrics.loadSeconds)s ttft=\(results.metrics.ttftSeconds)s "
@@ -92,32 +109,46 @@ struct LocalBenchmarkTests {
                 + "sessions=\(results.sessions.count)"
         )
         for session in results.sessions {
+            let answer = session.answerSeconds.map { "\($0)s" } ?? "none"
             print(
-                "[benchmark] \(session.name): ttft=\(session.ttftSeconds)s "
+                "[benchmark] \(session.name): ttft=\(session.ttftSeconds)s answer=\(answer) "
                     + "decode=\(session.decodeTokPerSecond)tok/s over \(session.decodeSeconds)s "
                     + "(\(session.outputTokens) tok)"
             )
         }
-        #expect(sessions.count == Self.prompts.count)
+        #expect(sessions.count == Self.prompts.count + 1)
     }
 
     @Test("multi-turn tool session stays under the RSS ceiling", .enabled(if: enabled))
     func memoryGuardHoldsUnderLoad() async throws {
         let setup = try await makeSetup()
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        try Data("benchmark-ok".utf8).write(to: root.appendingPathComponent("sample.txt"))
+        let registry = ToolRegistry(tools: [ReadFileTool(workspaceRoot: root)])
+        let executor = ToolExecutor(
+            registry: registry, approval: ApprovalController(), containment: PathContainment(workspaceRoot: root)
+        )
+        let loop = AgentLoop(provider: setup.provider, registry: registry, executor: executor)
         var history: [ChatMessage] = []
-        var peakBytes = setup.probe.currentRSSBytes()
-        for prompt in Self.prompts {
-            history.append(ChatMessage(role: .user, content: prompt.content))
-            let session = try await measure(
-                name: prompt.name,
-                content: prompt.content,
-                tools: [Self.readTool],
-                setup: setup,
-                history: history
-            )
-            history.append(ChatMessage(role: .assistant, content: "turn \(prompt.name) ok (\(session.outputTokens) tokens)"))
-            peakBytes = max(peakBytes, setup.probe.currentRSSBytes())
+        let sampler = Task {
+            var peak = setup.probe.currentRSSBytes()
+            while !Task.isCancelled {
+                peak = max(peak, setup.probe.currentRSSBytes())
+                try? await Task.sleep(for: .milliseconds(20))
+            }
+            return peak
         }
+        defer { sampler.cancel() }
+        for turn in 1 ... 20 {
+            let prompt = turn == 1 ? Self.prompts[2].content : "Turn \(turn). Reply with just OK."
+            history.append(ChatMessage(role: .user, content: prompt))
+            history = try await loop.run(messages: history, signal: AgentSignal())
+        }
+        sampler.cancel()
+        let peakBytes = await sampler.value
+        #expect(history.contains { $0.toolResult?.content.contains("benchmark-ok") == true })
         let ceiling = await setup.governor.rssCeilingBytes()
         #expect(peakBytes <= ceiling, "peak RSS \(peakBytes / 1_000_000) MB exceeded ceiling \(ceiling / 1_000_000) MB")
     }
@@ -127,10 +158,11 @@ struct LocalBenchmarkTests {
         var governor: ResourceGovernor
         var provider: MLXModelProvider
         var probe: SystemMemoryProbe
+        var initialLoadSeconds: Double
         var loadSeconds: Double
     }
 
-    private func makeSetup() async throws -> Setup {
+    private func makeSetup(measureReload: Bool = false) async throws -> Setup {
         let store = ModelStore()
         #expect(store.state().isInstalled, "pinned model is not installed at \(store.directory.path)")
         let probe = SystemMemoryProbe()
@@ -138,6 +170,14 @@ struct LocalBenchmarkTests {
         let engine = MLXChatEngine(modelDirectory: store.directory, spec: ModelCatalog.default)
         let started = ContinuousClock.now
         try await engine.load()
+        let initialLoad = Self.seconds(started.duration(to: .now))
+        var load = initialLoad
+        if measureReload {
+            await engine.unload()
+            let reload = ContinuousClock.now
+            try await engine.load()
+            load = Self.seconds(reload.duration(to: .now))
+        }
         let provider = MLXModelProvider(
             engine: engine,
             governor: governor,
@@ -149,7 +189,8 @@ struct LocalBenchmarkTests {
             governor: governor,
             provider: provider,
             probe: probe,
-            loadSeconds: Self.seconds(started.duration(to: ContinuousClock.now))
+            initialLoadSeconds: initialLoad,
+            loadSeconds: load
         )
     }
 
@@ -157,18 +198,30 @@ struct LocalBenchmarkTests {
         name: String,
         content: String,
         tools: [ToolDefinition],
-        setup: Setup,
-        history: [ChatMessage] = []
+        setup: Setup
     ) async throws -> SessionRecord {
         var samples: [(ContinuousClock.Instant, ModelEvent)] = []
         let started = ContinuousClock.now
         let stream = await setup.provider.stream(
-            messages: history + [ChatMessage(role: .user, content: content)],
+            messages: [ChatMessage(role: .user, content: content)],
             tools: tools,
             signal: AgentSignal()
         )
+        var peakBytes = setup.probe.currentRSSBytes()
+        var answerSeconds: Double?
+        var calls: [ToolCall] = []
         for try await event in stream {
+            peakBytes = max(peakBytes, setup.probe.currentRSSBytes())
+            if case .textDelta = event, answerSeconds == nil { answerSeconds = Self.seconds(started.duration(to: .now)) }
+            if case let .toolCalls(batch) = event { calls += batch }
             samples.append((ContinuousClock.now, event))
+        }
+        if name == "tool" {
+            #expect(calls.count == 1)
+            #expect(calls.first?.name == "read")
+            #expect(calls.first?.arguments == .object(["path": .string("sample.txt")]))
+        } else {
+            #expect(answerSeconds != nil)
         }
         // Thinking models stream reasoning deltas before answer deltas; TTFT is the
         // first delta of either kind and the decode rate spans all deltas, so the
@@ -176,6 +229,7 @@ struct LocalBenchmarkTests {
         let deltas = samples.filter { sample in
             if case .textDelta = sample.1 { return true }
             if case .reasoningDelta = sample.1 { return true }
+            if case .toolCalls = sample.1 { return true }
             return false
         }
         let usage = samples.compactMap { sample -> TokenUsage? in
@@ -184,7 +238,7 @@ struct LocalBenchmarkTests {
         }.first
         let ttft: Double
         let decodeSeconds: Double
-        if let first = deltas.first?.0, let last = deltas.last?.0 {
+        if let first = deltas.first?.0, let last = samples.last?.0 {
             ttft = Self.seconds(started.duration(to: first))
             decodeSeconds = Self.seconds(first.duration(to: last))
         } else {
@@ -196,6 +250,8 @@ struct LocalBenchmarkTests {
         return SessionRecord(
             name: name,
             ttftSeconds: ttft,
+            answerSeconds: answerSeconds,
+            peakBytes: peakBytes,
             decodeSeconds: decodeSeconds,
             decodeTokPerSecond: rate,
             outputTokens: outputTokens
@@ -215,14 +271,13 @@ struct LocalBenchmarkTests {
     }
 
     private static func timestamp() -> String {
-        let formatter = ISO8601DateFormatter()
-        return formatter.string(from: Date())
+        ISO8601DateFormatter().string(from: Date())
     }
 
     private static func write(_ results: BenchmarkResults) throws {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        let target = repositoryRoot.appendingPathComponent(".build/benchmark-results.json")
+        let target = repositoryRoot.appendingPathComponent(".build/benchmark-candidate.json")
         try encoder.encode(results).write(to: target)
     }
 }

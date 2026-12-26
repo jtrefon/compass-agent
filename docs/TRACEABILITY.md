@@ -45,10 +45,10 @@
 | SPEC-007 | v0.2.0 · P1 | SPEC-007-AC5 — Composer matches content size | green | `Tests/ComposerSizingTests.swift::composerHeightClamps` — composer height clamps between control height and maximum |
 | SPEC-007 | v0.2.0 · P1 | SPEC-007-AC6 — Assistant replies preserve the model's line structure | green | `Tests/RichMarkdownTests.swift::logicalLinesBecomeHardBreaksOutsideFences` — logical lines become hard breaks outside fences |
 | SPEC-007 | v0.2.0 · P1 | SPEC-007-AC7 — Markdown block markers render explicitly | green | `Tests/RichMarkdownTests.swift::blockMarkersSurvivePreparation` — block markers survive preparation intact |
-| SPEC-008 | v0.3.0 · P0 | SPEC-008-AC1 — `write` creates or replaces a file atomically | draft | **MISSING** |
-| SPEC-008 | v0.3.0 · P0 | SPEC-008-AC2 — `edit` requires a unique exact match | draft | **MISSING** |
-| SPEC-008 | v0.3.0 · P0 | SPEC-008-AC3 — Concurrent writes to one path are serialized | draft | **MISSING** |
-| SPEC-008 | v0.3.0 · P0 | SPEC-008-AC4 — Oversized and binary targets are rejected | draft | **MISSING** |
+| SPEC-008 | v0.6.0 · P0 | SPEC-008-AC1 — `write` creates or replaces a file atomically | draft | **MISSING** |
+| SPEC-008 | v0.6.0 · P0 | SPEC-008-AC2 — `edit` requires a unique exact match | draft | **MISSING** |
+| SPEC-008 | v0.6.0 · P0 | SPEC-008-AC3 — Concurrent writes to one path are serialized | draft | **MISSING** |
+| SPEC-008 | v0.6.0 · P0 | SPEC-008-AC4 — Oversized and binary targets are rejected | draft | **MISSING** |
 | SPEC-009 | v0.3.0 · P0 | SPEC-009-AC1 — Literal search returns bounded relative results | draft | **MISSING** |
 | SPEC-009 | v0.3.0 · P0 | SPEC-009-AC2 — Regex mode is explicit and invalid patterns return errors | draft | **MISSING** |
 | SPEC-009 | v0.3.0 · P0 | SPEC-009-AC3 — Noise directories and binary/long lines are excluded | draft | **MISSING** |
@@ -57,89 +57,89 @@
 | SPEC-010 | v0.3.0 · P0 | SPEC-010-AC2 — Only declared tools and valid arguments reach the executor | draft | **MISSING** |
 | SPEC-010 | v0.3.0 · P0 | SPEC-010-AC3 — No free-text tool-call parser exists in the codebase | draft | script `Scripts/guardrails.sh` |
 | SPEC-010 | v0.3.0 · P0 | SPEC-010-AC4 — Tool-call format is selected per model | draft | **MISSING** |
-| SPEC-011 | v0.3.0 · P1 | SPEC-011-AC1 — First send creates a persisted conversation | draft | **MISSING** |
-| SPEC-011 | v0.3.0 · P1 | SPEC-011-AC2 — Every committed message is appended exactly once | draft | **MISSING** |
-| SPEC-011 | v0.3.0 · P1 | SPEC-011-AC3 — Relaunch restores the most recent conversation | draft | **MISSING** |
-| SPEC-011 | v0.3.0 · P1 | SPEC-011-AC4 — A corrupt trailing record does not lose prior history | draft | **MISSING** |
-| SPEC-012 | v0.4.0 · P0 | SPEC-012-AC1 — Shell invocations are classified before spawn and denials never execute | draft | **MISSING** |
-| SPEC-012 | v0.4.0 · P0 | SPEC-012-AC2 — Every shell command runs under a workspace-confined sandbox profile | draft | **MISSING** |
-| SPEC-012 | v0.4.0 · P0 | SPEC-012-AC3 — Host secrets are stripped from the child environment | draft | **MISSING** |
-| SPEC-012 | v0.4.0 · P0 | SPEC-012-AC4 — Timeout and cancel kill the whole process group | draft | **MISSING** |
-| SPEC-012 | v0.4.0 · P0 | SPEC-012-AC5 — Non-zero exit returns structured failure | draft | **MISSING** |
-| SPEC-013 | v0.4.0 · P0 | SPEC-013-AC1 — Tier and risk policy is enforced centrally | draft | **MISSING** |
-| SPEC-013 | v0.4.0 · P0 | SPEC-013-AC2 — Approvals explain risk in plain language with safe defaults | draft | **MISSING** |
-| SPEC-013 | v0.4.0 · P0 | SPEC-013-AC3 — Every decision, automatic or human, is audited | draft | **MISSING** |
-| SPEC-013 | v0.4.0 · P0 | SPEC-013-AC4 — Session toggles reset and never widen silently | draft | **MISSING** |
-| SPEC-013 | v0.4.0 · P0 | SPEC-013-AC5 — Batch approval keeps decisions reviewable | draft | **MISSING** |
-| SPEC-014 | v0.4.0 · P1 | SPEC-014-AC1 — Choosing a folder sets the active workspace | draft | **MISSING** |
-| SPEC-014 | v0.4.0 · P1 | SPEC-014-AC2 — Recent workspaces persist in Application Support | draft | **MISSING** |
-| SPEC-014 | v0.4.0 · P1 | SPEC-014-AC3 — Switching workspace isolates conversations | draft | **MISSING** |
+| SPEC-011 | v0.4.0 · P1 | SPEC-011-AC1 — First send creates a persisted conversation | draft | **MISSING** |
+| SPEC-011 | v0.4.0 · P1 | SPEC-011-AC2 — Every committed message is appended exactly once | draft | **MISSING** |
+| SPEC-011 | v0.4.0 · P1 | SPEC-011-AC3 — Relaunch restores the most recent conversation | draft | **MISSING** |
+| SPEC-011 | v0.4.0 · P1 | SPEC-011-AC4 — A corrupt trailing record does not lose prior history | draft | **MISSING** |
+| SPEC-012 | v0.7.0 · P0 | SPEC-012-AC1 — Shell invocations are classified before spawn and denials never execute | draft | **MISSING** |
+| SPEC-012 | v0.7.0 · P0 | SPEC-012-AC2 — Every shell command runs under a workspace-confined sandbox profile | draft | **MISSING** |
+| SPEC-012 | v0.7.0 · P0 | SPEC-012-AC3 — Host secrets are stripped from the child environment | draft | **MISSING** |
+| SPEC-012 | v0.7.0 · P0 | SPEC-012-AC4 — Timeout and cancel kill the whole process group | draft | **MISSING** |
+| SPEC-012 | v0.7.0 · P0 | SPEC-012-AC5 — Non-zero exit returns structured failure | draft | **MISSING** |
+| SPEC-013 | v0.7.0 · P0 | SPEC-013-AC1 — Tier and risk policy is enforced centrally | draft | **MISSING** |
+| SPEC-013 | v0.7.0 · P0 | SPEC-013-AC2 — Approvals explain risk in plain language with safe defaults | draft | **MISSING** |
+| SPEC-013 | v0.7.0 · P0 | SPEC-013-AC3 — Every decision, automatic or human, is audited | draft | **MISSING** |
+| SPEC-013 | v0.7.0 · P0 | SPEC-013-AC4 — Session toggles reset and never widen silently | draft | **MISSING** |
+| SPEC-013 | v0.7.0 · P0 | SPEC-013-AC5 — Batch approval keeps decisions reviewable | draft | **MISSING** |
+| SPEC-014 | v0.3.0 · P0 | SPEC-014-AC1 — Choosing a folder sets the active workspace | draft | **MISSING** |
+| SPEC-014 | v0.3.0 · P0 | SPEC-014-AC2 — Recent workspaces persist in Application Support | draft | **MISSING** |
+| SPEC-014 | v0.3.0 · P0 | SPEC-014-AC3 — Switching workspace isolates conversations | draft | **MISSING** |
 | SPEC-015 | v0.4.0 · P2 | SPEC-015-AC1 — Sidebar lists conversations newest first | draft | **MISSING** |
 | SPEC-015 | v0.4.0 · P2 | SPEC-015-AC2 — Selecting a conversation loads its transcript | draft | **MISSING** |
 | SPEC-015 | v0.4.0 · P2 | SPEC-015-AC3 — Deleting a conversation requires confirmation and removes its file | draft | **MISSING** |
 | SPEC-015 | v0.4.0 · P2 | SPEC-015-AC4 — Empty and error states are explicit | draft | **MISSING** |
-| SPEC-016 | v0.5.0 · P1 | SPEC-016-AC1 — Release archive is signed with hardened runtime | draft | script `Scripts/release_check.sh` |
-| SPEC-016 | v0.5.0 · P1 | SPEC-016-AC2 — Notarization and stapling succeed | draft | script `Scripts/release_check.sh` |
-| SPEC-016 | v0.5.0 · P1 | SPEC-016-AC3 — DMG and checksum match the release version | draft | script `Scripts/release_check.sh` |
-| SPEC-016 | v0.5.0 · P1 | SPEC-016-AC4 — Release credentials never live in the repository | draft | script `Scripts/deps-check.sh` |
-| SPEC-017 | v0.5.0 · P2 | SPEC-017-AC1 — Viewer lists recent trace events with filters | draft | **MISSING** |
-| SPEC-017 | v0.5.0 · P2 | SPEC-017-AC2 — Export produces a redacted bundle | draft | **MISSING** |
-| SPEC-017 | v0.5.0 · P2 | SPEC-017-AC3 — Trace storage is bounded | draft | **MISSING** |
-| SPEC-018 | v0.5.0 · P1 | SPEC-018-AC1 — Interactive controls expose accessibility labels and identifiers | draft | **MISSING** |
-| SPEC-018 | v0.5.0 · P1 | SPEC-018-AC2 — Core keyboard shortcuts work and are documented | draft | **MISSING** |
-| SPEC-018 | v0.5.0 · P1 | SPEC-018-AC3 — System accessibility settings are respected | draft | **MISSING** |
-| SPEC-018 | v0.5.0 · P1 | SPEC-018-AC4 — Text and status colors meet WCAG AA | draft | **MISSING** |
-| SPEC-019 | v0.6.0 · P1 | SPEC-019-AC1 — Remote provider streams text and tool calls through ModelProvider | draft | **MISSING** |
-| SPEC-019 | v0.6.0 · P1 | SPEC-019-AC2 — API keys live in Keychain only | draft | **MISSING** |
-| SPEC-019 | v0.6.0 · P1 | SPEC-019-AC3 — Provider choice is per conversation and offline-safe | draft | **MISSING** |
-| SPEC-019 | v0.6.0 · P1 | SPEC-019-AC4 — Transport errors and cancellation are handled | draft | **MISSING** |
-| SPEC-020 | v0.6.0 · P0 | SPEC-020-AC1 — Workspace instruction files are discovered and injected deterministically | draft | **MISSING** |
-| SPEC-020 | v0.6.0 · P0 | SPEC-020-AC2 — Pinned rules persist per workspace | draft | **MISSING** |
-| SPEC-020 | v0.6.0 · P0 | SPEC-020-AC3 — Long transcripts compact without breaking tool pairs | draft | **MISSING** |
-| SPEC-020 | v0.6.0 · P0 | SPEC-020-AC4 — Compaction records persist and replay | draft | **MISSING** |
-| SPEC-021 | v0.6.0 · P0 | SPEC-021-AC1 — Stdio MCP servers connect and expose tools | draft | **MISSING** |
-| SPEC-021 | v0.6.0 · P0 | SPEC-021-AC2 — MCP tool calls use the standard execution choke point | draft | **MISSING** |
-| SPEC-021 | v0.6.0 · P0 | SPEC-021-AC3 — Server failure is isolated and recoverable | draft | **MISSING** |
-| SPEC-021 | v0.6.0 · P0 | SPEC-021-AC4 — Server environment is explicit and secret-safe | draft | **MISSING** |
-| SPEC-022 | v0.7.0 · P0 | SPEC-022-AC1 — Mutating file tools snapshot affected files before changing them | draft | **MISSING** |
-| SPEC-022 | v0.7.0 · P0 | SPEC-022-AC2 — Undo restores the workspace to the checkpoint | draft | **MISSING** |
-| SPEC-022 | v0.7.0 · P0 | SPEC-022-AC3 — Snapshots are bounded and cleaned up | draft | **MISSING** |
-| SPEC-022 | v0.7.0 · P0 | SPEC-022-AC4 — Shell side effects are surfaced as non-revertible | draft | **MISSING** |
+| SPEC-016 | v0.8.0 · P1 | SPEC-016-AC1 — Release archive is signed with hardened runtime | draft | script `Scripts/release_check.sh` |
+| SPEC-016 | v0.8.0 · P1 | SPEC-016-AC2 — Notarization and stapling succeed | draft | script `Scripts/release_check.sh` |
+| SPEC-016 | v0.8.0 · P1 | SPEC-016-AC3 — DMG and checksum match the release version | draft | script `Scripts/release_check.sh` |
+| SPEC-016 | v0.8.0 · P1 | SPEC-016-AC4 — Release credentials never live in the repository | draft | script `Scripts/deps-check.sh` |
+| SPEC-017 | v0.8.0 · P2 | SPEC-017-AC1 — Viewer lists recent trace events with filters | draft | **MISSING** |
+| SPEC-017 | v0.8.0 · P2 | SPEC-017-AC2 — Export produces a redacted bundle | draft | **MISSING** |
+| SPEC-017 | v0.8.0 · P2 | SPEC-017-AC3 — Trace storage is bounded | draft | **MISSING** |
+| SPEC-018 | v0.8.0 · P1 | SPEC-018-AC1 — Interactive controls expose accessibility labels and identifiers | draft | **MISSING** |
+| SPEC-018 | v0.8.0 · P1 | SPEC-018-AC2 — Core keyboard shortcuts work and are documented | draft | **MISSING** |
+| SPEC-018 | v0.8.0 · P1 | SPEC-018-AC3 — System accessibility settings are respected | draft | **MISSING** |
+| SPEC-018 | v0.8.0 · P1 | SPEC-018-AC4 — Text and status colors meet WCAG AA | draft | **MISSING** |
+| SPEC-019 | v1.1.0 · P2 | SPEC-019-AC1 — Remote provider streams text and tool calls through ModelProvider | draft | **MISSING** |
+| SPEC-019 | v1.1.0 · P2 | SPEC-019-AC2 — API keys live in Keychain only | draft | **MISSING** |
+| SPEC-019 | v1.1.0 · P2 | SPEC-019-AC3 — Provider choice is per conversation and offline-safe | draft | **MISSING** |
+| SPEC-019 | v1.1.0 · P2 | SPEC-019-AC4 — Transport errors and cancellation are handled | draft | **MISSING** |
+| SPEC-020 | v0.4.0 · P0 | SPEC-020-AC1 — Workspace instruction files are discovered and injected deterministically | draft | **MISSING** |
+| SPEC-020 | v0.4.0 · P0 | SPEC-020-AC2 — Pinned rules persist per workspace | draft | **MISSING** |
+| SPEC-020 | v0.4.0 · P0 | SPEC-020-AC3 — Long transcripts compact without breaking tool pairs | draft | **MISSING** |
+| SPEC-020 | v0.4.0 · P0 | SPEC-020-AC4 — Compaction records persist and replay | draft | **MISSING** |
+| SPEC-021 | v1.1.0 · P2 | SPEC-021-AC1 — Stdio MCP servers connect and expose tools | draft | **MISSING** |
+| SPEC-021 | v1.1.0 · P2 | SPEC-021-AC2 — MCP tool calls use the standard execution choke point | draft | **MISSING** |
+| SPEC-021 | v1.1.0 · P2 | SPEC-021-AC3 — Server failure is isolated and recoverable | draft | **MISSING** |
+| SPEC-021 | v1.1.0 · P2 | SPEC-021-AC4 — Server environment is explicit and secret-safe | draft | **MISSING** |
+| SPEC-022 | v0.6.0 · P0 | SPEC-022-AC1 — Mutating file tools snapshot affected files before changing them | draft | **MISSING** |
+| SPEC-022 | v0.6.0 · P0 | SPEC-022-AC2 — Undo restores the workspace to the checkpoint | draft | **MISSING** |
+| SPEC-022 | v0.6.0 · P0 | SPEC-022-AC3 — Snapshots are bounded and cleaned up | draft | **MISSING** |
+| SPEC-022 | v0.6.0 · P0 | SPEC-022-AC4 — Shell side effects are surfaced as non-revertible | draft | **MISSING** |
 | SPEC-023 | v0.2.0 · P0 | SPEC-023-AC1 — A Release benchmark run records the core metrics | green | script `Scripts/benchmark.sh` |
 | SPEC-023 | v0.2.0 · P0 | SPEC-023-AC2 — Published budgets are reproducible | green | script `Scripts/benchmark.sh` |
 | SPEC-023 | v0.2.0 · P0 | SPEC-023-AC3 — Regressions block release | green | script `Scripts/benchmark.sh` |
 | SPEC-023 | v0.2.0 · P0 | SPEC-023-AC4 — Memory guard holds under load | green | script `Scripts/benchmark.sh` |
-| SPEC-024 | v0.7.0 · P1 | SPEC-024-AC1 — Telemetry is off by default and opt-in is explicit | draft | **MISSING** |
-| SPEC-024 | v0.7.0 · P1 | SPEC-024-AC2 — Telemetry events contain no content or identifiers | draft | **MISSING** |
-| SPEC-024 | v0.7.0 · P1 | SPEC-024-AC3 — Local trace works fully offline | draft | **MISSING** |
-| SPEC-024 | v0.7.0 · P1 | SPEC-024-AC4 — Disabling telemetry removes queued data and stops traffic | draft | **MISSING** |
-| SPEC-026 | v0.7.0 · P2 | SPEC-026-AC1 — Users and the model can save a note explicitly | draft | **MISSING** |
-| SPEC-026 | v0.7.0 · P2 | SPEC-026-AC2 — Only selected notes enter the prompt | draft | **MISSING** |
-| SPEC-026 | v0.7.0 · P2 | SPEC-026-AC3 — Notes are editable, deletable, and local-only | draft | **MISSING** |
-| SPEC-027 | v0.3.0 · P0 | SPEC-027-AC1 — Duplicate tool calls trip a circuit breaker | draft | **MISSING** |
-| SPEC-027 | v0.3.0 · P0 | SPEC-027-AC2 — No-progress turns stop the run | draft | **MISSING** |
-| SPEC-027 | v0.3.0 · P0 | SPEC-027-AC3 — Hard per-run budgets are enforced | draft | **MISSING** |
-| SPEC-027 | v0.3.0 · P0 | SPEC-027-AC4 — Compaction cannot re-trigger in a loop | draft | **MISSING** |
-| SPEC-027 | v0.3.0 · P0 | SPEC-027-AC5 — Every run emits a structured stop report | draft | **MISSING** |
-| SPEC-028 | v0.4.0 · P0 | SPEC-028-AC1 — Sensitive-file policy is enforced consistently across all tools | draft | **MISSING** |
-| SPEC-028 | v0.4.0 · P0 | SPEC-028-AC2 — Sandbox confinement cannot be bypassed by the shell | draft | **MISSING** |
-| SPEC-028 | v0.4.0 · P0 | SPEC-028-AC3 — Zero outbound network with the local provider | draft | **MISSING** |
-| SPEC-028 | v0.4.0 · P0 | SPEC-028-AC4 — No silent cloud fallback | draft | **MISSING** |
-| SPEC-028 | v0.4.0 · P0 | SPEC-028-AC5 — No leftover background processes | draft | **MISSING** |
-| SPEC-029 | v0.3.0 · P0 | SPEC-029-AC1 — The ledger tracks the working set explicitly | draft | **MISSING** |
-| SPEC-029 | v0.3.0 · P0 | SPEC-029-AC2 — Redundant re-reads are detected and short-circuited | draft | **MISSING** |
-| SPEC-029 | v0.3.0 · P0 | SPEC-029-AC3 — Compaction preserves rules and ledger facts | draft | **MISSING** |
-| SPEC-029 | v0.3.0 · P0 | SPEC-029-AC4 — The ledger persists and replays deterministically | draft | **MISSING** |
-| SPEC-029 | v0.3.0 · P0 | SPEC-029-AC5 — Context budget is visible and enforced | draft | **MISSING** |
+| SPEC-024 | v0.8.0 · P1 | SPEC-024-AC1 — Telemetry is off by default and opt-in is explicit | draft | **MISSING** |
+| SPEC-024 | v0.8.0 · P1 | SPEC-024-AC2 — Telemetry events contain no content or identifiers | draft | **MISSING** |
+| SPEC-024 | v0.8.0 · P1 | SPEC-024-AC3 — Local trace works fully offline | draft | **MISSING** |
+| SPEC-024 | v0.8.0 · P1 | SPEC-024-AC4 — Disabling telemetry removes queued data and stops traffic | draft | **MISSING** |
+| SPEC-026 | v1.1.0 · P2 | SPEC-026-AC1 — Users and the model can save a note explicitly | draft | **MISSING** |
+| SPEC-026 | v1.1.0 · P2 | SPEC-026-AC2 — Only selected notes enter the prompt | draft | **MISSING** |
+| SPEC-026 | v1.1.0 · P2 | SPEC-026-AC3 — Notes are editable, deletable, and local-only | draft | **MISSING** |
+| SPEC-027 | v0.4.0 · P0 | SPEC-027-AC1 — Duplicate tool calls trip a circuit breaker | draft | **MISSING** |
+| SPEC-027 | v0.4.0 · P0 | SPEC-027-AC2 — No-progress turns stop the run | draft | **MISSING** |
+| SPEC-027 | v0.4.0 · P0 | SPEC-027-AC3 — Hard per-run budgets are enforced | draft | **MISSING** |
+| SPEC-027 | v0.4.0 · P0 | SPEC-027-AC4 — Compaction cannot re-trigger in a loop | draft | **MISSING** |
+| SPEC-027 | v0.4.0 · P0 | SPEC-027-AC5 — Every run emits a structured stop report | draft | **MISSING** |
+| SPEC-028 | v0.3.0 · P0 | SPEC-028-AC1 — Sensitive-file policy is enforced consistently across all tools | draft | **MISSING** |
+| SPEC-028 | v0.3.0 · P0 | SPEC-028-AC2 — Sandbox confinement cannot be bypassed by the shell | draft | **MISSING** |
+| SPEC-028 | v0.3.0 · P0 | SPEC-028-AC3 — Zero outbound network with the local provider | draft | **MISSING** |
+| SPEC-028 | v0.3.0 · P0 | SPEC-028-AC4 — No silent cloud fallback | draft | **MISSING** |
+| SPEC-028 | v0.3.0 · P0 | SPEC-028-AC5 — No leftover background processes | draft | **MISSING** |
+| SPEC-029 | v0.4.0 · P0 | SPEC-029-AC1 — The ledger tracks the working set explicitly | draft | **MISSING** |
+| SPEC-029 | v0.4.0 · P0 | SPEC-029-AC2 — Redundant re-reads are detected and short-circuited | draft | **MISSING** |
+| SPEC-029 | v0.4.0 · P0 | SPEC-029-AC3 — Compaction preserves rules and ledger facts | draft | **MISSING** |
+| SPEC-029 | v0.4.0 · P0 | SPEC-029-AC4 — The ledger persists and replays deterministically | draft | **MISSING** |
+| SPEC-029 | v0.4.0 · P0 | SPEC-029-AC5 — Context budget is visible and enforced | draft | **MISSING** |
 | SPEC-030 | v0.2.0 · P0 | SPEC-030-AC1 — Model load requires a verified memory budget | green | `Tests/MLXModelProviderTests.swift::governorRefusesHeadroom` — refuses to load when the governor rejects headroom<br>`Tests/ResourceGovernorTests.swift::authorizesLoadWithinBudget` — authorizes a load only when projected peak fits the budget<br>`Tests/ResourceGovernorTests.swift::systemProbeReportsValues` — system memory probe reports plausible values |
 | SPEC-030 | v0.2.0 · P0 | SPEC-030-AC2 — KV and prompt caches are bounded | green | `Tests/ResourceGovernorTests.swift::settingsBoundCaches` — generation settings bound caches from the model spec |
 | SPEC-030 | v0.2.0 · P0 | SPEC-030-AC3 — Peak process memory is capped and surfaced | green | `Tests/MLXModelProviderTests.swift::rssCeilingAbortsStream` — aborts generation when RSS crosses the ceiling<br>`Tests/ResourceGovernorTests.swift::rssCeilingEnforced` — aborts when process RSS exceeds the ceiling |
 | SPEC-030 | v0.2.0 · P0 | SPEC-030-AC4 — One inference request at a time is guaranteed | green | `Tests/MLXModelProviderTests.swift::concurrentStreamsSerialize` — concurrent stream requests execute one at a time<br>`Tests/ResourceGovernorTests.swift::inferenceSlotSerializes` — inference slots serialize callers in FIFO order |
 | SPEC-030 | v0.2.0 · P0 | SPEC-030-AC5 — Memory pressure unloads gracefully and preserves the session | green | `Tests/MLXModelProviderTests.swift::pressureUnloadPreservesCallerState` — memory pressure unload keeps caller-owned transcript and reloads with full history |
-| SPEC-031 | v0.4.0 · P1 | SPEC-031-AC1 — Every mutating turn produces a reviewable diff summary | draft | **MISSING** |
-| SPEC-031 | v0.4.0 · P1 | SPEC-031-AC2 — Out-of-scope file changes require confirmation | draft | **MISSING** |
-| SPEC-031 | v0.4.0 · P1 | SPEC-031-AC3 — Change claims are verified against evidence | draft | **MISSING** |
-| SPEC-031 | v0.4.0 · P1 | SPEC-031-AC4 — One review surface handles approval and diff evidence | draft | **MISSING** |
+| SPEC-031 | v0.6.0 · P1 | SPEC-031-AC1 — Every mutating turn produces a reviewable diff summary | draft | **MISSING** |
+| SPEC-031 | v0.6.0 · P1 | SPEC-031-AC2 — Out-of-scope file changes require confirmation | draft | **MISSING** |
+| SPEC-031 | v0.6.0 · P1 | SPEC-031-AC3 — Change claims are verified against evidence | draft | **MISSING** |
+| SPEC-031 | v0.6.0 · P1 | SPEC-031-AC4 — One review surface handles approval and diff evidence | draft | **MISSING** |
 | SPEC-032 | v0.3.0 · P2 | SPEC-032-AC1 — Run lifecycle events are recorded | draft | `Tests/TraceWiringTests.swift::runLifecycleEventsRecorded` — successful and failed runs record lifecycle events |
 | SPEC-032 | v0.3.0 · P2 | SPEC-032-AC2 — Tool events record decisions, not arguments | draft | `Tests/TraceWiringTests.swift::toolEventsRecorded` — tool events record decisions without arguments |
 | SPEC-032 | v0.3.0 · P2 | SPEC-032-AC3 — Generation timing is recorded | draft | `Tests/TraceWiringTests.swift::generationTimingRecorded` — generation timing events recorded |
@@ -148,5 +148,24 @@
 | SPEC-033 | v0.2.0 · P2 | SPEC-033-AC2 — Syntax-highlighted code blocks | green | `Tests/RichMarkdownTests.swift::structuredReplyRendersWithoutFailing` — structured reply renders without failing |
 | SPEC-033 | v0.2.0 · P2 | SPEC-033-AC3 — Media attachments are https-only | green | `Tests/RichMarkdownTests.swift::imagePolicyIsHttpsOnly` — image policy keeps https URLs and rewrites every other scheme to alt text<br>`Tests/RichMarkdownTests.swift::imagePolicyCoversReferenceDefinitions` — image reference definitions are filtered too |
 | SPEC-033 | v0.2.0 · P2 | SPEC-033-AC4 — Streaming degradation | green | `Tests/RichMarkdownTests.swift::truncatedMarkdownPreparesSafely` — truncated markdown prepares safely |
+| SPEC-034 | v0.2.1 · P0 | SPEC-034-AC1 — Validate declarations | green | `Tests/ToolExecutorTests.swift::declaredArguments` — declared fields remain mandatory and typed on open schemas<br>`Tests/ToolExecutorTests.swift::numericLimits` — numeric conversions reject unrepresentable offsets |
+| SPEC-034 | v0.2.1 · P0 | SPEC-034-AC2 — Bound file reads | green | `Tests/ToolExecutorTests.swift::boundedReads` — large reads are bounded and ranges stop early<br>`Tests/ToolExecutorTests.swift::readBoundaries` — nonregular paths, malformed text, scan and output limits fail safely |
+| SPEC-034 | v0.2.1 · P0 | SPEC-034-AC3 — Stop pending work | green | `Tests/ChatViewModelTests.swift::withdrawApproval` — Stop withdraws a pending approval<br>`Tests/ToolExecutorTests.swift::cancelledApproval` — cancellation during authorization prevents execution<br>`Tests/TraceWiringTests.swift::recordsProviderCancellation` — provider cancellation is recorded separately from failure |
+| SPEC-034 | v0.2.1 · P0 | SPEC-034-AC4 — FIFO by arrival | green | `Tests/ResourceGovernorTests.swift::inferenceSlotSerializes` — inference slots serialize callers in FIFO order |
+| SPEC-034 | v0.2.1 · P0 | SPEC-034-AC5 — Release provenance | green | script `Scripts/benchmark.sh` |
+| SPEC-034 | v0.2.1 · P0 | SPEC-034-AC6 — Representative measurements | green | script `Scripts/benchmark.sh` |
+| SPEC-035 | v0.3.0 · P0 | SPEC-035-AC1 — List | draft | **MISSING** |
+| SPEC-035 | v0.3.0 · P0 | SPEC-035-AC2 — Capabilities | draft | **MISSING** |
+| SPEC-035 | v0.3.0 · P0 | SPEC-035-AC3 — Evidence | draft | **MISSING** |
+| SPEC-036 | v0.4.0 · P0 | SPEC-036-AC1 — Fixtures | draft | **MISSING** |
+| SPEC-036 | v0.4.0 · P0 | SPEC-036-AC2 — Quality | draft | **MISSING** |
+| SPEC-036 | v0.4.0 · P0 | SPEC-036-AC3 — Latency | draft | **MISSING** |
+| SPEC-037 | v0.5.0 · P0 | SPEC-037-AC1 — Install | draft | **MISSING** |
+| SPEC-037 | v0.5.0 · P0 | SPEC-037-AC2 — Reuse | draft | **MISSING** |
+| SPEC-037 | v0.5.0 · P0 | SPEC-037-AC3 — Isolation | draft | **MISSING** |
+| SPEC-038 | v0.2.1 · P0 | SPEC-038-AC1 — Bound reusable MLX allocations | green | `Tests/MLXLiveRuntimeTests.swift::allocatorBudget` — the live loader bounds reusable buffers and respects a lower limit |
+| SPEC-038 | v0.2.1 · P0 | SPEC-038-AC2 — Preserve both workloads | green | script `Scripts/benchmark.sh` |
+| SPEC-038 | v0.2.1 · P0 | SPEC-038-AC3 — Measure warm reload separately | green | script `Scripts/benchmark.sh` |
+| SPEC-038 | v0.2.1 · P0 | SPEC-038-AC4 — Compile the chat template during tokenizer loading | green | `Tests/MLXLiveRuntimeTests.swift::missingChatTemplate` — missing chat templates fail during tokenizer loading |
 
-Specs: 33 · Acceptance criteria: 144 · Tagged tests: 54
+Specs: 38 · Acceptance criteria: 163 · Tagged tests: 64

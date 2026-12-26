@@ -21,18 +21,14 @@
 
 - The suite runs serialized (`.serialized`) so two sessions never contend for the governor's
   inference slot; contended runs distort both TTFT and decode windows.
-- `loadSeconds`: wall time of `MLXChatEngine.load()` (weights + tokenizer). Page-cache state
-  dominates this metric: the committed baseline is a warm-cache run; cold-cache runs land
-  around 1–2.5 s and should not be compared against it without a waiver.
-- `ttftSeconds`: wall time from request start to the first streamed delta, reasoning or text.
-- `decodeTokPerSecond`: `usage.outputTokens` divided by the span across all streamed deltas
-  (reasoning included — thinking models stream reasoning before the answer); the summary is the
-  mean over the fixed prompt set (short / recall / tool-use).
-- `peakRSSMB`: process physical footprint via `SystemMemoryProbe` at the end of the metrics
-  session.
-- SPEC-023-AC4: the multi-turn session replays the prompt set with growing history and asserts
-  peak footprint stays under the governor RSS ceiling (0.75 × physical memory). OS memory-pressure
-  unload/reload is covered weight-free by `ResourceGovernorTests` (SPEC-030).
+- Report the initial model load separately. After a full unload, time a fresh load of both weights and tokenizer for the original warm-cache budget.
+- The original `ttftSeconds` covers short, recall and the original tool-request prompt with no schema. `toolTTFTSeconds` uses the same first two measurements and the tool prompt with a real read schema. The structured call must have the expected name and arguments. First delta includes reasoning, text or a structured call. Visible answer latency is logged separately.
+- Gate the slower of the two three-prompt average decode rates and the highest footprint observed across all four streams. Separately sample the production loop every 20 ms while it reads a temporary fixture and carries real history over 20 turns.
+- Run on a clean commit. Only successful Release runs promote a candidate report. The release gate rejects mismatched revisions, invalid values and dirty checkouts.
+
+### Control for the schema-enabled workload
+
+SPEC-038 preserves the four original v0.2.0 thresholds. The additional schema-enabled baseline comes from the warm repeat on the same Mac with v0.2.0 production sources (`d7dca11`) and the corrected SPEC-034 test from `fa2d18d`. The two control runs averaged 0.4611 s and 0.4450 s to first delta across three prompts. The actual tool prompt took 0.8978 s and 0.8784 s. Peak samples were 3445.7 and 3501.1 MB. Keep the stricter historical memory budget even though the old harness only sampled at session end.
 
 ## Baseline
 
@@ -40,10 +36,11 @@
 |---|---|---|
 | loadSeconds | 0.30 | lower |
 | ttftSeconds | 0.21 | lower |
+| toolTTFTSeconds | 0.444998 | lower |
 | decodeTokPerSecond | 35.34 | higher |
 | peakRSSMB | 2729.4 | lower |
 
-Per-prompt detail from the baseline run: short 34.9 tok/s, 0.22 s TTFT, 224 tokens;
+Historical per-prompt detail from the original schema-free run: short 34.9 tok/s, 0.22 s TTFT, 224 tokens;
 recall 35.0 tok/s, 0.21 s TTFT, 308 tokens; tool-use 36.1 tok/s, 0.21 s TTFT, 113 tokens.
 
 ## Waivers
