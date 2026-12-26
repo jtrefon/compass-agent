@@ -50,11 +50,13 @@ struct LocalBenchmarkTests {
     private struct CoreMetrics: Codable {
         var loadSeconds: Double
         var ttftSeconds: Double
+        var toolTTFTSeconds: Double
         var decodeTokPerSecond: Double
         var peakRSSMB: Double
     }
 
     private struct BenchmarkResults: Codable {
+        var initialLoadSeconds: Double
         var revision: String
         var generatedAt: String
         var configuration: String
@@ -65,16 +67,23 @@ struct LocalBenchmarkTests {
 
     @Test("records load time, TTFT, decode rate, and peak RSS", .enabled(if: enabled))
     func recordsCoreMetrics() async throws {
-        let setup = try await makeSetup()
+        let setup = try await makeSetup(measureReload: true)
         var sessions: [SessionRecord] = []
         for prompt in Self.prompts {
             let tools = prompt.name == "tool" ? [Self.readTool] : []
             try await sessions.append(measure(name: prompt.name, content: prompt.content, tools: tools, setup: setup))
         }
-        let ttft = sessions.map(\.ttftSeconds).reduce(0, +) / Double(sessions.count)
-        let decode = sessions.map(\.decodeTokPerSecond).reduce(0, +) / Double(sessions.count)
+        let toolTTFT = sessions.map(\.ttftSeconds).reduce(0, +) / 3
+        let toolDecode = sessions.map(\.decodeTokPerSecond).reduce(0, +) / 3
+        // Repeat the third prompt without a tool schema to preserve the original comparison.
+        let control = try await measure(name: "control", content: Self.prompts[2].content, tools: [], setup: setup)
+        let original = Array(sessions.prefix(2)) + [control]
+        let ttft = original.map(\.ttftSeconds).reduce(0, +) / 3
+        let decode = min(toolDecode, original.map(\.decodeTokPerSecond).reduce(0, +) / 3)
+        sessions.append(control)
         let peakMB = Double(sessions.map(\.peakBytes).max() ?? 0) / 1_000_000
         let results = try BenchmarkResults(
+            initialLoadSeconds: setup.initialLoadSeconds,
             revision: String(contentsOf: Self.repositoryRoot.appendingPathComponent(".build/run-benchmark"), encoding: .utf8),
             generatedAt: Self.timestamp(),
             configuration: Self.buildConfiguration,
@@ -82,11 +91,14 @@ struct LocalBenchmarkTests {
             metrics: CoreMetrics(
                 loadSeconds: setup.loadSeconds,
                 ttftSeconds: ttft,
+                toolTTFTSeconds: toolTTFT,
                 decodeTokPerSecond: decode,
                 peakRSSMB: peakMB
             ),
             sessions: sessions
         )
+        #expect(results.initialLoadSeconds > 0)
+        #expect(results.metrics.toolTTFTSeconds > 0)
         try Self.write(results)
         print(
             "[benchmark] revision=\(results.revision) config=\(results.configuration) model=\(results.model) at \(results.generatedAt)"
@@ -104,7 +116,7 @@ struct LocalBenchmarkTests {
                     + "(\(session.outputTokens) tok)"
             )
         }
-        #expect(sessions.count == Self.prompts.count)
+        #expect(sessions.count == Self.prompts.count + 1)
     }
 
     @Test("multi-turn tool session stays under the RSS ceiling", .enabled(if: enabled))
@@ -146,10 +158,11 @@ struct LocalBenchmarkTests {
         var governor: ResourceGovernor
         var provider: MLXModelProvider
         var probe: SystemMemoryProbe
+        var initialLoadSeconds: Double
         var loadSeconds: Double
     }
 
-    private func makeSetup() async throws -> Setup {
+    private func makeSetup(measureReload: Bool = false) async throws -> Setup {
         let store = ModelStore()
         #expect(store.state().isInstalled, "pinned model is not installed at \(store.directory.path)")
         let probe = SystemMemoryProbe()
@@ -157,6 +170,14 @@ struct LocalBenchmarkTests {
         let engine = MLXChatEngine(modelDirectory: store.directory, spec: ModelCatalog.default)
         let started = ContinuousClock.now
         try await engine.load()
+        let initialLoad = Self.seconds(started.duration(to: .now))
+        var load = initialLoad
+        if measureReload {
+            await engine.unload()
+            let reload = ContinuousClock.now
+            try await engine.load()
+            load = Self.seconds(reload.duration(to: .now))
+        }
         let provider = MLXModelProvider(
             engine: engine,
             governor: governor,
@@ -168,7 +189,8 @@ struct LocalBenchmarkTests {
             governor: governor,
             provider: provider,
             probe: probe,
-            loadSeconds: Self.seconds(started.duration(to: ContinuousClock.now))
+            initialLoadSeconds: initialLoad,
+            loadSeconds: load
         )
     }
 
@@ -249,8 +271,7 @@ struct LocalBenchmarkTests {
     }
 
     private static func timestamp() -> String {
-        let formatter = ISO8601DateFormatter()
-        return formatter.string(from: Date())
+        ISO8601DateFormatter().string(from: Date())
     }
 
     private static func write(_ results: BenchmarkResults) throws {

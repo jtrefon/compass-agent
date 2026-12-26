@@ -131,6 +131,8 @@ actor MLXChatEngine: MLXEngine {
 /// Live loader: upstream `LLMModelFactory` + `swift-transformers` tokenizer bridge.
 struct LiveMLXModelLoader: MLXModelLoading {
     func loadModel(from directory: URL) async throws -> any MLXLoadedModel {
+        // SPEC-038: bound reusable allocations independently of the active KV cache.
+        Memory.cacheLimit = min(Memory.cacheLimit, 64 * 1024 * 1024)
         let container = try await LLMModelFactory.shared.loadContainer(
             from: directory,
             using: SwiftTransformersTokenizerLoader()
@@ -213,7 +215,14 @@ actor LiveMLXLoadedModel: MLXLoadedModel {
 struct SwiftTransformersTokenizerLoader: TokenizerLoader {
     func load(from directory: URL) async throws -> any MLXLMCommon.Tokenizer {
         let upstream = try await AutoTokenizer.from(modelFolder: directory)
-        return TokenizerBridge(upstream: upstream)
+        let tokenizer = TokenizerBridge(upstream: upstream)
+        // Validate and compile Jinja while the factory loads weights in parallel.
+        _ = try tokenizer.applyChatTemplate(
+            messages: [["role": "user", "content": "Hello"]],
+            tools: nil,
+            additionalContext: nil
+        )
+        return tokenizer
     }
 }
 

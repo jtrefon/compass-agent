@@ -34,7 +34,7 @@ Each version maps to a **GitHub milestone `vX.Y.Z`**. Issues are the specs tagge
 |---|---|---|---|
 | **0.1.0** ✅ | Bootstrap — contracts, specs, CI gates | 000–004 | Contracts compile; traceable specs; CI green; release published |
 | **0.2.0** | **Local inference you can trust** | **005** MLX provider, **006** catalog/downloads, **023** performance budgets, **030** resource governor, **007** streaming chat | Pinned model loads only when headroom is safe, streams via `ChatSession`, bounds KV/prompt/RSS, unloads on pressure; Stop keeps model loaded; benchmark numbers committed; no stub left |
-| **0.2.1** | Runtime reliability | 034 | Bound reads, enforce schemas, stop pending work and verify benchmark provenance |
+| **0.2.1** | Runtime reliability | 034, 038 | Bound reads, enforce schemas, stop pending work and qualify inference memory, latency and benchmark provenance |
 | **0.3.0** | Read-only investigation | 009, 010, 014, 028, 032, 035 | Choose a folder, discover files and answer with evidence using guided tools |
 | **0.4.0** | Reliable multi-turn work | 011, 015, 020, 027, 029, 036 | Restore history, enforce run budgets and pass real workspace evaluations |
 | **0.5.0** | Embedded inference | 037 | Reproduce model installs and measure cache reuse and memory under pressure |

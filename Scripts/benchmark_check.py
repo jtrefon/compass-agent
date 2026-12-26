@@ -56,7 +56,10 @@ def main() -> int:
         if report["revision"] != head or report["configuration"] != "Release":
             raise ValueError("expected Release results for current HEAD")
         results = report["metrics"]
-        required = {"loadSeconds", "ttftSeconds", "peakRSSMB", "decodeTokPerSecond"}
+        initial = report["initialLoadSeconds"]
+        if type(initial) not in (int, float) or not math.isfinite(initial) or initial <= 0:
+            raise ValueError("invalid initial load")
+        required = {"toolTTFTSeconds", "loadSeconds", "ttftSeconds", "peakRSSMB", "decodeTokPerSecond"}
         if not required.issubset(metrics):
             raise ValueError("incomplete benchmark baseline")
         for key in required:
