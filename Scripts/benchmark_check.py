@@ -13,15 +13,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 REGRESSION = 0.10
 
-ROW_RE = re.compile(r"^\|\s*(\w+)\s*\|\s*([0-9.]+)\s*\|", re.MULTILINE)
+ROW_RE = re.compile(r"^\|\s*(\w+)\s*\|\s*([0-9.]+)\s*\|\s*(higher|lower)\s*\|", re.MULTILINE)
 WAIVER_RE = re.compile(r"^-\s*(\w+)\s*:\s*(ADR-\d+)\s*$", re.MULTILINE)
 
 
-def parse_baseline(path: Path) -> dict[str, tuple[float, str]]:
+def parse_baseline(path: Path) -> tuple[dict[str, tuple[float, str]], dict[str, str]]:
     text = path.read_text()
     metrics: dict[str, tuple[float, str]] = {}
     for match in ROW_RE.finditer(text):
-        metrics[match.group(1)] = (float(match.group(2)), match.group(1))
+        metrics[match.group(1)] = (float(match.group(2)), match.group(3))
     section = text.split("## Waivers", 1)
     waivers = {m.group(1): m.group(2) for m in WAIVER_RE.finditer(section[1])} if len(section) > 1 else {}
     return metrics, waivers  # type: ignore[return-value]

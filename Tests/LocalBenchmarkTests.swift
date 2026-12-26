@@ -8,7 +8,7 @@ import Testing
 /// weights. Records load time, TTFT, decode rate, and peak RSS to
 /// .build/benchmark-results.json for comparison against the BENCHMARKS.md
 /// baseline (SPEC-023-AC1/AC2/AC4).
-@Suite("LocalBenchmark")
+@Suite("LocalBenchmark", .serialized)
 struct LocalBenchmarkTests {
     private static let enabled: Bool = {
         if ProcessInfo.processInfo.environment["COMPASS_RUN_BENCHMARKS"] == "1" { return true }
