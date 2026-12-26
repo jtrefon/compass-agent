@@ -56,7 +56,7 @@ struct MessageRow: View {
             }
             if !message.content.isEmpty {
                 Text(
-                    (try? AttributedString(markdown: message.content))
+                    (try? AttributedString(markdown: ChatMarkdown.preservingLineBreaks(message.content)))
                         ?? AttributedString(message.content)
                 )
                 .textSelection(.enabled)
