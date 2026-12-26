@@ -58,5 +58,5 @@ ADRs: ADR-014
 
 ## Notes
 
-- `Diagnostics` is injected explicitly through `AppContainer` (composition-root invariant); call sites in `AgentLoop`, `ToolExecutor`, `ApprovalController`, and `MLXModelProvider` receive it rather than reaching for a global.
+- `Diagnostics` is injected explicitly through `AppContainer` (composition-root invariant); the recording seams are `AgentLoop` (run lifecycle plus per-stream generation timing, so every provider — real or scripted — is covered) and `ToolExecutor` (tool decisions), which receive it rather than reaching for a global.
 - Message summaries are fixed-format strings built from counters and names only; a test asserts no event message contains a workspace path or a prompt fragment.

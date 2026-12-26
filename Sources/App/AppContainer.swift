@@ -6,7 +6,6 @@ import SwiftUI
 final class AppContainer: ObservableObject {
     let workspaceRoot: URL
     let approval = ApprovalController()
-    let diagnostics = Diagnostics()
     let conversationStore = ConversationStore()
     let modelStore: ModelStore
     let containment: PathContainment
@@ -20,7 +19,12 @@ final class AppContainer: ObservableObject {
         return name.isEmpty ? "Workspace" : name
     }
 
-    init(workspaceRoot: URL? = nil, provider: any ModelProvider? = nil, modelStore: ModelStore = ModelStore()) {
+    init(
+        workspaceRoot: URL? = nil,
+        provider: any ModelProvider? = nil,
+        modelStore: ModelStore = ModelStore(),
+        diagnostics: Diagnostics = Diagnostics()
+    ) {
         let root = (workspaceRoot ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath))
             .standardizedFileURL
             .resolvingSymlinksInPath()
@@ -33,7 +37,8 @@ final class AppContainer: ObservableObject {
         self.executor = ToolExecutor(
             registry: registry,
             approval: approval,
-            containment: containment
+            containment: containment,
+            diagnostics: diagnostics
         )
 
         let modelProvider: any ModelProvider
@@ -50,7 +55,7 @@ final class AppContainer: ObservableObject {
                 instructions: (prompt?.isEmpty ?? true) ? nil : prompt
             )
         }
-        self.loop = AgentLoop(provider: modelProvider, registry: registry, executor: executor)
+        self.loop = AgentLoop(provider: modelProvider, registry: registry, executor: executor, diagnostics: diagnostics)
         let chatViewModel = ChatViewModel(loop: loop)
         self.chatViewModel = chatViewModel
 

@@ -140,13 +140,13 @@
 | SPEC-031 | v0.4.0 · P1 | SPEC-031-AC2 — Out-of-scope file changes require confirmation | draft | **MISSING** |
 | SPEC-031 | v0.4.0 · P1 | SPEC-031-AC3 — Change claims are verified against evidence | draft | **MISSING** |
 | SPEC-031 | v0.4.0 · P1 | SPEC-031-AC4 — One review surface handles approval and diff evidence | draft | **MISSING** |
-| SPEC-032 | v0.3.0 · P2 | SPEC-032-AC1 — Run lifecycle events are recorded | draft | **MISSING** |
-| SPEC-032 | v0.3.0 · P2 | SPEC-032-AC2 — Tool events record decisions, not arguments | draft | **MISSING** |
-| SPEC-032 | v0.3.0 · P2 | SPEC-032-AC3 — Generation timing is recorded | draft | **MISSING** |
-| SPEC-032 | v0.3.0 · P2 | SPEC-032-AC4 — Trace fields stay local and content-free | draft | **MISSING** |
+| SPEC-032 | v0.3.0 · P2 | SPEC-032-AC1 — Run lifecycle events are recorded | draft | `Tests/TraceWiringTests.swift::runLifecycleEventsRecorded` — successful and failed runs record lifecycle events |
+| SPEC-032 | v0.3.0 · P2 | SPEC-032-AC2 — Tool events record decisions, not arguments | draft | `Tests/TraceWiringTests.swift::toolEventsRecorded` — tool events record decisions without arguments |
+| SPEC-032 | v0.3.0 · P2 | SPEC-032-AC3 — Generation timing is recorded | draft | `Tests/TraceWiringTests.swift::generationTimingRecorded` — generation timing events recorded |
+| SPEC-032 | v0.3.0 · P2 | SPEC-032-AC4 — Trace fields stay local and content-free | draft | `Tests/TraceWiringTests.swift::traceStaysContentFree` — trace contains no prompts paths or secrets |
 | SPEC-033 | v0.2.0 · P2 | SPEC-033-AC1 — Block-structured rendering | green | `Tests/RichMarkdownTests.swift::structuredReplyRendersWithoutFailing` — structured reply renders without failing |
 | SPEC-033 | v0.2.0 · P2 | SPEC-033-AC2 — Syntax-highlighted code blocks | green | `Tests/RichMarkdownTests.swift::structuredReplyRendersWithoutFailing` — structured reply renders without failing |
 | SPEC-033 | v0.2.0 · P2 | SPEC-033-AC3 — Media attachments are https-only | green | `Tests/RichMarkdownTests.swift::imagePolicyIsHttpsOnly` — image policy keeps https URLs and rewrites every other scheme to alt text<br>`Tests/RichMarkdownTests.swift::imagePolicyCoversReferenceDefinitions` — image reference definitions are filtered too |
 | SPEC-033 | v0.2.0 · P2 | SPEC-033-AC4 — Streaming degradation | green | `Tests/RichMarkdownTests.swift::truncatedMarkdownPreparesSafely` — truncated markdown prepares safely |
 
-Specs: 33 · Acceptance criteria: 144 · Tagged tests: 50
+Specs: 33 · Acceptance criteria: 144 · Tagged tests: 54

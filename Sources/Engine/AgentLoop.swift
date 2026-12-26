@@ -9,17 +9,20 @@ actor AgentLoop {
     private let provider: any ModelProvider
     private let registry: ToolRegistry
     private let executor: ToolExecutor
+    private let diagnostics: Diagnostics?
     private let maxIterations: Int
 
     init(
         provider: any ModelProvider,
         registry: ToolRegistry,
         executor: ToolExecutor,
+        diagnostics: Diagnostics? = nil,
         maxIterations: Int = AgentLoop.defaultMaxIterations
     ) {
         self.provider = provider
         self.registry = registry
         self.executor = executor
+        self.diagnostics = diagnostics
         self.maxIterations = min(max(maxIterations, 1), Self.hardMaxIterations)
     }
 
@@ -28,52 +31,123 @@ actor AgentLoop {
         signal: AgentSignal,
         onUpdate: @MainActor @Sendable ([ChatMessage]) -> Void = { _ in }
     ) async throws -> [ChatMessage] {
+        let started = Date()
+        var iterations = 0
+        var usage = TokenUsage(inputTokens: 0, outputTokens: 0)
         var transcript = messages
 
-        for _ in 0 ..< maxIterations {
-            if await signal.isCancelled { throw ToolError.cancelled }
-
-            let requestMessages = transcript
-            var draft = ChatMessage(role: .assistant, content: "")
-            let draftIndex = transcript.count
-            transcript.append(draft)
-            await onUpdate(transcript)
-
-            let tools = await registry.definitions
-            for try await event in await provider.stream(
-                messages: requestMessages,
-                tools: tools,
-                signal: signal
-            ) {
+        do {
+            for _ in 0 ..< maxIterations {
                 if await signal.isCancelled { throw ToolError.cancelled }
-                switch event {
-                case let .textDelta(delta):
-                    draft.content += delta
-                    transcript[draftIndex] = draft
+                iterations += 1
+
+                let requestMessages = transcript
+                let draft = ChatMessage(role: .assistant, content: "")
+                let draftIndex = transcript.count
+                transcript.append(draft)
+                var state = DraftState(
+                    draft: draft,
+                    transcript: transcript,
+                    draftIndex: draftIndex,
+                    usage: usage,
+                    streamFirstDelta: nil,
+                    streamUsage: TokenUsage(inputTokens: 0, outputTokens: 0)
+                )
+                await onUpdate(transcript)
+
+                let streamStarted = Date()
+                for try await event in await provider.stream(
+                    messages: requestMessages,
+                    tools: registry.definitions,
+                    signal: signal
+                ) {
+                    if await signal.isCancelled { throw ToolError.cancelled }
+                    await apply(event, state: &state, onUpdate: onUpdate)
+                }
+                usage = state.usage
+                transcript = state.transcript
+                await recordGeneration(
+                    firstDelta: state.streamFirstDelta,
+                    usage: state.streamUsage,
+                    started: streamStarted
+                )
+
+                if state.draft.toolCalls.isEmpty {
+                    await recordRun(outcome: "completed", iterations: iterations, usage: usage, started: started)
+                    return transcript
+                }
+
+                for call in state.draft.toolCalls {
+                    if await signal.isCancelled { throw ToolError.cancelled }
+                    let result = await executor.execute(call, signal: signal)
+                    transcript.append(ChatMessage(role: .tool, content: "", toolResult: result))
                     await onUpdate(transcript)
-                case let .reasoningDelta(delta):
-                    draft.reasoning = (draft.reasoning ?? "") + delta
-                    transcript[draftIndex] = draft
-                    await onUpdate(transcript)
-                case let .toolCalls(calls):
-                    draft.toolCalls.append(contentsOf: calls)
-                    transcript[draftIndex] = draft
-                    await onUpdate(transcript)
-                case .completed:
-                    break
                 }
             }
 
-            if draft.toolCalls.isEmpty { return transcript }
-
-            for call in draft.toolCalls {
-                if await signal.isCancelled { throw ToolError.cancelled }
-                let result = await executor.execute(call, signal: signal)
-                transcript.append(ChatMessage(role: .tool, content: "", toolResult: result))
-                await onUpdate(transcript)
-            }
+            throw ToolError.executionFailed("Iteration cap (\(maxIterations)) reached without a final answer.")
+        } catch {
+            let cancelled = if case ToolError.cancelled = error { true } else { false }
+            await recordRun(
+                outcome: cancelled ? "cancelled" : "failed",
+                iterations: iterations,
+                usage: usage,
+                started: started
+            )
+            throw error
         }
+    }
 
-        throw ToolError.executionFailed("Iteration cap (\(maxIterations)) reached without a final answer.")
+    private struct DraftState {
+        var draft: ChatMessage
+        var transcript: [ChatMessage]
+        var draftIndex: Int
+        var usage: TokenUsage
+        var streamFirstDelta: Date?
+        var streamUsage: TokenUsage
+    }
+
+    private func apply(
+        _ event: ModelEvent,
+        state: inout DraftState,
+        onUpdate: @MainActor @Sendable ([ChatMessage]) -> Void
+    ) async {
+        switch event {
+        case let .textDelta(delta):
+            if state.streamFirstDelta == nil { state.streamFirstDelta = Date() }
+            state.draft.content += delta
+            state.transcript[state.draftIndex] = state.draft
+            await onUpdate(state.transcript)
+        case let .reasoningDelta(delta):
+            if state.streamFirstDelta == nil { state.streamFirstDelta = Date() }
+            state.draft.reasoning = (state.draft.reasoning ?? "") + delta
+            state.transcript[state.draftIndex] = state.draft
+            await onUpdate(state.transcript)
+        case let .toolCalls(calls):
+            state.draft.toolCalls.append(contentsOf: calls)
+            state.transcript[state.draftIndex] = state.draft
+            await onUpdate(state.transcript)
+        case let .completed(totals):
+            state.usage.inputTokens += totals.inputTokens
+            state.usage.outputTokens += totals.outputTokens
+            state.streamUsage = totals
+        }
+    }
+
+    /// SPEC-032-AC1: run lifecycle counters only — never prompt or response text.
+    private func recordRun(outcome: String, iterations: Int, usage: TokenUsage, started: Date) async {
+        let durationMs = Int(Date().timeIntervalSince(started) * 1000)
+        let message = "outcome=\(outcome) iterations=\(iterations)"
+            + " tokens=\(usage.inputTokens)/\(usage.outputTokens) durationMs=\(durationMs)"
+        await diagnostics?.record(Diagnostics.TraceEvent(kind: "run", message: message))
+    }
+
+    /// SPEC-032-AC3: per-stream timing and token counters, recorded at the loop
+    /// so every provider — real or scripted — is covered by one seam.
+    private func recordGeneration(firstDelta: Date?, usage: TokenUsage, started: Date) async {
+        let durationMs = Int(Date().timeIntervalSince(started) * 1000)
+        let ttftMs = firstDelta.map { Int($0.timeIntervalSince(started) * 1000) } ?? -1
+        let message = "ttftMs=\(ttftMs) durationMs=\(durationMs) tokens=\(usage.inputTokens)/\(usage.outputTokens)"
+        await diagnostics?.record(Diagnostics.TraceEvent(kind: "generation", message: message))
     }
 }
