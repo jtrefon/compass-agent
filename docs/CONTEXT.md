@@ -366,7 +366,7 @@ File: `specs/SPEC-022-checkpointed-edits.md`
 - SPEC-022-AC3 — Snapshots are bounded and cleaned up
 - SPEC-022-AC4 — Shell side effects are surfaced as non-revertible
 
-### SPEC-023 — Performance budgets and benchmarks (`draft` · v0.2.0 · P0)
+### SPEC-023 — Performance budgets and benchmarks (`red` · v0.2.0 · P0)
 File: `specs/SPEC-023-performance-budgets.md`
 - SPEC-023-AC1 — A Release benchmark run records the core metrics
 - SPEC-023-AC2 — Published budgets are reproducible

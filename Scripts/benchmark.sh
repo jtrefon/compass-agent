@@ -1,6 +1,65 @@
 #!/bin/sh
-# Release benchmark runner (SPEC-023). Implementation lands with SPEC-023.
+# Release performance benchmark and regression gate (SPEC-023).
+#
+#   ./Scripts/benchmark.sh          gated real-weight run (Release) -> .build/benchmark-results.json
+#   ./Scripts/benchmark.sh --check  compare latest results against the BENCHMARKS.md baseline
+#
+# Gating mirrors Scripts/mlx-smoke.sh: COMPASS_RUN_BENCHMARKS=1 or the marker
+# file .build/run-benchmark. Weight-free suites never invoke this script; real
+# weight runs live outside the PR gate (see specs/SPEC-023 notes).
 set -eu
 cd "$(dirname "$0")/.."
-echo "benchmark: SPEC-023 is draft — Release benchmark harness not implemented yet"
-exit 2
+
+RESULTS=".build/benchmark-results.json"
+BASELINE="BENCHMARKS.md"
+MARKER=".build/run-benchmark"
+TEST_CLASS="CompassAgentTests/LocalBenchmarkTests"
+MODEL_DIR="$HOME/Library/Application Support/Compass Agent/models/mlx-community_Qwen3.5-4B-MLX-4bit"
+MODE="run"
+
+for arg in "$@"; do
+  case "$arg" in
+    --check) MODE="check" ;;
+    --help | -h) sed -n '2,9p' "$0"; exit 0 ;;
+    *) echo "benchmark: unknown argument '$arg' (see --help)" >&2; exit 2 ;;
+  esac
+done
+
+if [ "$MODE" = "run" ]; then
+  if [ "${COMPASS_RUN_BENCHMARKS:-}" != "1" ] && [ ! -f "$MARKER" ]; then
+    echo "benchmark: gated run refused; set COMPASS_RUN_BENCHMARKS=1 or touch $MARKER (SPEC-023-AC1)" >&2
+    exit 1
+  fi
+  if [ ! -d "$MODEL_DIR" ]; then
+    echo "benchmark: pinned Qwen3.5-4B weights missing at $MODEL_DIR (SPEC-023-AC1)" >&2
+    exit 1
+  fi
+  if [ ! -f "Tests/LocalBenchmarkTests.swift" ]; then
+    echo "benchmark: harness Tests/LocalBenchmarkTests.swift has not landed yet (SPEC-023-AC1)" >&2
+    exit 1
+  fi
+  touch "$MARKER"
+  trap 'rm -f "$MARKER"' EXIT
+  xcodebuild -project compass-agent.xcodeproj -scheme compass-agent \
+    -configuration Release -derivedDataPath .build \
+    -destination 'platform=macOS,arch=arm64' \
+    -only-testing:"$TEST_CLASS" test
+  if [ ! -f "$RESULTS" ]; then
+    echo "benchmark: run produced no $RESULTS (SPEC-023-AC1)" >&2
+    exit 1
+  fi
+  echo "benchmark: metrics recorded at $RESULTS"
+  exit 0
+fi
+
+# MODE=check — the release regression gate (SPEC-023-AC3).
+if [ ! -f "$BASELINE" ]; then
+  echo "benchmark: no committed baseline $BASELINE (SPEC-023-AC2)" >&2
+  exit 1
+fi
+if [ ! -f "$RESULTS" ]; then
+  echo "benchmark: no results at $RESULTS; run ./Scripts/benchmark.sh first (SPEC-023-AC3)" >&2
+  exit 1
+fi
+echo "benchmark: baseline comparison is not active until the SPEC-023 harness lands (SPEC-023-AC3)" >&2
+exit 1

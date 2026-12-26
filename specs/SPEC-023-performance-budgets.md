@@ -1,7 +1,7 @@
 ---
 ID: SPEC-023
 Title: Performance budgets and benchmarks
-Status: draft
+Status: red
 Owner: "@jack"
 Created: 2026-12-25
 Verified: TBD
