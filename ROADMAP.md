@@ -1,6 +1,6 @@
 # Compass Agent Roadmap
 
-> Current version: **0.1.0** (bootstrap) · Target for GA: **1.0.0**
+> Current version: [VERSION](VERSION) · Patch in progress: **0.2.1** · Target for GA: **1.0.0**
 > Product thesis & research: [docs/PRODUCT_THESIS.md](docs/PRODUCT_THESIS.md) · Features: [docs/FEATURES.md](docs/FEATURES.md) · Versioning: [docs/VERSIONING.md](docs/VERSIONING.md)
 
 ## North star
@@ -49,17 +49,17 @@ Computer control remains a post-1.0 research direction. Start with user-authoriz
 
 ## 1.0 success metrics
 
-- **Speed:** TTFT < 1.0 s, decode ≥ 25 tok/s on the reference 16 GB Apple Silicon machine in Release (SPEC-023).
+- **Speed:** First delta < 1.0 s, report time to first answer separately, decode ≥ 25 tok/s on the reference 16 GB Apple Silicon machine in Release (SPEC-023).
 - **Resource safety:** peak RSS within budget in a 20-turn tool session; no load accepted that would exceed headroom (SPEC-030).
 - **Loop safety:** 0 runaway loops per 1,000 tool runs; duplicate/no-progress/empty/budget breakers deterministic (SPEC-027).
 - **Approval UX:** read-only actions require no prompts and every shell action requires approval; elevated commands always prompt with risk summary; batch review (SPEC-013).
 - **Privacy:** 0 outbound connections with local provider + telemetry off; 0 secret-path bypasses across all tools (SPEC-028).
-- **Agent quality:** ≥ 95% scripted harness success; real-weight nightly smoke passes; evidence-checked summaries (SPEC-023, 031).
+- **Agent quality:** ≥ 99% scripted success, ≥ 90% real-model task success, zero unauthorized actions or false completion claims in the release suite (SPEC-031, 036).
 - **Process:** 100% green AC traceability; coverage ≥ 90%; dead-code baseline empty; no stubs (SPEC-000).
 
 ## How the roadmap runs on GitHub
 
-1. `vX.Y` milestones; each spec is an issue (`[SPEC-NNN] Title`) with an AC checklist, labeled `spec`, `priority:Pn`, `status:*`; epics `[Epic] vX.Y — Theme` link spec issues as real sub-issues.
+1. `vX.Y.Z` milestones; each spec is an issue (`[SPEC-NNN] Title`) with an AC checklist, labeled `spec`, `priority:Pn`, `status:*`; epics `[Epic] vX.Y.Z — Theme` link spec issues as real sub-issues.
 2. Work lands test-first: spec `Status: red` + failing tests → implementation → `Status: green`; PR carries `Spec: SPEC-NNN` and `Closes #N`.
 3. `./Scripts/sync-issues.sh` mirrors specs → labels/milestones/epics/issues (idempotent).
 4. Milestone complete → `./Scripts/release.sh minor|patch|major` bumps `VERSION`/`MARKETING_VERSION`/`CHANGELOG`, tags `vX.Y.Z`, Release workflow publishes the GitHub Release.
@@ -68,7 +68,7 @@ Computer control remains a post-1.0 research direction. Start with user-authoriz
 
 | Risk | Mitigation |
 |---|---|
-| Guided tool calling slower/unreliable than expected on 4B | Timeboxed 0.2.0 spike before UI work; benchmark + validity thresholds; optional remote provider same loop (SPEC-019) |
+| Guided tool calling slower/unreliable than expected on 4B | Qualify schema-constrained decoding on workspace tasks before enabling edits (SPEC-010, 036) |
 | 16 GB memory pressure / OOM | Resource Governor with headroom refusal, cache caps, RSS ceiling, release benchmarks (SPEC-030, 023) |
 | Approval UX still too noisy or too lax | Shared PolicyEngine + risk summary + batch review + audit; tests assert 0 prompts for routine contained workflow and always-prompt for elevated (SPEC-013) |
 | Scope creep toward feature list / IDE | Non-goals; every spec needs Priority + Target-Version; 0.8.0 milestone is hardening-only |

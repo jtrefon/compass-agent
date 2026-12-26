@@ -6,7 +6,7 @@ Owner: "@jack"
 Created: 2026-12-25
 Verified: TBD
 Target-Version: 1.1.0
-Priority: P1
+Priority: P2
 ADRs: ADR-004, ADR-008
 ---
 

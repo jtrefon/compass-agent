@@ -36,7 +36,7 @@ Every shell invocation needs explicit approval under AGENTS.md. Risk classificat
 
 ### SPEC-013-AC3 — Every decision, automatic or human, is audited
 
-**Given** any permission decision (auto-approved read, human allow, human deny)  
+**Given** any permission decision (auto-approved read, human allow, human deny)\
 **When** the decision is made  
 **Then** an NDJSON trace record captures timestamp, tool name, tier, risk classification, reason, duration, and outcome with secrets redacted.
 
@@ -44,7 +44,7 @@ Every shell invocation needs explicit approval under AGENTS.md. Risk classificat
 
 ### SPEC-013-AC4 — Session toggles reset and never widen silently
 
-**Given** the session setting allowing workspace writes  
+**Given** the session setting allowing workspace writes\
 **When** the conversation ends, a new workspace is opened, or the app relaunches  
 **Then** the toggles reset to their safe defaults and never affect `.shell` commands or sensitive-path access.
 

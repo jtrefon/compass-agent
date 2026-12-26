@@ -54,6 +54,7 @@ jobs:
       - run: ./Scripts/version.sh check
       - run: ./Scripts/deps-check.sh
       - run: ./Scripts/clone-check.sh
+      - run: python3 Tests/benchmark_gate_test.py
 
       - name: Ensure Metal Toolchain (required to compile MLX shaders)
         run: xcodebuild -downloadComponent MetalToolchain

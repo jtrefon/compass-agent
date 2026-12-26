@@ -89,18 +89,18 @@
 | SPEC-018 | v0.8.0 · P1 | SPEC-018-AC2 — Core keyboard shortcuts work and are documented | draft | **MISSING** |
 | SPEC-018 | v0.8.0 · P1 | SPEC-018-AC3 — System accessibility settings are respected | draft | **MISSING** |
 | SPEC-018 | v0.8.0 · P1 | SPEC-018-AC4 — Text and status colors meet WCAG AA | draft | **MISSING** |
-| SPEC-019 | v1.1.0 · P1 | SPEC-019-AC1 — Remote provider streams text and tool calls through ModelProvider | draft | **MISSING** |
-| SPEC-019 | v1.1.0 · P1 | SPEC-019-AC2 — API keys live in Keychain only | draft | **MISSING** |
-| SPEC-019 | v1.1.0 · P1 | SPEC-019-AC3 — Provider choice is per conversation and offline-safe | draft | **MISSING** |
-| SPEC-019 | v1.1.0 · P1 | SPEC-019-AC4 — Transport errors and cancellation are handled | draft | **MISSING** |
+| SPEC-019 | v1.1.0 · P2 | SPEC-019-AC1 — Remote provider streams text and tool calls through ModelProvider | draft | **MISSING** |
+| SPEC-019 | v1.1.0 · P2 | SPEC-019-AC2 — API keys live in Keychain only | draft | **MISSING** |
+| SPEC-019 | v1.1.0 · P2 | SPEC-019-AC3 — Provider choice is per conversation and offline-safe | draft | **MISSING** |
+| SPEC-019 | v1.1.0 · P2 | SPEC-019-AC4 — Transport errors and cancellation are handled | draft | **MISSING** |
 | SPEC-020 | v0.4.0 · P0 | SPEC-020-AC1 — Workspace instruction files are discovered and injected deterministically | draft | **MISSING** |
 | SPEC-020 | v0.4.0 · P0 | SPEC-020-AC2 — Pinned rules persist per workspace | draft | **MISSING** |
 | SPEC-020 | v0.4.0 · P0 | SPEC-020-AC3 — Long transcripts compact without breaking tool pairs | draft | **MISSING** |
 | SPEC-020 | v0.4.0 · P0 | SPEC-020-AC4 — Compaction records persist and replay | draft | **MISSING** |
-| SPEC-021 | v1.1.0 · P0 | SPEC-021-AC1 — Stdio MCP servers connect and expose tools | draft | **MISSING** |
-| SPEC-021 | v1.1.0 · P0 | SPEC-021-AC2 — MCP tool calls use the standard execution choke point | draft | **MISSING** |
-| SPEC-021 | v1.1.0 · P0 | SPEC-021-AC3 — Server failure is isolated and recoverable | draft | **MISSING** |
-| SPEC-021 | v1.1.0 · P0 | SPEC-021-AC4 — Server environment is explicit and secret-safe | draft | **MISSING** |
+| SPEC-021 | v1.1.0 · P2 | SPEC-021-AC1 — Stdio MCP servers connect and expose tools | draft | **MISSING** |
+| SPEC-021 | v1.1.0 · P2 | SPEC-021-AC2 — MCP tool calls use the standard execution choke point | draft | **MISSING** |
+| SPEC-021 | v1.1.0 · P2 | SPEC-021-AC3 — Server failure is isolated and recoverable | draft | **MISSING** |
+| SPEC-021 | v1.1.0 · P2 | SPEC-021-AC4 — Server environment is explicit and secret-safe | draft | **MISSING** |
 | SPEC-022 | v0.6.0 · P0 | SPEC-022-AC1 — Mutating file tools snapshot affected files before changing them | draft | **MISSING** |
 | SPEC-022 | v0.6.0 · P0 | SPEC-022-AC2 — Undo restores the workspace to the checkpoint | draft | **MISSING** |
 | SPEC-022 | v0.6.0 · P0 | SPEC-022-AC3 — Snapshots are bounded and cleaned up | draft | **MISSING** |
@@ -148,12 +148,12 @@
 | SPEC-033 | v0.2.0 · P2 | SPEC-033-AC2 — Syntax-highlighted code blocks | green | `Tests/RichMarkdownTests.swift::structuredReplyRendersWithoutFailing` — structured reply renders without failing |
 | SPEC-033 | v0.2.0 · P2 | SPEC-033-AC3 — Media attachments are https-only | green | `Tests/RichMarkdownTests.swift::imagePolicyIsHttpsOnly` — image policy keeps https URLs and rewrites every other scheme to alt text<br>`Tests/RichMarkdownTests.swift::imagePolicyCoversReferenceDefinitions` — image reference definitions are filtered too |
 | SPEC-033 | v0.2.0 · P2 | SPEC-033-AC4 — Streaming degradation | green | `Tests/RichMarkdownTests.swift::truncatedMarkdownPreparesSafely` — truncated markdown prepares safely |
-| SPEC-034 | v0.2.1 · P0 | SPEC-034-AC1 — Validate declarations | red | `Tests/ToolExecutorTests.swift::declaredArguments` — declared fields remain mandatory and typed on open schemas<br>`Tests/ToolExecutorTests.swift::numericLimits` — numeric conversions reject unrepresentable offsets |
-| SPEC-034 | v0.2.1 · P0 | SPEC-034-AC2 — Bound file reads | red | `Tests/ToolExecutorTests.swift::boundedReads` — large reads are bounded and ranges stop early<br>`Tests/ToolExecutorTests.swift::readBoundaries` — nonregular paths, malformed text, scan and output limits fail safely |
-| SPEC-034 | v0.2.1 · P0 | SPEC-034-AC3 — Stop pending work | red | `Tests/ChatViewModelTests.swift::withdrawApproval` — Stop withdraws a pending approval<br>`Tests/ToolExecutorTests.swift::cancelledApproval` — cancellation during authorization prevents execution |
-| SPEC-034 | v0.2.1 · P0 | SPEC-034-AC4 — FIFO by arrival | red | `Tests/ResourceGovernorTests.swift::inferenceSlotSerializes` — inference slots serialize callers in FIFO order |
-| SPEC-034 | v0.2.1 · P0 | SPEC-034-AC5 — Release provenance | red | script `Scripts/benchmark.sh` |
-| SPEC-034 | v0.2.1 · P0 | SPEC-034-AC6 — Representative measurements | red | script `Scripts/benchmark.sh` |
+| SPEC-034 | v0.2.1 · P0 | SPEC-034-AC1 — Validate declarations | green | `Tests/ToolExecutorTests.swift::declaredArguments` — declared fields remain mandatory and typed on open schemas<br>`Tests/ToolExecutorTests.swift::numericLimits` — numeric conversions reject unrepresentable offsets |
+| SPEC-034 | v0.2.1 · P0 | SPEC-034-AC2 — Bound file reads | green | `Tests/ToolExecutorTests.swift::boundedReads` — large reads are bounded and ranges stop early<br>`Tests/ToolExecutorTests.swift::readBoundaries` — nonregular paths, malformed text, scan and output limits fail safely |
+| SPEC-034 | v0.2.1 · P0 | SPEC-034-AC3 — Stop pending work | green | `Tests/ChatViewModelTests.swift::withdrawApproval` — Stop withdraws a pending approval<br>`Tests/ToolExecutorTests.swift::cancelledApproval` — cancellation during authorization prevents execution<br>`Tests/TraceWiringTests.swift::recordsProviderCancellation` — provider cancellation is recorded separately from failure |
+| SPEC-034 | v0.2.1 · P0 | SPEC-034-AC4 — FIFO by arrival | green | `Tests/ResourceGovernorTests.swift::inferenceSlotSerializes` — inference slots serialize callers in FIFO order |
+| SPEC-034 | v0.2.1 · P0 | SPEC-034-AC5 — Release provenance | green | script `Scripts/benchmark.sh` |
+| SPEC-034 | v0.2.1 · P0 | SPEC-034-AC6 — Representative measurements | green | script `Scripts/benchmark.sh` |
 | SPEC-035 | v0.3.0 · P0 | SPEC-035-AC1 — List | draft | **MISSING** |
 | SPEC-035 | v0.3.0 · P0 | SPEC-035-AC2 — Capabilities | draft | **MISSING** |
 | SPEC-035 | v0.3.0 · P0 | SPEC-035-AC3 — Evidence | draft | **MISSING** |
@@ -164,4 +164,4 @@
 | SPEC-037 | v0.5.0 · P0 | SPEC-037-AC2 — Reuse | draft | **MISSING** |
 | SPEC-037 | v0.5.0 · P0 | SPEC-037-AC3 — Isolation | draft | **MISSING** |
 
-Specs: 37 · Acceptance criteria: 159 · Tagged tests: 61
+Specs: 37 · Acceptance criteria: 159 · Tagged tests: 62

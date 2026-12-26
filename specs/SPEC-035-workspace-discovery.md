@@ -16,24 +16,24 @@ ADRs: ADR-004, ADR-014
 
 ### SPEC-035-AC1 — List
 
-**Given** a selected workspace  
-**When** list is called  
+**Given** a selected workspace\
+**When** list is called\
 **Then** return bounded sorted relative entries with pagination and containment.
 
 **Verified-By:** test
 
 ### SPEC-035-AC2 — Capabilities
 
-**Given** a registered tool set  
-**When** chat opens  
+**Given** a registered tool set\
+**When** chat opens\
 **Then** offer only supported suggestions and prompt guidance.
 
 **Verified-By:** test
 
 ### SPEC-035-AC3 — Evidence
 
-**Given** an unfamiliar fixture  
-**When** asked to explain its structure  
+**Given** an unfamiliar fixture\
+**When** asked to explain its structure\
 **Then** discover and cite verified paths and say when evidence is missing.
 
 **Verified-By:** test

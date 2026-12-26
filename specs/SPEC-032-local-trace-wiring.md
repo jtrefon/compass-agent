@@ -14,7 +14,7 @@ ADRs: ADR-014
 
 ## Context
 
-`Diagnostics` writes an append-only NDJSON trace in Application Support, but nothing calls it: the agent loop, tool executor, and approval controller run silently, so "what happened in that run?" cannot be answered from disk. SPEC-017 covers the viewer and redacted export; SPEC-024 covers opt-in remote telemetry (0.7.0). This spec wires the recording call sites and fixes the event schema, local-only.
+`Diagnostics` writes an append-only NDJSON trace in Application Support, with run, generation and tool events. SPEC-017 covers the viewer and redacted export; SPEC-024 covers opt-in remote telemetry (0.8.0). This spec wires the recording call sites and fixes the event schema, local-only.
 
 ## Behavior
 

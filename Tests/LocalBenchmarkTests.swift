@@ -89,7 +89,7 @@ struct LocalBenchmarkTests {
         )
         try Self.write(results)
         print(
-            "[benchmark] config=\(results.configuration) model=\(results.model) at \(results.generatedAt)"
+            "[benchmark] revision=\(results.revision) config=\(results.configuration) model=\(results.model) at \(results.generatedAt)"
         )
         print(
             "[benchmark] load=\(results.metrics.loadSeconds)s ttft=\(results.metrics.ttftSeconds)s "
@@ -97,8 +97,9 @@ struct LocalBenchmarkTests {
                 + "sessions=\(results.sessions.count)"
         )
         for session in results.sessions {
+            let answer = session.answerSeconds.map { "\($0)s" } ?? "none"
             print(
-                "[benchmark] \(session.name): ttft=\(session.ttftSeconds)s "
+                "[benchmark] \(session.name): ttft=\(session.ttftSeconds)s answer=\(answer) "
                     + "decode=\(session.decodeTokPerSecond)tok/s over \(session.decodeSeconds)s "
                     + "(\(session.outputTokens) tok)"
             )

@@ -16,24 +16,24 @@ ADRs: ADR-004, ADR-014
 
 ### SPEC-037-AC1 — Install
 
-**Given** an immutable revision and digest manifest  
-**When** a download completes  
+**Given** an immutable revision and digest manifest\
+**When** a download completes\
 **Then** verify each file before atomic activation and retain rollback.
 
 **Verified-By:** test
 
 ### SPEC-037-AC2 — Reuse
 
-**Given** sequential prompts  
-**When** prefix reuse is evaluated  
+**Given** sequential prompts\
+**When** prefix reuse is evaluated\
 **Then** compare cached tokens, latency and footprint against uncached runs and verify equivalent results.
 
 **Verified-By:** test
 
 ### SPEC-037-AC3 — Isolation
 
-**Given** a workspace or model change  
-**When** a new session starts  
+**Given** a workspace or model change\
+**When** a new session starts\
 **Then** discard prior session state and verify no context crosses boundaries.
 
 **Verified-By:** test

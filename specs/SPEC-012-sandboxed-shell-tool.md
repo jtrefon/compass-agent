@@ -28,7 +28,7 @@ Every shell invocation needs explicit approval under AGENTS.md. Risk classificat
 
 ### SPEC-012-AC2 — Every shell command runs under a workspace-confined sandbox profile
 
-**Given** an approved `bash` call with a workspace root  
+**Given** an approved `bash` call with a workspace root\
 **When** the process launches  
 **Then** it runs inside `sandbox-exec` with a generated profile that allows read/write only under the workspace (plus required system/toolchain read paths), denies network by default, and denies sensitive locations per SPEC-028.
 

@@ -3,7 +3,7 @@ import Foundation
 import Testing
 
 private actor ScriptProvider: ModelProvider {
-    enum Mode: Sendable { case rich, failure }
+    enum Mode: Sendable { case rich, failure, cancelled }
 
     let mode: Mode
 
@@ -33,6 +33,9 @@ private actor ScriptProvider: ModelProvider {
                         continuation.yield(.textDelta("Done."))
                         continuation.yield(.completed(TokenUsage(inputTokens: 20, outputTokens: 6)))
                     }
+                case .cancelled:
+                    continuation.finish(throwing: ModelProviderError.cancelled)
+                    return
                 case .failure:
                     continuation.yield(.textDelta("half"))
                     continuation.finish(throwing: ModelProviderError.generationFailed("boom"))
@@ -116,6 +119,16 @@ func runLifecycleEventsRecorded() async throws {
         ($0["message"] as? String)?.contains("outcome=failed") == true
     }
     #expect(failed, "failed run recorded no outcome=failed event")
+}
+
+// spec: SPEC-034-AC3
+@MainActor
+@Test("provider cancellation is recorded separately from failure")
+func recordsProviderCancellation() async throws {
+    let workspace = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: workspace) }
+    let (_, probe) = try await makeProbe(mode: .cancelled, workspace: workspace, prompt: "stop")
+    #expect(probe.events(kind: "run").contains { ($0["message"] as? String)?.contains("outcome=cancelled") == true })
 }
 
 // SPEC-032-AC2: tool events carry name, tier, approval, duration, status.

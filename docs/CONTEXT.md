@@ -341,7 +341,7 @@ File: `specs/SPEC-018-accessibility-keyboard.md`
 - SPEC-018-AC3 — System accessibility settings are respected
 - SPEC-018-AC4 — Text and status colors meet WCAG AA
 
-### SPEC-019 — Remote OpenAI-compatible model provider (`draft` · v1.1.0 · P1)
+### SPEC-019 — Remote OpenAI-compatible model provider (`draft` · v1.1.0 · P2)
 File: `specs/SPEC-019-remote-provider.md`
 - SPEC-019-AC1 — Remote provider streams text and tool calls through ModelProvider
 - SPEC-019-AC2 — API keys live in Keychain only
@@ -355,7 +355,7 @@ File: `specs/SPEC-020-project-instructions.md`
 - SPEC-020-AC3 — Long transcripts compact without breaking tool pairs
 - SPEC-020-AC4 — Compaction records persist and replay
 
-### SPEC-021 — MCP client and tool integration (`draft` · v1.1.0 · P0)
+### SPEC-021 — MCP client and tool integration (`draft` · v1.1.0 · P2)
 File: `specs/SPEC-021-mcp-client.md`
 - SPEC-021-AC1 — Stdio MCP servers connect and expose tools
 - SPEC-021-AC2 — MCP tool calls use the standard execution choke point
@@ -442,7 +442,7 @@ File: `specs/SPEC-033-rich-markdown-rendering.md`
 - SPEC-033-AC3 — Media attachments are https-only
 - SPEC-033-AC4 — Streaming degradation
 
-### SPEC-034 — Runtime reliability (`red` · v0.2.1 · P0)
+### SPEC-034 — Runtime reliability (`green` · v0.2.1 · P0)
 File: `specs/SPEC-034-runtime-reliability.md`
 - SPEC-034-AC1 — Validate declarations
 - SPEC-034-AC2 — Bound file reads
