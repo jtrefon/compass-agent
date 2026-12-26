@@ -155,17 +155,27 @@ struct LocalBenchmarkTests {
         for try await event in stream {
             samples.append((ContinuousClock.now, event))
         }
-        let finished = ContinuousClock.now
-        let firstText = samples.first { sample in
+        // Thinking models stream reasoning deltas before answer deltas; TTFT is the
+        // first delta of either kind and the decode rate spans all deltas, so the
+        // rate reflects real generation pace instead of the answer-only window.
+        let deltas = samples.filter { sample in
             if case .textDelta = sample.1 { return true }
+            if case .reasoningDelta = sample.1 { return true }
             return false
-        }?.0
+        }
         let usage = samples.compactMap { sample -> TokenUsage? in
             if case let .completed(reported) = sample.1 { return reported }
             return nil
         }.first
-        let ttft = firstText.map { Self.seconds(started.duration(to: $0)) } ?? 0
-        let decodeSeconds = firstText.map { Self.seconds($0.duration(to: finished)) } ?? 0
+        let ttft: Double
+        let decodeSeconds: Double
+        if let first = deltas.first?.0, let last = deltas.last?.0 {
+            ttft = Self.seconds(started.duration(to: first))
+            decodeSeconds = Self.seconds(first.duration(to: last))
+        } else {
+            ttft = 0
+            decodeSeconds = 0
+        }
         let outputTokens = usage?.outputTokens ?? 0
         let rate = decodeSeconds > 0 ? Double(outputTokens) / decodeSeconds : 0
         return SessionRecord(
