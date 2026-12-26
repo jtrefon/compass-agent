@@ -428,7 +428,14 @@ File: `specs/SPEC-031-scope-guard-diff-review.md`
 - SPEC-031-AC3 — Change claims are verified against evidence
 - SPEC-031-AC4 — One review surface handles approval and diff evidence
 
-### SPEC-033 — Rich markdown rendering for assistant replies (`green` · v0.3.0 · P2)
+### SPEC-032 — Local trace wiring for agent lifecycle events (`draft` · v0.3.0 · P2)
+File: `specs/SPEC-032-local-trace-wiring.md`
+- SPEC-032-AC1 — Run lifecycle events are recorded
+- SPEC-032-AC2 — Tool events record decisions, not arguments
+- SPEC-032-AC3 — Generation timing is recorded
+- SPEC-032-AC4 — Trace fields stay local and content-free
+
+### SPEC-033 — Rich markdown rendering for assistant replies (`green` · v0.2.0 · P2)
 File: `specs/SPEC-033-rich-markdown-rendering.md`
 - SPEC-033-AC1 — Block-structured rendering
 - SPEC-033-AC2 — Syntax-highlighted code blocks
