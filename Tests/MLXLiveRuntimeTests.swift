@@ -68,20 +68,13 @@ struct MLXLiveRuntimeTests {
         #expect(!chatIDs.isEmpty)
     }
 
-    @Test("missing chat templates surface as a typed error")
+    // spec: SPEC-038-AC4
+    @Test("missing chat templates fail during tokenizer loading")
     func missingChatTemplate() async throws {
         let directory = try makeTokenizerDirectory(includeTemplate: false)
 
-        do {
-            let tokenizer = try await SwiftTransformersTokenizerLoader().load(from: directory)
-            _ = try tokenizer.applyChatTemplate(
-                messages: [["role": "user", "content": "hello"]],
-                tools: nil,
-                additionalContext: nil
-            )
-            Issue.record("expected missingChatTemplate")
-        } catch {
-            // swift-transformers reports the missing template at load or apply time.
+        await #expect(throws: (any Error).self) {
+            try await SwiftTransformersTokenizerLoader().load(from: directory)
         }
     }
 
@@ -107,10 +100,10 @@ struct MLXLiveRuntimeTests {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let previous = Memory.cacheLimit
         defer { Memory.cacheLimit = previous }
-        for limit in [512, 64] {
+        for limit in [512, 32] {
             Memory.cacheLimit = limit * 1024 * 1024
             await #expect(throws: (any Error).self) { try await LiveMLXModelLoader().loadModel(from: directory) }
-            #expect(Memory.cacheLimit == min(limit, 192) * 1024 * 1024)
+            #expect(Memory.cacheLimit == min(limit, 64) * 1024 * 1024)
         }
     }
 }

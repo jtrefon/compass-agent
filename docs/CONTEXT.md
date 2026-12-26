@@ -474,6 +474,7 @@ File: `specs/SPEC-038-inference-performance.md`
 - SPEC-038-AC1 — Bound reusable MLX allocations
 - SPEC-038-AC2 — Preserve both workloads
 - SPEC-038-AC3 — Measure warm reload separately
+- SPEC-038-AC4 — Compile the chat template during tokenizer loading
 
 ## 4. Architecture Decision Records
 

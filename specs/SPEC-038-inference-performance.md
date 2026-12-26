@@ -18,7 +18,7 @@ ADRs: ADR-010, ADR-013
 
 **Given** a local model load
 **When** the live loader prepares inference
-**Then** MLX retains at most a 192 MiB allocator cache budget without raising an existing lower limit. Preserve KV context, output budgets, sampling and tool schemas.
+**Then** MLX retains at most a 64 MiB allocator cache budget without raising an existing lower limit. Preserve KV context, output budgets, sampling and tool schemas.
 
 **Verified-By:** test
 
@@ -37,6 +37,14 @@ ADRs: ADR-010, ADR-013
 **Then** report initial load separately, unload the engine, time a complete reload with weights and tokenizer and require both values to be finite and positive.
 
 **Verified-By:** script:Scripts/benchmark.sh
+
+### SPEC-038-AC4 — Compile the chat template during tokenizer loading
+
+**Given** a local tokenizer
+**When** loading in parallel with model weights
+**Then** exercise its chat template with a fixed local user message so template errors surface before the first request and compilation is included in measured load time.
+
+**Verified-By:** test
 
 ## Out of scope
 

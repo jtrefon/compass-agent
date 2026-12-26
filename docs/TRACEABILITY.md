@@ -166,5 +166,6 @@
 | SPEC-038 | v0.2.1 · P0 | SPEC-038-AC1 — Bound reusable MLX allocations | red | `Tests/MLXLiveRuntimeTests.swift::allocatorBudget` — the live loader bounds reusable buffers and respects a lower limit |
 | SPEC-038 | v0.2.1 · P0 | SPEC-038-AC2 — Preserve both workloads | red | script `Scripts/benchmark.sh` |
 | SPEC-038 | v0.2.1 · P0 | SPEC-038-AC3 — Measure warm reload separately | red | script `Scripts/benchmark.sh` |
+| SPEC-038 | v0.2.1 · P0 | SPEC-038-AC4 — Compile the chat template during tokenizer loading | red | `Tests/MLXLiveRuntimeTests.swift::missingChatTemplate` — missing chat templates fail during tokenizer loading |
 
-Specs: 38 · Acceptance criteria: 162 · Tagged tests: 63
+Specs: 38 · Acceptance criteria: 163 · Tagged tests: 64
