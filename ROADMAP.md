@@ -34,21 +34,25 @@ Each version maps to a **GitHub milestone `vX.Y.Z`**. Issues are the specs tagge
 |---|---|---|---|
 | **0.1.0** ✅ | Bootstrap — contracts, specs, CI gates | 000–004 | Contracts compile; traceable specs; CI green; release published |
 | **0.2.0** | **Local inference you can trust** | **005** MLX provider, **006** catalog/downloads, **023** performance budgets, **030** resource governor, **007** streaming chat | Pinned model loads only when headroom is safe, streams via `ChatSession`, bounds KV/prompt/RSS, unloads on pressure; Stop keeps model loaded; benchmark numbers committed; no stub left |
-| **0.3.0** | **Rock-solid agent core** | **008** write/edit, **009** search, **010** guided tool calls, **011** conversation auto-save, **027** run budgets & loop breaker, **029** context ledger | Guided tool loop drives `read`/`write`/`edit`/`search`; duplicate calls & no-progress stop deterministically; compaction preserves ledger & pinned rules; scripted multi-tool harness green |
-| **0.4.0** | **Safe by default & daily driver** | **012** sandboxed shell, **013** risk-based approvals, **014** workspace picker, **015** history sidebar, **028** sensitive-data guard & zero-network, **031** scope guard & diff review | Contained shell auto-runs in sandbox when toggled; elevated prompts explain risk; `.env`/secret policy identical across every tool; zero outbound connections tested; batch approvals; scope guard + evidence checks |
-| **0.5.0** | **Beta polish & distribution** | **016** signing/notarization, **017** trace viewer, **018** accessibility & keyboard | Signed/notarized/stapled DMG matching `VERSION`; redacted trace export; VoiceOver + shortcuts + WCAG AA |
-| **0.6.0** | **Context & interoperability** | **019** remote BYO provider, **020** project instructions & compaction, **021** MCP client | Remote provider same loop (Keychain keys); `AGENTS.md`/`COMPASS.md` + pinned rules; MCP tools through the same policy engine |
-| **0.7.0** | **Trust & memory** | **022** checkpoints & turn undo, **024** privacy telemetry, **026** curated project memory | Undo restores turn snapshots with non-revertible warnings; telemetry opt-in offline-by-default; explicit notes only |
-| **0.8.0** | **Beta hardening & dogfooding** | No new scope — only P1/P2 bug-fix ACs and external dogfooding fixes | Daily-driver dogfooding; all P0 green; zero runaway loops in harness; baselines burned down |
-| **0.9.0** | **Release candidate** | Hardening only | All P0/P1 specs green; coverage ≥ 90%; benchmarks within budget; docs complete |
-| **1.0.0** | **General availability** | GA gate | Notarized release, stable conversation/ledger format, zero open P0/P1 defects, full gate green |
+| **0.2.1** | Runtime reliability | 034 | Bound reads, enforce schemas, stop pending work and verify benchmark provenance |
+| **0.3.0** | Read-only investigation | 009, 010, 014, 028, 032, 035 | Choose a folder, discover files and answer with evidence using guided tools |
+| **0.4.0** | Reliable multi-turn work | 011, 015, 020, 027, 029, 036 | Restore history, enforce run budgets and pass real workspace evaluations |
+| **0.5.0** | Embedded inference | 037 | Reproduce model installs and measure cache reuse and memory under pressure |
+| **0.6.0** | Reviewed edits | 008, 022, 031 | Preview changes, verify outcomes and undo a turn |
+| **0.7.0** | Approved execution | 012, 013 | Require explicit approval for each sandboxed shell action |
+| **0.8.0** | Native experience | 016, 017, 018, 024 | Ship accessible onboarding, diagnostics, privacy controls and signed builds |
+| **0.9.0** | Release candidate | Hardening | Resolve P0/P1 defects and verify performance on supported hardware |
+| **1.0.0** | Dependable local agent | Hardening | Pass release gates, independent task evaluation and privacy checks |
+| **1.1.0** | Optional extensions | 019, 021, 026 | Evaluate interoperability and explicit memory after local qualification |
+
+Computer control remains a post-1.0 research direction. Start with user-authorized read-only inspection through native accessibility APIs. Require scoped approval, revocation, untrusted-content isolation, immediate Stop and outcome verification before actions. Keep the existing loop and executor.
 
 ## 1.0 success metrics
 
 - **Speed:** TTFT < 1.0 s, decode ≥ 25 tok/s on the reference 16 GB Apple Silicon machine in Release (SPEC-023).
 - **Resource safety:** peak RSS within budget in a 20-turn tool session; no load accepted that would exceed headroom (SPEC-030).
 - **Loop safety:** 0 runaway loops per 1,000 tool runs; duplicate/no-progress/empty/budget breakers deterministic (SPEC-027).
-- **Approval UX:** routine contained workflow requires 0 prompts with session toggle on; elevated commands always prompt with risk summary; batch review (SPEC-013).
+- **Approval UX:** read-only actions require no prompts and every shell action requires approval; elevated commands always prompt with risk summary; batch review (SPEC-013).
 - **Privacy:** 0 outbound connections with local provider + telemetry off; 0 secret-path bypasses across all tools (SPEC-028).
 - **Agent quality:** ≥ 95% scripted harness success; real-weight nightly smoke passes; evidence-checked summaries (SPEC-023, 031).
 - **Process:** 100% green AC traceability; coverage ≥ 90%; dead-code baseline empty; no stubs (SPEC-000).

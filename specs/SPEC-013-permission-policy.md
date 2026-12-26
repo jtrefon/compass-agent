@@ -5,7 +5,7 @@ Status: draft
 Owner: "@jack"
 Created: 2026-12-25
 Verified: TBD
-Target-Version: 0.4.0
+Target-Version: 0.7.0
 Priority: P0
 ADRs: ADR-006, ADR-016
 ---
@@ -14,7 +14,7 @@ ADRs: ADR-006, ADR-016
 
 ## Context
 
-Public evidence shows approval prompts fail at both extremes: users click through 93–97% of prompts, catch only 13.6% of dangerous commands in a controlled test (dropping to ~5% after 50 prompts), and many enable "YOLO mode" to escape prompt volume. Meanwhile prompts often show unreadable multi-line shell pipelines. Compass Agent asks **less often and better**: auto-run what is provably contained, and make the remaining prompts plain-language, risk-explained, and batchable.
+Every shell invocation needs explicit approval under AGENTS.md. Risk classification informs the explanation.
 
 ## Behavior
 
@@ -22,7 +22,7 @@ Public evidence shows approval prompts fail at both extremes: users click throug
 
 **Given** any tool call  
 **When** `ApprovalController` evaluates it  
-**Then** `.readOnly` auto-approves (subject to SPEC-028 sensitive paths), `.workspaceWrite` follows the session setting, and `.shell` is auto-allowed only when classified `contained` **and** the session allows contained shell; otherwise it requires explicit approval.
+**Then** `.readOnly` auto-approves (subject to SPEC-028 sensitive paths), `.workspaceWrite` follows the session setting, and `.shell` requires explicit approval.
 
 **Verified-By:** test
 
@@ -36,7 +36,7 @@ Public evidence shows approval prompts fail at both extremes: users click throug
 
 ### SPEC-013-AC3 — Every decision, automatic or human, is audited
 
-**Given** any permission decision (auto-approved contained command, human allow, human deny)  
+**Given** any permission decision (auto-approved read, human allow, human deny)  
 **When** the decision is made  
 **Then** an NDJSON trace record captures timestamp, tool name, tier, risk classification, reason, duration, and outcome with secrets redacted.
 
@@ -44,9 +44,9 @@ Public evidence shows approval prompts fail at both extremes: users click throug
 
 ### SPEC-013-AC4 — Session toggles reset and never widen silently
 
-**Given** the session setting allowing workspace writes or contained shell  
+**Given** the session setting allowing workspace writes  
 **When** the conversation ends, a new workspace is opened, or the app relaunches  
-**Then** the toggles reset to their safe defaults and never affect `.shell` commands classified `elevated` or sensitive-path access.
+**Then** the toggles reset to their safe defaults and never affect `.shell` commands or sensitive-path access.
 
 **Verified-By:** test
 

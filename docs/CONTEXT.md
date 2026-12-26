@@ -264,7 +264,7 @@ File: `specs/SPEC-007-streaming-chat-ux.md`
 - SPEC-007-AC6 — Assistant replies preserve the model's line structure
 - SPEC-007-AC7 — Markdown block markers render explicitly
 
-### SPEC-008 — Workspace write and edit tools (`draft` · v0.3.0 · P0)
+### SPEC-008 — Workspace write and edit tools (`draft` · v0.6.0 · P0)
 File: `specs/SPEC-008-write-edit-tools.md`
 - SPEC-008-AC1 — `write` creates or replaces a file atomically
 - SPEC-008-AC2 — `edit` requires a unique exact match
@@ -285,14 +285,14 @@ File: `specs/SPEC-010-guided-tool-calling.md`
 - SPEC-010-AC3 — No free-text tool-call parser exists in the codebase
 - SPEC-010-AC4 — Tool-call format is selected per model
 
-### SPEC-011 — Conversation auto-save and restore (`draft` · v0.3.0 · P1)
+### SPEC-011 — Conversation auto-save and restore (`draft` · v0.4.0 · P1)
 File: `specs/SPEC-011-conversation-wiring.md`
 - SPEC-011-AC1 — First send creates a persisted conversation
 - SPEC-011-AC2 — Every committed message is appended exactly once
 - SPEC-011-AC3 — Relaunch restores the most recent conversation
 - SPEC-011-AC4 — A corrupt trailing record does not lose prior history
 
-### SPEC-012 — Sandboxed shell tool (`draft` · v0.4.0 · P0)
+### SPEC-012 — Sandboxed shell tool (`draft` · v0.7.0 · P0)
 File: `specs/SPEC-012-sandboxed-shell-tool.md`
 - SPEC-012-AC1 — Shell invocations are classified before spawn and denials never execute
 - SPEC-012-AC2 — Every shell command runs under a workspace-confined sandbox profile
@@ -300,7 +300,7 @@ File: `specs/SPEC-012-sandboxed-shell-tool.md`
 - SPEC-012-AC4 — Timeout and cancel kill the whole process group
 - SPEC-012-AC5 — Non-zero exit returns structured failure
 
-### SPEC-013 — Risk-based permission policy and approval UX (`draft` · v0.4.0 · P0)
+### SPEC-013 — Risk-based permission policy and approval UX (`draft` · v0.7.0 · P0)
 File: `specs/SPEC-013-permission-policy.md`
 - SPEC-013-AC1 — Tier and risk policy is enforced centrally
 - SPEC-013-AC2 — Approvals explain risk in plain language with safe defaults
@@ -308,7 +308,7 @@ File: `specs/SPEC-013-permission-policy.md`
 - SPEC-013-AC4 — Session toggles reset and never widen silently
 - SPEC-013-AC5 — Batch approval keeps decisions reviewable
 
-### SPEC-014 — Workspace picker and recent workspaces (`draft` · v0.4.0 · P1)
+### SPEC-014 — Workspace picker and recent workspaces (`draft` · v0.3.0 · P0)
 File: `specs/SPEC-014-workspace-picker.md`
 - SPEC-014-AC1 — Choosing a folder sets the active workspace
 - SPEC-014-AC2 — Recent workspaces persist in Application Support
@@ -321,48 +321,48 @@ File: `specs/SPEC-015-conversation-history-ui.md`
 - SPEC-015-AC3 — Deleting a conversation requires confirmation and removes its file
 - SPEC-015-AC4 — Empty and error states are explicit
 
-### SPEC-016 — Packaging, signing, and notarization (`draft` · v0.5.0 · P1)
+### SPEC-016 — Packaging, signing, and notarization (`draft` · v0.8.0 · P1)
 File: `specs/SPEC-016-packaging-signing.md`
 - SPEC-016-AC1 — Release archive is signed with hardened runtime
 - SPEC-016-AC2 — Notarization and stapling succeed
 - SPEC-016-AC3 — DMG and checksum match the release version
 - SPEC-016-AC4 — Release credentials never live in the repository
 
-### SPEC-017 — Trace and diagnostics viewer (`draft` · v0.5.0 · P2)
+### SPEC-017 — Trace and diagnostics viewer (`draft` · v0.8.0 · P2)
 File: `specs/SPEC-017-diagnostics-viewer.md`
 - SPEC-017-AC1 — Viewer lists recent trace events with filters
 - SPEC-017-AC2 — Export produces a redacted bundle
 - SPEC-017-AC3 — Trace storage is bounded
 
-### SPEC-018 — Accessibility and keyboard-first UX (`draft` · v0.5.0 · P1)
+### SPEC-018 — Accessibility and keyboard-first UX (`draft` · v0.8.0 · P1)
 File: `specs/SPEC-018-accessibility-keyboard.md`
 - SPEC-018-AC1 — Interactive controls expose accessibility labels and identifiers
 - SPEC-018-AC2 — Core keyboard shortcuts work and are documented
 - SPEC-018-AC3 — System accessibility settings are respected
 - SPEC-018-AC4 — Text and status colors meet WCAG AA
 
-### SPEC-019 — Remote OpenAI-compatible model provider (`draft` · v0.6.0 · P1)
+### SPEC-019 — Remote OpenAI-compatible model provider (`draft` · v1.1.0 · P1)
 File: `specs/SPEC-019-remote-provider.md`
 - SPEC-019-AC1 — Remote provider streams text and tool calls through ModelProvider
 - SPEC-019-AC2 — API keys live in Keychain only
 - SPEC-019-AC3 — Provider choice is per conversation and offline-safe
 - SPEC-019-AC4 — Transport errors and cancellation are handled
 
-### SPEC-020 — Project instructions and context compaction (`draft` · v0.6.0 · P0)
+### SPEC-020 — Project instructions and context compaction (`draft` · v0.4.0 · P0)
 File: `specs/SPEC-020-project-instructions.md`
 - SPEC-020-AC1 — Workspace instruction files are discovered and injected deterministically
 - SPEC-020-AC2 — Pinned rules persist per workspace
 - SPEC-020-AC3 — Long transcripts compact without breaking tool pairs
 - SPEC-020-AC4 — Compaction records persist and replay
 
-### SPEC-021 — MCP client and tool integration (`draft` · v0.6.0 · P0)
+### SPEC-021 — MCP client and tool integration (`draft` · v1.1.0 · P0)
 File: `specs/SPEC-021-mcp-client.md`
 - SPEC-021-AC1 — Stdio MCP servers connect and expose tools
 - SPEC-021-AC2 — MCP tool calls use the standard execution choke point
 - SPEC-021-AC3 — Server failure is isolated and recoverable
 - SPEC-021-AC4 — Server environment is explicit and secret-safe
 
-### SPEC-022 — Checkpointed edits and turn undo (`draft` · v0.7.0 · P0)
+### SPEC-022 — Checkpointed edits and turn undo (`draft` · v0.6.0 · P0)
 File: `specs/SPEC-022-checkpointed-edits.md`
 - SPEC-022-AC1 — Mutating file tools snapshot affected files before changing them
 - SPEC-022-AC2 — Undo restores the workspace to the checkpoint
@@ -376,20 +376,20 @@ File: `specs/SPEC-023-performance-budgets.md`
 - SPEC-023-AC3 — Regressions block release
 - SPEC-023-AC4 — Memory guard holds under load
 
-### SPEC-024 — Privacy-preserving telemetry (`draft` · v0.7.0 · P1)
+### SPEC-024 — Privacy-preserving telemetry (`draft` · v0.8.0 · P1)
 File: `specs/SPEC-024-privacy-telemetry.md`
 - SPEC-024-AC1 — Telemetry is off by default and opt-in is explicit
 - SPEC-024-AC2 — Telemetry events contain no content or identifiers
 - SPEC-024-AC3 — Local trace works fully offline
 - SPEC-024-AC4 — Disabling telemetry removes queued data and stops traffic
 
-### SPEC-026 — Curated project memory (`draft` · v0.7.0 · P2)
+### SPEC-026 — Curated project memory (`draft` · v1.1.0 · P2)
 File: `specs/SPEC-026-project-memory.md`
 - SPEC-026-AC1 — Users and the model can save a note explicitly
 - SPEC-026-AC2 — Only selected notes enter the prompt
 - SPEC-026-AC3 — Notes are editable, deletable, and local-only
 
-### SPEC-027 — Run budgets and loop circuit breaker (`draft` · v0.3.0 · P0)
+### SPEC-027 — Run budgets and loop circuit breaker (`draft` · v0.4.0 · P0)
 File: `specs/SPEC-027-run-budgets-loop-circuit-breaker.md`
 - SPEC-027-AC1 — Duplicate tool calls trip a circuit breaker
 - SPEC-027-AC2 — No-progress turns stop the run
@@ -397,7 +397,7 @@ File: `specs/SPEC-027-run-budgets-loop-circuit-breaker.md`
 - SPEC-027-AC4 — Compaction cannot re-trigger in a loop
 - SPEC-027-AC5 — Every run emits a structured stop report
 
-### SPEC-028 — Sensitive data guard and zero-network local mode (`draft` · v0.4.0 · P0)
+### SPEC-028 — Sensitive data guard and zero-network local mode (`draft` · v0.3.0 · P0)
 File: `specs/SPEC-028-sensitive-data-guard.md`
 - SPEC-028-AC1 — Sensitive-file policy is enforced consistently across all tools
 - SPEC-028-AC2 — Sandbox confinement cannot be bypassed by the shell
@@ -405,7 +405,7 @@ File: `specs/SPEC-028-sensitive-data-guard.md`
 - SPEC-028-AC4 — No silent cloud fallback
 - SPEC-028-AC5 — No leftover background processes
 
-### SPEC-029 — Context ledger and working set (`draft` · v0.3.0 · P0)
+### SPEC-029 — Context ledger and working set (`draft` · v0.4.0 · P0)
 File: `specs/SPEC-029-context-ledger.md`
 - SPEC-029-AC1 — The ledger tracks the working set explicitly
 - SPEC-029-AC2 — Redundant re-reads are detected and short-circuited
@@ -421,7 +421,7 @@ File: `specs/SPEC-030-resource-governor.md`
 - SPEC-030-AC4 — One inference request at a time is guaranteed
 - SPEC-030-AC5 — Memory pressure unloads gracefully and preserves the session
 
-### SPEC-031 — Minimal-change scope guard and diff review (`draft` · v0.4.0 · P1)
+### SPEC-031 — Minimal-change scope guard and diff review (`draft` · v0.6.0 · P1)
 File: `specs/SPEC-031-scope-guard-diff-review.md`
 - SPEC-031-AC1 — Every mutating turn produces a reviewable diff summary
 - SPEC-031-AC2 — Out-of-scope file changes require confirmation
@@ -441,6 +441,33 @@ File: `specs/SPEC-033-rich-markdown-rendering.md`
 - SPEC-033-AC2 — Syntax-highlighted code blocks
 - SPEC-033-AC3 — Media attachments are https-only
 - SPEC-033-AC4 — Streaming degradation
+
+### SPEC-034 — Runtime reliability (`red` · v0.2.1 · P0)
+File: `specs/SPEC-034-runtime-reliability.md`
+- SPEC-034-AC1 — Validate declarations
+- SPEC-034-AC2 — Bound file reads
+- SPEC-034-AC3 — Stop pending work
+- SPEC-034-AC4 — FIFO by arrival
+- SPEC-034-AC5 — Release provenance
+- SPEC-034-AC6 — Representative measurements
+
+### SPEC-035 — Workspace discovery (`draft` · v0.3.0 · P0)
+File: `specs/SPEC-035-workspace-discovery.md`
+- SPEC-035-AC1 — List
+- SPEC-035-AC2 — Capabilities
+- SPEC-035-AC3 — Evidence
+
+### SPEC-036 — Agent outcome evaluation (`draft` · v0.4.0 · P0)
+File: `specs/SPEC-036-agent-outcome-evaluation.md`
+- SPEC-036-AC1 — Fixtures
+- SPEC-036-AC2 — Quality
+- SPEC-036-AC3 — Latency
+
+### SPEC-037 — Reproducible inference (`draft` · v0.5.0 · P0)
+File: `specs/SPEC-037-reproducible-inference.md`
+- SPEC-037-AC1 — Install
+- SPEC-037-AC2 — Reuse
+- SPEC-037-AC3 — Isolation
 
 ## 4. Architecture Decision Records
 

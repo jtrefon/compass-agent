@@ -14,8 +14,8 @@ private struct FakeShellTool: Tool {
     static let tier: PermissionTier = .shell
     static let timeout: Duration = .seconds(5)
     static let schema = JSONSchema(
-        properties: ["command": .init(type: "string", description: "Command to record.")],
-        required: ["command"]
+        properties: ["command": .init(type: "string", description: "Command to record.", enumValues: ["echo", "ls"])],
+        required: ["command"], additionalProperties: true
     )
 
     let probe: ShellProbe
@@ -173,5 +173,52 @@ struct ToolExecutorTests {
         )
         #expect(result.isError)
         #expect(result.content.contains("cancelled"))
+    }
+
+    // spec: SPEC-034-AC1
+    @Test("declared fields remain mandatory and typed on open schemas")
+    func declaredArguments() async throws {
+        let probe = ShellProbe()
+        let harness = try await makeHarness(extraTools: [FakeShellTool(probe: probe)])
+        await harness.approval.setHandler { _ in true }
+        for value in [JSONValue.null, .int(3), .string("disallowed")] {
+            let call = ToolCall(id: "open", name: "fake_shell", arguments: .object(["command": value]))
+            #expect(await harness.executor.execute(call, signal: AgentSignal()).isError)
+        }
+        #expect(await !probe.ran)
+    }
+
+    // spec: SPEC-034-AC2
+    @Test("large reads are bounded and ranges stop early")
+    func boundedReads() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let file = root.appendingPathComponent("large")
+        try Data(("one\n" + String(repeating: "x", count: 1_100_000)).utf8).write(to: file)
+        let tool = ReadFileTool(workspaceRoot: root)
+        let args = ["path": JSONValue.string("large")]
+        let full = try await tool.run(arguments: args, signal: AgentSignal())
+        #expect(full.isError)
+        let first = try await tool.run(arguments: ["path": .string("large"), "end_line": .int(1)], signal: AgentSignal())
+        #expect(first.content.hasSuffix("one"))
+        let signal = AgentSignal()
+        await signal.cancel()
+        await #expect(throws: ToolError.self) { try await tool.run(arguments: args, signal: signal) }
+    }
+
+    // spec: SPEC-034-AC3
+    @Test("cancellation during authorization prevents execution")
+    func cancelledApproval() async throws {
+        let probe = ShellProbe()
+        let harness = try await makeHarness(extraTools: [FakeShellTool(probe: probe)])
+        let signal = AgentSignal()
+        await harness.approval.setHandler { _ in
+            await signal.cancel()
+            return true
+        }
+        let call = ToolCall(id: "late", name: "fake_shell", arguments: .object(["command": .string("echo")]))
+        #expect(await harness.executor.execute(call, signal: signal).isError)
+        #expect(await !probe.ran)
     }
 }

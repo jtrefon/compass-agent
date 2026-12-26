@@ -74,6 +74,7 @@ struct ResourceGovernorTests {
     }
 
     // spec: SPEC-030-AC4
+    // spec: SPEC-034-AC4
     @Test("inference slots serialize callers in FIFO order")
     func inferenceSlotSerializes() async {
         let (governor, _) = makeGovernor()

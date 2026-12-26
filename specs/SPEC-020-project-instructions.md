@@ -5,7 +5,7 @@ Status: draft
 Owner: "@jack"
 Created: 2026-12-25
 Verified: TBD
-Target-Version: 0.6.0
+Target-Version: 0.4.0
 Priority: P0
 ADRs: ADR-014
 ---

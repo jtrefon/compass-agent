@@ -5,7 +5,7 @@ Status: draft
 Owner: "@jack"
 Created: 2026-12-25
 Verified: TBD
-Target-Version: 0.4.0
+Target-Version: 0.7.0
 Priority: P0
 ADRs: ADR-006, ADR-016
 ---
@@ -14,7 +14,7 @@ ADRs: ADR-006, ADR-016
 
 ## Context
 
-The agent needs terminal commands, but shell execution is the highest-risk capability. Asking for approval on every trivial command causes approval fatigue (users approve 93–97% of prompts and miss most injected dangerous commands), while regex blocklists are not a security boundary. The design is **sandbox first, approval by risk**: containment comes from the OS sandbox, and prompts are reserved for invocations that cannot be safely contained or are provably destructive.
+Every shell invocation needs explicit approval under AGENTS.md. Risk classification informs the explanation.
 
 ## Behavior
 
@@ -22,13 +22,13 @@ The agent needs terminal commands, but shell execution is the highest-risk capab
 
 **Given** a `bash` call  
 **When** the executor evaluates it  
-**Then** a deterministic policy classifies it as `contained` (workspace-confined, network-denied, non-destructive, no sensitive-path access) or `elevated`; `elevated` requires explicit approval, a denied call never spawns a process, and an error result states why.
+**Then** a deterministic policy classifies it as `contained` (workspace-confined, network-denied, non-destructive, no sensitive-path access) or `elevated`; each invocation requires explicit approval, a denied call never spawns a process, and an error result states why.
 
 **Verified-By:** test
 
 ### SPEC-012-AC2 — Every shell command runs under a workspace-confined sandbox profile
 
-**Given** an approved or auto-allowed contained `bash` call with a workspace root  
+**Given** an approved `bash` call with a workspace root  
 **When** the process launches  
 **Then** it runs inside `sandbox-exec` with a generated profile that allows read/write only under the workspace (plus required system/toolchain read paths), denies network by default, and denies sensitive locations per SPEC-028.
 
