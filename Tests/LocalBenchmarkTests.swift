@@ -83,6 +83,21 @@ struct LocalBenchmarkTests {
             sessions: sessions
         )
         try Self.write(results)
+        print(
+            "[benchmark] config=\(results.configuration) model=\(results.model) at \(results.generatedAt)"
+        )
+        print(
+            "[benchmark] load=\(results.metrics.loadSeconds)s ttft=\(results.metrics.ttftSeconds)s "
+                + "decode=\(results.metrics.decodeTokPerSecond)tok/s rss=\(results.metrics.peakRSSMB)MB "
+                + "sessions=\(results.sessions.count)"
+        )
+        for session in results.sessions {
+            print(
+                "[benchmark] \(session.name): ttft=\(session.ttftSeconds)s "
+                    + "decode=\(session.decodeTokPerSecond)tok/s over \(session.decodeSeconds)s "
+                    + "(\(session.outputTokens) tok)"
+            )
+        }
         #expect(sessions.count == Self.prompts.count)
     }
 

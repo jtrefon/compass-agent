@@ -15,12 +15,6 @@
       },
       {
         "file" : "Sources/Domain/Models.swift",
-        "id" : "s:12CompassAgent10TokenUsageV12outputTokensSivp",
-        "kind" : "var.instance",
-        "name" : "outputTokens"
-      },
-      {
-        "file" : "Sources/Domain/Models.swift",
         "id" : "s:12CompassAgent11ChatMessageV9createdAt10Foundation4DateVvp",
         "kind" : "var.instance",
         "name" : "createdAt"
