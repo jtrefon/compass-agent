@@ -57,9 +57,11 @@ struct MessageRow: View {
             }
             if !message.content.isEmpty {
                 StructuredText(markdown: MarkdownImagePolicy.sanitized(MarkdownLineBreaks.promoted(message.content)))
-                    .textual.structuredTextStyle(.gitHub)
+                    // App overrides first: structuredTextStyle sets the same
+                    // environment keys, and the innermost modifier wins.
                     .textual.inlineStyle(CompassMarkdownStyle.inlineStyle)
                     .textual.headingStyle(CompassHeadingStyle())
+                    .textual.structuredTextStyle(.gitHub)
                     .textual.highlighterTheme(CompassMarkdownStyle.highlighterTheme)
                     .textual.textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
