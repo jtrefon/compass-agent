@@ -428,6 +428,13 @@ File: `specs/SPEC-031-scope-guard-diff-review.md`
 - SPEC-031-AC3 — Change claims are verified against evidence
 - SPEC-031-AC4 — One review surface handles approval and diff evidence
 
+### SPEC-033 — Rich markdown rendering for assistant replies (`draft` · v0.3.0 · P2)
+File: `specs/SPEC-033-rich-markdown-rendering.md`
+- SPEC-033-AC1 — Block-structured rendering
+- SPEC-033-AC2 — Syntax-highlighted code blocks
+- SPEC-033-AC3 — Media attachments are https-only
+- SPEC-033-AC4 — Streaming degradation
+
 ## 4. Architecture Decision Records
 
 - ADR-001 — Fresh repository, not a fork of Compass IDE

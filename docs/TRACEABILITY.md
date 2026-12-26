@@ -140,5 +140,9 @@
 | SPEC-031 | v0.4.0 · P1 | SPEC-031-AC2 — Out-of-scope file changes require confirmation | draft | **MISSING** |
 | SPEC-031 | v0.4.0 · P1 | SPEC-031-AC3 — Change claims are verified against evidence | draft | **MISSING** |
 | SPEC-031 | v0.4.0 · P1 | SPEC-031-AC4 — One review surface handles approval and diff evidence | draft | **MISSING** |
+| SPEC-033 | v0.3.0 · P2 | SPEC-033-AC1 — Block-structured rendering | draft | `Tests/RichMarkdownTests.swift::headingsRenderThemed` — headings render with the theme heading color |
+| SPEC-033 | v0.3.0 · P2 | SPEC-033-AC2 — Syntax-highlighted code blocks | draft | `Tests/RichMarkdownTests.swift::codeRendersHighlighted` — fenced code renders highlighted tokens on a themed background |
+| SPEC-033 | v0.3.0 · P2 | SPEC-033-AC3 — Media attachments are https-only | draft | `Tests/RichMarkdownTests.swift::imagePolicyIsHttpsOnly` — image policy keeps https URLs and rewrites every other scheme to alt text<br>`Tests/RichMarkdownTests.swift::imagePolicyCoversReferenceDefinitions` — image reference definitions are filtered too |
+| SPEC-033 | v0.3.0 · P2 | SPEC-033-AC4 — Streaming degradation | draft | **MISSING** |
 
-Specs: 31 · Acceptance criteria: 136 · Tagged tests: 50
+Specs: 32 · Acceptance criteria: 140 · Tagged tests: 54
