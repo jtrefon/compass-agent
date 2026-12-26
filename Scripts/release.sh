@@ -19,6 +19,9 @@ fi
 echo "== full preflight =="
 ./Scripts/preflight.sh
 
+echo "== benchmark regression gate (SPEC-023-AC3) =="
+./Scripts/benchmark.sh --check
+
 echo "== bump version =="
 ./Scripts/version.sh bump "$PART"
 NEW="$(./Scripts/version.sh show)"

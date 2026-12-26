@@ -61,5 +61,4 @@ if [ ! -f "$RESULTS" ]; then
   echo "benchmark: no results at $RESULTS; run ./Scripts/benchmark.sh first (SPEC-023-AC3)" >&2
   exit 1
 fi
-echo "benchmark: baseline comparison is not active until the SPEC-023 harness lands (SPEC-023-AC3)" >&2
-exit 1
+exec python3 Scripts/benchmark_check.py --results "$RESULTS" --baseline "$BASELINE"
