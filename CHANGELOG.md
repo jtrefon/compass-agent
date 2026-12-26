@@ -16,6 +16,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 - Gated real-weight smoke tests (`Scripts/mlx-smoke.sh`) proving local text generation and structured tool calls against the downloaded Qwen3.5-4B model.
 - Stub allowlist emptied; `notImplemented` placeholder removed.
 
+### Fixed
+
+- **Release launch crash:** ad-hoc-signed Release apps refused to load embedded MLX frameworks (dyld Team-ID mismatch under hardened runtime). `ENABLE_HARDENED_RUNTIME` is now off in every configuration (ADR-018); Release builds launch like Debug.
+
 ## [0.1.0] - 2026-12-25
 
 ### Added

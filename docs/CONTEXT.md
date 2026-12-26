@@ -444,6 +444,7 @@ File: `specs/SPEC-031-scope-guard-diff-review.md`
 - ADR-015 — No subagents or parallel agent orchestration
 - ADR-016 — Sandbox-first, risk-based approvals
 - ADR-017 — Context ledger instead of RAG or hope-based compaction
+- ADR-018 — Ad-hoc signing without hardened runtime for local builds
 
 ## 5. Toolchain and Dependencies
 

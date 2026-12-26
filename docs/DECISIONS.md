@@ -114,3 +114,9 @@ Public evidence shows per-command approval prompts fail: users approve 93–97% 
 **Status:** Accepted (2026-12-25)
 
 Compaction that evicts file contents and rules causes re-read loops and instruction loss. Compass Agent maintains a structured, persisted `ContextLedger` (working set: file hashes, line ranges read, mutations, pinned rules, open plan/decisions) that is retained byte-for-byte across compaction; summaries reference ledger ids instead of restating content; redundant reads are short-circuited; pinned rules can never be evicted. No embeddings or vector store are introduced (ADR-005).
+
+## ADR-018 — Ad-hoc signing without hardened runtime for local builds
+
+**Status:** Accepted (2026-12-26)
+
+Locally built apps are ad-hoc signed ("Sign to Run Locally"). Embedded SPM frameworks (MLX and its dependencies) keep their linker/ad-hoc signature without the hardened-runtime flag, and dyld refuses to map them into a hardened-runtime process ("mapping process and mapped file (non-platform) have different Team IDs"), which crashed Release builds at launch while Debug ran unsigned-hardened. The project disables `ENABLE_HARDENED_RUNTIME` in every configuration until SPEC-016 introduces team-signed notarized builds, where embedded frameworks will carry matching signatures and Team IDs. App Sandbox stays off per the engineering invariants; child-process containment remains the generated `sandbox-exec` profiles.
