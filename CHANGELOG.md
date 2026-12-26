@@ -14,6 +14,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 - **Streaming UI (SPEC-007):** live draft assistant messages in `AgentLoop`, separate `reasoning` field on `ChatMessage`, Stop preserving partial output as incomplete, recoverable inline errors, and a macOS 27 Liquid Glass single-window interface with header pills, tool-call chips, approval card, and offscreen render tests.
 - `swift-transformers 1.4.0` added as the app-supplied `TokenizerLoader` required by upstream `mlx-swift-lm 3.33.0` (ADR-003 updated, dependency allowlist extended).
 - Gated real-weight smoke tests (`Scripts/mlx-smoke.sh`) proving local text generation and structured tool calls against the downloaded Qwen3.5-4B model.
+- **Performance budgets and benchmarks (SPEC-023):** gated Release benchmark harness (`Scripts/benchmark.sh` + `Tests/LocalBenchmarkTests.swift`) records model load time, TTFT, decode tok/s, and peak RSS to `.build/benchmark-results.json`; the committed `BENCHMARKS.md` baseline and the >10% regression gate (`Scripts/benchmark_check.py`) are wired into `release.sh`.
 - Stub allowlist emptied; `notImplemented` placeholder removed.
 
 ### Fixed

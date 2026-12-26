@@ -102,10 +102,10 @@
 | SPEC-022 | v0.7.0 · P0 | SPEC-022-AC2 — Undo restores the workspace to the checkpoint | draft | **MISSING** |
 | SPEC-022 | v0.7.0 · P0 | SPEC-022-AC3 — Snapshots are bounded and cleaned up | draft | **MISSING** |
 | SPEC-022 | v0.7.0 · P0 | SPEC-022-AC4 — Shell side effects are surfaced as non-revertible | draft | **MISSING** |
-| SPEC-023 | v0.2.0 · P0 | SPEC-023-AC1 — A Release benchmark run records the core metrics | red | script `Scripts/benchmark.sh` |
-| SPEC-023 | v0.2.0 · P0 | SPEC-023-AC2 — Published budgets are reproducible | red | script `Scripts/benchmark.sh` |
-| SPEC-023 | v0.2.0 · P0 | SPEC-023-AC3 — Regressions block release | red | script `Scripts/benchmark.sh` |
-| SPEC-023 | v0.2.0 · P0 | SPEC-023-AC4 — Memory guard holds under load | red | script `Scripts/benchmark.sh` |
+| SPEC-023 | v0.2.0 · P0 | SPEC-023-AC1 — A Release benchmark run records the core metrics | green | script `Scripts/benchmark.sh` |
+| SPEC-023 | v0.2.0 · P0 | SPEC-023-AC2 — Published budgets are reproducible | green | script `Scripts/benchmark.sh` |
+| SPEC-023 | v0.2.0 · P0 | SPEC-023-AC3 — Regressions block release | green | script `Scripts/benchmark.sh` |
+| SPEC-023 | v0.2.0 · P0 | SPEC-023-AC4 — Memory guard holds under load | green | script `Scripts/benchmark.sh` |
 | SPEC-024 | v0.7.0 · P1 | SPEC-024-AC1 — Telemetry is off by default and opt-in is explicit | draft | **MISSING** |
 | SPEC-024 | v0.7.0 · P1 | SPEC-024-AC2 — Telemetry events contain no content or identifiers | draft | **MISSING** |
 | SPEC-024 | v0.7.0 · P1 | SPEC-024-AC3 — Local trace works fully offline | draft | **MISSING** |

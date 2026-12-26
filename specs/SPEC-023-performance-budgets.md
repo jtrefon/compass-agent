@@ -1,10 +1,10 @@
 ---
 ID: SPEC-023
 Title: Performance budgets and benchmarks
-Status: red
+Status: green
 Owner: "@jack"
 Created: 2026-12-25
-Verified: TBD
+Verified: 2026-12-26
 Target-Version: 0.2.0
 Priority: P0
 ADRs: ADR-010, ADR-013
