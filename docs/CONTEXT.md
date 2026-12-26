@@ -469,7 +469,7 @@ File: `specs/SPEC-037-reproducible-inference.md`
 - SPEC-037-AC2 — Reuse
 - SPEC-037-AC3 — Isolation
 
-### SPEC-038 — Inference memory and comparable release benchmarks (`red` · v0.2.1 · P0)
+### SPEC-038 — Inference memory and comparable release benchmarks (`green` · v0.2.1 · P0)
 File: `specs/SPEC-038-inference-performance.md`
 - SPEC-038-AC1 — Bound reusable MLX allocations
 - SPEC-038-AC2 — Preserve both workloads
@@ -500,7 +500,7 @@ File: `specs/SPEC-038-inference-performance.md`
 
 ## 5. Toolchain and Dependencies
 
-- project version: `0.2.0`
+- project version: `0.2.1`
 - macOS 27.0+, Xcode 27.3+, Swift 6.4, Apple Silicon only
 - First-time setup: `xcodebuild -downloadComponent MetalToolchain`
 

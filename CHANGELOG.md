@@ -6,6 +6,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-26
+
 ### Fixed
 
 - Local inference caps reusable MLX buffers at 64 MiB and validates the chat template while loading weights. The release gate measures the original prompts and the real tool workload separately (SPEC-038).

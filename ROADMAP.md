@@ -1,6 +1,6 @@
 # Compass Agent Roadmap
 
-> Current version: [VERSION](VERSION) · Patch in progress: **0.2.1** · Target for GA: **1.0.0**
+> Current version: [VERSION](VERSION) · Target for GA: **1.0.0**
 > Product thesis & research: [docs/PRODUCT_THESIS.md](docs/PRODUCT_THESIS.md) · Features: [docs/FEATURES.md](docs/FEATURES.md) · Versioning: [docs/VERSIONING.md](docs/VERSIONING.md)
 
 ## North star
