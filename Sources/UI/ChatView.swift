@@ -15,6 +15,7 @@ private struct ChatSurface: View {
     @ObservedObject private var viewModel: ChatViewModel
     @EnvironmentObject private var container: AppContainer
     @State private var draft = ""
+    @State private var composerHeight: CGFloat = DesignTokens.Control.height
     @FocusState private var composerFocused: Bool
 
     init(viewModel: ChatViewModel) {
@@ -103,7 +104,9 @@ private struct ChatSurface: View {
     private var transcript: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: DesignTokens.Spacing.md) {
+                // Non-lazy: lazy stacks do not materialize offscreen rows, so
+                // scrollTo targets below the fold silently fail mid-stream.
+                VStack(alignment: .leading, spacing: DesignTokens.Spacing.md) {
                     if viewModel.messages.isEmpty {
                         emptyState
                     } else {
@@ -111,6 +114,9 @@ private struct ChatSurface: View {
                             MessageRow(message: message)
                                 .id(message.id)
                         }
+                        Color.clear
+                            .frame(height: 1)
+                            .id(Self.bottomSentinel)
                     }
                 }
                 .padding(DesignTokens.Spacing.lg)
@@ -118,14 +124,16 @@ private struct ChatSurface: View {
                 .frame(maxWidth: .infinity)
             }
             .onChange(of: viewModel.messages.last?.content) { _, _ in
-                guard let last = viewModel.messages.last else { return }
-                withAnimation(.easeOut(duration: 0.15)) {
-                    proxy.scrollTo(last.id, anchor: .bottom)
-                }
+                proxy.scrollTo(Self.bottomSentinel)
+            }
+            .onChange(of: viewModel.messages.count) { _, _ in
+                proxy.scrollTo(Self.bottomSentinel)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
+
+    private static let bottomSentinel = "transcript-bottom"
 
     private var emptyState: some View {
         VStack(spacing: DesignTokens.Spacing.md) {
@@ -187,10 +195,8 @@ private struct ChatSurface: View {
                 .font(DesignTokens.Typography.body)
                 .scrollContentBackground(.hidden)
                 .focused($composerFocused)
-                .frame(
-                    minHeight: DesignTokens.Control.height,
-                    maxHeight: DesignTokens.Control.composerMaxHeight
-                )
+                .frame(height: composerHeight)
+                .background(composerHeightProbe)
                 .overlay(alignment: .topLeading) {
                     if draft.isEmpty {
                         Text("Ask Compass Agent…")
@@ -225,6 +231,25 @@ private struct ChatSurface: View {
         .glassEffect(.regular, in: RoundedRectangle(cornerRadius: DesignTokens.Radius.lg, style: .continuous))
         .padding(.horizontal, DesignTokens.Spacing.lg)
         .padding(.bottom, DesignTokens.Spacing.lg)
+        .onPreferenceChange(ComposerHeightKey.self) { measured in
+            composerHeight = ComposerHeight.clamp(measured: measured)
+        }
+    }
+
+    /// Hidden mirror of the draft that measures the height the composer needs;
+    /// TextEditor is vertically greedy and would otherwise pin to max height.
+    private var composerHeightProbe: some View {
+        Text(draft.isEmpty ? "Ask Compass Agent…" : draft)
+            .font(DesignTokens.Typography.body)
+            .padding(.horizontal, 5)
+            .padding(.vertical, 8)
+            .fixedSize(horizontal: false, vertical: true)
+            .hidden()
+            .background(
+                GeometryReader { geo in
+                    Color.clear.preference(key: ComposerHeightKey.self, value: geo.size.height)
+                }
+            )
     }
 
     private var approvalBinding: Binding<Bool> {
@@ -246,5 +271,12 @@ private struct ChatSurface: View {
         let text = draft
         draft = ""
         viewModel.send(text)
+    }
+}
+
+private struct ComposerHeightKey: PreferenceKey {
+    static var defaultValue: CGFloat { 0 }
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
     }
 }
