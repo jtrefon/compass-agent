@@ -120,3 +120,9 @@ Compaction that evicts file contents and rules causes re-read loops and instruct
 **Status:** Accepted (2026-12-26)
 
 Locally built apps are ad-hoc signed ("Sign to Run Locally"). Embedded SPM frameworks (MLX and its dependencies) keep their linker/ad-hoc signature without the hardened-runtime flag, and dyld refuses to map them into a hardened-runtime process ("mapping process and mapped file (non-platform) have different Team IDs"), which crashed Release builds at launch while Debug ran unsigned-hardened. The project disables `ENABLE_HARDENED_RUNTIME` in every configuration until SPEC-016 introduces team-signed notarized builds, where embedded frameworks will carry matching signatures and Team IDs. App Sandbox stays off per the engineering invariants; child-process containment remains the generated `sandbox-exec` profiles.
+
+## ADR-019 — Adopt Textual for assistant markdown rendering
+
+**Status:** Accepted (2026-12-26)
+
+SPEC-033 needs block-structured markdown with syntax highlighting and media. Apple's `AttributedString(markdown:)` plus `Text` silently drops block layout — paragraph breaks and list markers are consumed into presentation-intent attributes `Text` never lays out (the SPEC-007-AC6 root cause) — and a hand-rolled highlighter is a separate project. Adopt Textual (MIT, Swift 6, macOS 15+): Foundation-parser block views via `StructuredText`, Prism highlighting via `HighlighterTheme`, and an https-only image policy applied before rendering because model output is untrusted (SPEC-033-AC3). The in-house `ChatMarkdown` renderer retires in the same change; the dependency root and its transitive runtime deps (swift-concurrency-extras, swiftui-math) join the deps-check allowlist, pinned to Textual 0.5.x.

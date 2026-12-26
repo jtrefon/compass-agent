@@ -1,10 +1,10 @@
 ---
 ID: SPEC-033
 Title: Rich markdown rendering for assistant replies
-Status: draft
+Status: green
 Owner: "@jack"
 Created: 2026-12-26
-Verified: TBD
+Verified: 2026-12-26
 Target-Version: 0.3.0
 Priority: P2
 ADRs: ADR-019
@@ -63,3 +63,4 @@ Assistant replies are model-authored markdown: headings, lists, tables, fenced c
 - Replaces `ChatMarkdown` and its tests in the same change (dead-code invariant 13); coverage ratchet watched in preflight.
 - Streaming re-parses the whole reply per delta; a view-level debounce is a follow-up AC only if profiling shows cost.
 - Theme colors are explicit palette constants (not system accent) so rendering is deterministic in tests; accessibility scaling cross-references SPEC-018 and is not re-tested here.
+- Textual's text layout does not flatten offscreen (ImageRenderer yields a placeholder for `StructuredText`), so unit tests verify the preparation pipeline, the highlighter theme configuration, and a render-wiring smoke; visual verification of blocks, highlighting, and media happens in the app.

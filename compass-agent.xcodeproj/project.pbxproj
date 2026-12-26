@@ -121,6 +121,7 @@
 				CA0000000000000000000016 /* MLXLLM */,
 				CA0000000000000000000017 /* MLXGuidedGeneration */,
 				CA0000000000000000000043 /* Tokenizers */,
+				CA0000000000000000000051 /* Textual */,
 			);
 			fileSystemSynchronizedGroups = (
 				CA0000000000000000000002 /* Sources */,
@@ -147,6 +148,7 @@
 			packageProductDependencies = (
 				CA0000000000000000000019 /* MLXScriptedLM */,
 				CA0000000000000000000046 /* MLXLMCommon */,
+				CA0000000000000000000051 /* Textual */,
 			);
 			fileSystemSynchronizedGroups = (
 				CA0000000000000000000021 /* Tests */,
@@ -187,6 +189,7 @@
 				CA0000000000000000000010 /* XCRemoteSwiftPackageReference "mlx-swift" */,
 				CA0000000000000000000011 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */,
 				CA0000000000000000000040 /* XCRemoteSwiftPackageReference "swift-transformers" */,
+				CA0000000000000000000050 /* XCRemoteSwiftPackageReference "textual" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = CA0000000000000000000007 /* Products */;
@@ -422,6 +425,14 @@
 				version = 1.4.0;
 			};
 		};
+		CA0000000000000000000050 /* XCRemoteSwiftPackageReference "textual" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/gonzalezreal/textual";
+			requirement = {
+				kind = upToNextMinorVersion;
+				minimumVersion = 0.5.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -464,6 +475,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = CA0000000000000000000040 /* XCRemoteSwiftPackageReference "swift-transformers" */;
 			productName = Tokenizers;
+		};
+		CA0000000000000000000051 /* Textual */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CA0000000000000000000050 /* XCRemoteSwiftPackageReference "textual" */;
+			productName = Textual;
 		};
 		CA0000000000000000000046 /* MLXLMCommon */ = {
 			isa = XCSwiftPackageProductDependency;

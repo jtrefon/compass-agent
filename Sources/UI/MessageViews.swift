@@ -1,4 +1,5 @@
 import SwiftUI
+import Textual
 
 struct MessageRow: View {
     let message: ChatMessage
@@ -55,8 +56,11 @@ struct MessageRow: View {
                 }
             }
             if !message.content.isEmpty {
-                Text(ChatMarkdown.attributed(message.content))
-                    .textSelection(.enabled)
+                StructuredText(markdown: MarkdownImagePolicy.sanitized(MarkdownLineBreaks.promoted(message.content)))
+                    .textual.structuredTextStyle(.gitHub)
+                    .textual.headingStyle(CompassHeadingStyle())
+                    .textual.highlighterTheme(CompassMarkdownStyle.highlighterTheme)
+                    .textual.textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             if !message.toolCalls.isEmpty {
