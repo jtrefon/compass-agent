@@ -1,9 +1,10 @@
 @testable import CompassAgent
 import Foundation
+import MLX
 import MLXLMCommon
 import Testing
 
-@Suite("MLXLiveRuntime")
+@Suite("MLXLiveRuntime", .serialized)
 struct MLXLiveRuntimeTests {
     private func makeTokenizerDirectory(includeTemplate: Bool) throws -> URL {
         let directory = FileManager.default.temporaryDirectory
@@ -98,5 +99,18 @@ struct MLXLiveRuntimeTests {
             // expected: missing config.json / weights
         }
         await loader.release()
+    }
+
+    // spec: SPEC-038-AC1
+    @Test("the live loader bounds reusable buffers and respects a lower limit")
+    func allocatorBudget() async {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let previous = Memory.cacheLimit
+        defer { Memory.cacheLimit = previous }
+        for limit in [512, 64] {
+            Memory.cacheLimit = limit * 1024 * 1024
+            await #expect(throws: (any Error).self) { try await LiveMLXModelLoader().loadModel(from: directory) }
+            #expect(Memory.cacheLimit == min(limit, 192) * 1024 * 1024)
+        }
     }
 }

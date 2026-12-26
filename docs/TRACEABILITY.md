@@ -163,5 +163,8 @@
 | SPEC-037 | v0.5.0 · P0 | SPEC-037-AC1 — Install | draft | **MISSING** |
 | SPEC-037 | v0.5.0 · P0 | SPEC-037-AC2 — Reuse | draft | **MISSING** |
 | SPEC-037 | v0.5.0 · P0 | SPEC-037-AC3 — Isolation | draft | **MISSING** |
+| SPEC-038 | v0.2.1 · P0 | SPEC-038-AC1 — Bound reusable MLX allocations | red | `Tests/MLXLiveRuntimeTests.swift::allocatorBudget` — the live loader bounds reusable buffers and respects a lower limit |
+| SPEC-038 | v0.2.1 · P0 | SPEC-038-AC2 — Preserve both workloads | red | script `Scripts/benchmark.sh` |
+| SPEC-038 | v0.2.1 · P0 | SPEC-038-AC3 — Measure warm reload separately | red | script `Scripts/benchmark.sh` |
 
-Specs: 37 · Acceptance criteria: 159 · Tagged tests: 62
+Specs: 38 · Acceptance criteria: 162 · Tagged tests: 63

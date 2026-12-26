@@ -469,6 +469,12 @@ File: `specs/SPEC-037-reproducible-inference.md`
 - SPEC-037-AC2 — Reuse
 - SPEC-037-AC3 — Isolation
 
+### SPEC-038 — Inference memory and comparable release benchmarks (`red` · v0.2.1 · P0)
+File: `specs/SPEC-038-inference-performance.md`
+- SPEC-038-AC1 — Bound reusable MLX allocations
+- SPEC-038-AC2 — Preserve both workloads
+- SPEC-038-AC3 — Measure warm reload separately
+
 ## 4. Architecture Decision Records
 
 - ADR-001 — Fresh repository, not a fork of Compass IDE
