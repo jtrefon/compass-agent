@@ -1,0 +1,167 @@
+@testable import CompassAgent
+import Foundation
+import Testing
+
+private actor ScriptProvider: ModelProvider {
+    enum Mode: Sendable { case rich, failure }
+
+    let mode: Mode
+
+    init(mode: Mode) {
+        self.mode = mode
+    }
+
+    func stream(
+        messages: [ChatMessage],
+        tools: [ToolDefinition],
+        signal: AgentSignal
+    ) -> AsyncThrowingStream<ModelEvent, Error> {
+        let mode = mode
+        let firstTurn = !messages.contains { $0.role == .tool }
+        return AsyncThrowingStream { continuation in
+            let task = Task {
+                switch mode {
+                case .rich:
+                    if firstTurn {
+                        try? await Task.sleep(for: .milliseconds(5))
+                        continuation.yield(.textDelta("Reading the note."))
+                        continuation.yield(.toolCalls([
+                            ToolCall(id: "call-1", name: "read", arguments: .object(["path": .string("note.txt")]))
+                        ]))
+                        continuation.yield(.completed(TokenUsage(inputTokens: 10, outputTokens: 5)))
+                    } else {
+                        continuation.yield(.textDelta("Done."))
+                        continuation.yield(.completed(TokenUsage(inputTokens: 20, outputTokens: 6)))
+                    }
+                case .failure:
+                    continuation.yield(.textDelta("half"))
+                    continuation.finish(throwing: ModelProviderError.generationFailed("boom"))
+                    return
+                }
+                continuation.finish()
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
+    }
+}
+
+private struct TraceProbe {
+    let directory: URL
+
+    var lines: [String] {
+        let url = directory.appendingPathComponent("trace.ndjson")
+        guard let data = try? String(contentsOf: url, encoding: .utf8) else { return [] }
+        return data.split(separator: "\n").map(String.init).filter { !$0.isEmpty }
+    }
+
+    func events(kind: String) -> [[String: Any]] {
+        lines.compactMap { line in
+            guard let object = (try? JSONSerialization.jsonObject(with: Data(line.utf8))) as? [String: Any],
+                  object["kind"] as? String == kind
+            else { return nil }
+            return object
+        }
+    }
+
+    var raw: String {
+        lines.joined(separator: "\n")
+    }
+}
+
+@MainActor
+private func makeProbe(
+    mode: ScriptProvider.Mode,
+    workspace: URL,
+    prompt: String
+) async throws -> (AppContainer, TraceProbe) {
+    let diagnosticsDirectory = workspace.appendingPathComponent("diagnostics", isDirectory: true)
+    try FileManager.default.createDirectory(at: diagnosticsDirectory, withIntermediateDirectories: true)
+    try Data("hello\n".utf8).write(to: workspace.appendingPathComponent("note.txt"))
+    let base = FileManager.default.temporaryDirectory
+        .appendingPathComponent("compass-agent-trace-\(UUID().uuidString)", isDirectory: true)
+    let store = ModelStore(spec: makeTinyModelSpec(), baseDirectory: base, downloader: NoopModelFileDownloader())
+    let container = AppContainer(
+        workspaceRoot: workspace,
+        provider: ScriptProvider(mode: mode),
+        modelStore: store,
+        diagnostics: Diagnostics(directory: diagnosticsDirectory)
+    )
+    container.chatViewModel.send(prompt)
+    _ = await waitFor { !container.chatViewModel.isSending }
+    return (container, TraceProbe(directory: diagnosticsDirectory))
+}
+
+// SPEC-032-AC1: run lifecycle events carry outcome, iterations, and tokens.
+// spec: SPEC-032-AC1
+@MainActor
+@Test("successful and failed runs record lifecycle events")
+func runLifecycleEventsRecorded() async throws {
+    let workspace = FileManager.default.temporaryDirectory
+        .appendingPathComponent("compass-agent-trace-run-\(UUID().uuidString)", isDirectory: true)
+    try FileManager.default.createDirectory(at: workspace, withIntermediateDirectories: true)
+
+    let (_, probe) = try await makeProbe(mode: .rich, workspace: workspace, prompt: "Read note.txt")
+    let runs = probe.events(kind: "run")
+    #expect(!runs.isEmpty, "no run lifecycle events recorded")
+    let completed = try #require(runs.first { ($0["message"] as? String)?.contains("outcome=completed") == true })
+    let message = completed["message"] as? String ?? ""
+    #expect(message.contains("iterations="))
+    #expect(message.contains("tokens="))
+
+    let failWorkspace = FileManager.default.temporaryDirectory
+        .appendingPathComponent("compass-agent-trace-fail-\(UUID().uuidString)", isDirectory: true)
+    try FileManager.default.createDirectory(at: failWorkspace, withIntermediateDirectories: true)
+    let (_, failProbe) = try await makeProbe(mode: .failure, workspace: failWorkspace, prompt: "fail please")
+    let failed = failProbe.events(kind: "run").contains {
+        ($0["message"] as? String)?.contains("outcome=failed") == true
+    }
+    #expect(failed, "failed run recorded no outcome=failed event")
+}
+
+// SPEC-032-AC2: tool events carry name, tier, approval, duration, status.
+// spec: SPEC-032-AC2
+@MainActor
+@Test("tool events record decisions without arguments")
+func toolEventsRecorded() async throws {
+    let workspace = FileManager.default.temporaryDirectory
+        .appendingPathComponent("compass-agent-trace-tool-\(UUID().uuidString)", isDirectory: true)
+    try FileManager.default.createDirectory(at: workspace, withIntermediateDirectories: true)
+    let (_, probe) = try await makeProbe(mode: .rich, workspace: workspace, prompt: "Read note.txt")
+    let tool = try #require(probe.events(kind: "tool").first)
+    #expect(tool["toolName"] as? String == "read")
+    let message = tool["message"] as? String ?? ""
+    #expect(message.contains("tier="))
+    #expect(message.contains("approved=true"))
+    #expect(message.contains("durationMs="))
+    #expect(message.contains("status=ok"))
+}
+
+// SPEC-032-AC3: generation timing events carry time-to-first-token and duration.
+// spec: SPEC-032-AC3
+@MainActor
+@Test("generation timing events recorded")
+func generationTimingRecorded() async throws {
+    let workspace = FileManager.default.temporaryDirectory
+        .appendingPathComponent("compass-agent-trace-gen-\(UUID().uuidString)", isDirectory: true)
+    try FileManager.default.createDirectory(at: workspace, withIntermediateDirectories: true)
+    let (_, probe) = try await makeProbe(mode: .rich, workspace: workspace, prompt: "Read note.txt")
+    let generation = try #require(probe.events(kind: "generation").first)
+    let message = generation["message"] as? String ?? ""
+    #expect(message.contains("ttftMs="))
+    #expect(message.contains("durationMs="))
+    #expect(message.contains("tokens="))
+}
+
+// SPEC-032-AC4: the trace stays content-free and local.
+// spec: SPEC-032-AC4
+@MainActor
+@Test("trace contains no prompts paths or secrets")
+func traceStaysContentFree() async throws {
+    let workspace = FileManager.default.temporaryDirectory
+        .appendingPathComponent("compass-agent-trace-privacy-\(UUID().uuidString)", isDirectory: true)
+    try FileManager.default.createDirectory(at: workspace, withIntermediateDirectories: true)
+    let (_, probe) = try await makeProbe(mode: .rich, workspace: workspace, prompt: "Read note.txt SECRETPROMPT")
+    #expect(!probe.raw.contains("SECRETPROMPT"), "prompt content leaked into the trace")
+    #expect(!probe.raw.contains(workspace.path), "workspace path leaked into the trace")
+    #expect(!probe.raw.contains("note.txt"), "tool argument leaked into the trace")
+}

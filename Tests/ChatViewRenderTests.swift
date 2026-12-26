@@ -61,16 +61,6 @@ private actor RichProvider: ModelProvider {
 }
 
 @MainActor
-private func waitFor(timeout: Duration = .seconds(5), _ condition: @MainActor () -> Bool) async -> Bool {
-    let deadline = ContinuousClock.now + timeout
-    while ContinuousClock.now < deadline {
-        if condition() { return true }
-        try? await Task.sleep(for: .milliseconds(5))
-    }
-    return condition()
-}
-
-@MainActor
 private func render(_ view: some View, size: CGSize = CGSize(width: 900, height: 700)) -> NSImage? {
     let renderer = ImageRenderer(content: view.frame(width: size.width, height: size.height))
     renderer.scale = 1

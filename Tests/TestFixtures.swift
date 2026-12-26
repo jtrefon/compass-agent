@@ -125,3 +125,13 @@ actor TestGate {
         pending.forEach { $0.resume() }
     }
 }
+
+@MainActor
+func waitFor(timeout: Duration = .seconds(5), _ condition: @MainActor () -> Bool) async -> Bool {
+    let deadline = ContinuousClock.now + timeout
+    while ContinuousClock.now < deadline {
+        if condition() { return true }
+        try? await Task.sleep(for: .milliseconds(5))
+    }
+    return condition()
+}
