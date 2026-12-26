@@ -20,7 +20,7 @@ enum JSONValue: Sendable, Equatable {
     var intValue: Int? {
         switch self {
         case let .int(value): value
-        case let .double(value) where value.rounded() == value: Int(value)
+        case let .double(value): Int(exactly: value)
         default: nil
         }
     }

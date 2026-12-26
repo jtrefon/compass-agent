@@ -148,8 +148,8 @@
 | SPEC-033 | v0.2.0 · P2 | SPEC-033-AC2 — Syntax-highlighted code blocks | green | `Tests/RichMarkdownTests.swift::structuredReplyRendersWithoutFailing` — structured reply renders without failing |
 | SPEC-033 | v0.2.0 · P2 | SPEC-033-AC3 — Media attachments are https-only | green | `Tests/RichMarkdownTests.swift::imagePolicyIsHttpsOnly` — image policy keeps https URLs and rewrites every other scheme to alt text<br>`Tests/RichMarkdownTests.swift::imagePolicyCoversReferenceDefinitions` — image reference definitions are filtered too |
 | SPEC-033 | v0.2.0 · P2 | SPEC-033-AC4 — Streaming degradation | green | `Tests/RichMarkdownTests.swift::truncatedMarkdownPreparesSafely` — truncated markdown prepares safely |
-| SPEC-034 | v0.2.1 · P0 | SPEC-034-AC1 — Validate declarations | red | `Tests/ToolExecutorTests.swift::declaredArguments` — declared fields remain mandatory and typed on open schemas |
-| SPEC-034 | v0.2.1 · P0 | SPEC-034-AC2 — Bound file reads | red | `Tests/ToolExecutorTests.swift::boundedReads` — large reads are bounded and ranges stop early |
+| SPEC-034 | v0.2.1 · P0 | SPEC-034-AC1 — Validate declarations | red | `Tests/ToolExecutorTests.swift::declaredArguments` — declared fields remain mandatory and typed on open schemas<br>`Tests/ToolExecutorTests.swift::numericLimits` — numeric conversions reject unrepresentable offsets |
+| SPEC-034 | v0.2.1 · P0 | SPEC-034-AC2 — Bound file reads | red | `Tests/ToolExecutorTests.swift::boundedReads` — large reads are bounded and ranges stop early<br>`Tests/ToolExecutorTests.swift::readBoundaries` — nonregular paths, malformed text, scan and output limits fail safely |
 | SPEC-034 | v0.2.1 · P0 | SPEC-034-AC3 — Stop pending work | red | `Tests/ChatViewModelTests.swift::withdrawApproval` — Stop withdraws a pending approval<br>`Tests/ToolExecutorTests.swift::cancelledApproval` — cancellation during authorization prevents execution |
 | SPEC-034 | v0.2.1 · P0 | SPEC-034-AC4 — FIFO by arrival | red | `Tests/ResourceGovernorTests.swift::inferenceSlotSerializes` — inference slots serialize callers in FIFO order |
 | SPEC-034 | v0.2.1 · P0 | SPEC-034-AC5 — Release provenance | red | script `Scripts/benchmark.sh` |
@@ -164,4 +164,4 @@
 | SPEC-037 | v0.5.0 · P0 | SPEC-037-AC2 — Reuse | draft | **MISSING** |
 | SPEC-037 | v0.5.0 · P0 | SPEC-037-AC3 — Isolation | draft | **MISSING** |
 
-Specs: 37 · Acceptance criteria: 159 · Tagged tests: 59
+Specs: 37 · Acceptance criteria: 159 · Tagged tests: 61

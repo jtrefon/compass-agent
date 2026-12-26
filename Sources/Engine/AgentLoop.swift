@@ -38,7 +38,7 @@ actor AgentLoop {
 
         do {
             for _ in 0 ..< maxIterations {
-                if await signal.isCancelled { throw ToolError.cancelled }
+                if await signal.isCancelled || Task.isCancelled { throw ToolError.cancelled }
                 iterations += 1
 
                 let requestMessages = transcript
@@ -61,9 +61,10 @@ actor AgentLoop {
                     tools: registry.definitions,
                     signal: signal
                 ) {
-                    if await signal.isCancelled { throw ToolError.cancelled }
+                    if await signal.isCancelled || Task.isCancelled { throw ToolError.cancelled }
                     await apply(event, state: &state, onUpdate: onUpdate)
                 }
+                if await signal.isCancelled || Task.isCancelled { throw ToolError.cancelled }
                 usage = state.usage
                 transcript = state.transcript
                 await recordGeneration(
@@ -78,7 +79,7 @@ actor AgentLoop {
                 }
 
                 for call in state.draft.toolCalls {
-                    if await signal.isCancelled { throw ToolError.cancelled }
+                    if await signal.isCancelled || Task.isCancelled { throw ToolError.cancelled }
                     let result = await executor.execute(call, signal: signal)
                     transcript.append(ChatMessage(role: .tool, content: "", toolResult: result))
                     await onUpdate(transcript)
@@ -87,7 +88,7 @@ actor AgentLoop {
 
             throw ToolError.executionFailed("Iteration cap (\(maxIterations)) reached without a final answer.")
         } catch {
-            let cancelled = if case ToolError.cancelled = error { true } else { false }
+            let cancelled = Self.isCancellation(error)
             await recordRun(
                 outcome: cancelled ? "cancelled" : "failed",
                 iterations: iterations,
@@ -96,6 +97,12 @@ actor AgentLoop {
             )
             throw error
         }
+    }
+
+    static func isCancellation(_ error: Error) -> Bool {
+        if let toolError = error as? ToolError, case .cancelled = toolError { return true }
+        if let providerError = error as? ModelProviderError, providerError == .cancelled { return true }
+        return error is CancellationError
     }
 
     private struct DraftState {

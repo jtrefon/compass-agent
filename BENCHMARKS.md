@@ -24,15 +24,10 @@
 - `loadSeconds`: wall time of `MLXChatEngine.load()` (weights + tokenizer). Page-cache state
   dominates this metric: the committed baseline is a warm-cache run; cold-cache runs land
   around 1–2.5 s and should not be compared against it without a waiver.
-- `ttftSeconds`: wall time from request start to the first streamed delta, reasoning or text.
-- `decodeTokPerSecond`: `usage.outputTokens` divided by the span across all streamed deltas
-  (reasoning included — thinking models stream reasoning before the answer); the summary is the
-  mean over the fixed prompt set (short / recall / tool-use).
-- `peakRSSMB`: process physical footprint via `SystemMemoryProbe` at the end of the metrics
-  session.
-- SPEC-023-AC4: the multi-turn session replays the prompt set with growing history and asserts
-  peak footprint stays under the governor RSS ceiling (0.75 × physical memory). OS memory-pressure
-  unload/reload is covered weight-free by `ResourceGovernorTests` (SPEC-030).
+- As of SPEC-034, first delta includes reasoning, text or a structured call. Each session separately reports time to visible text when available. Decode spans first delta through completion.
+- The tool case supplies a real schema and verifies the returned name and arguments. Core peak footprint is the maximum sampled at stream events. The 20-turn workload samples separately every 20 ms while the production loop reads a temporary fixture and carries the actual transcript forward.
+- Run on a clean commit. Only successful Release runs promote a candidate report. The release gate rejects mismatched revisions, invalid values and dirty checkouts.
+- The table below predates SPEC-034. It used end-of-session memory and a tool prompt without a schema. Retain the historical thresholds pending review of corrected measurements.
 
 ## Baseline
 

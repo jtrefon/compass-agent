@@ -23,7 +23,7 @@ actor ToolExecutor {
         let started = Date()
         var tierName = "unknown"
         do {
-            guard await !(signal.isCancelled) else { throw ToolError.cancelled }
+            guard await !signal.isCancelled, !Task.isCancelled else { throw ToolError.cancelled }
             guard let tool = await registry.tool(named: call.name) else {
                 throw ToolError.invalidArguments("unknown tool '\(call.name)'")
             }
@@ -44,6 +44,7 @@ actor ToolExecutor {
                     summary: "\(type.name)(\(arguments))"
                 )
             )
+            guard await !signal.isCancelled, !Task.isCancelled else { throw ToolError.cancelled }
             guard approved else {
                 await recordTool(name: call.name, tier: tierName, approved: false, started: started, status: "error")
                 return ToolResult(
@@ -55,7 +56,8 @@ actor ToolExecutor {
             }
 
             let payload = try await runWithTimeout(type.timeout) {
-                try await tool.run(arguments: arguments, signal: signal)
+                guard await !signal.isCancelled, !Task.isCancelled else { throw ToolError.cancelled }
+                return try await tool.run(arguments: arguments, signal: signal)
             }
             await recordTool(
                 name: call.name,
@@ -102,12 +104,11 @@ actor ToolExecutor {
         for key in schema.required where arguments[key] == nil {
             throw ToolError.invalidArguments("missing required field '\(key)'")
         }
-        guard schema.additionalProperties == false else { return arguments }
-        for key in arguments.keys where schema.properties[key] == nil {
+        for key in arguments.keys where !schema.additionalProperties && schema.properties[key] == nil {
             throw ToolError.invalidArguments("unexpected field '\(key)'")
         }
         for (key, property) in schema.properties {
-            guard let arg = arguments[key], arg != .null else { continue }
+            guard let arg = arguments[key] else { continue }
             try validateType(arg, key: key, property: property)
         }
         return arguments
@@ -126,9 +127,9 @@ actor ToolExecutor {
             if case .bool = value { true } else { false }
         case "array":
             if case .array = value { true } else { false }
-        default: true
+        default: false
         }
-        guard matches else {
+        guard matches, property.enumValues.map({ $0.contains { value == .string($0) } }) ?? true else {
             throw ToolError.invalidArguments("'\(key)' must be \(property.type)")
         }
     }

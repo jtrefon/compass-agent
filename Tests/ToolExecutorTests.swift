@@ -222,3 +222,45 @@ struct ToolExecutorTests {
         #expect(await !probe.ran)
     }
 }
+
+extension ToolExecutorTests {
+    // spec: SPEC-034-AC1
+    @Test("numeric conversions reject unrepresentable offsets")
+    func numericLimits() async throws {
+        #expect(JSONValue.double(1e30).intValue == nil)
+        #expect(JSONValue.double(1.5).intValue == nil)
+        #expect(JSONValue.double(2).intValue == 2)
+        let harness = try await makeHarness()
+        for value in [JSONValue.null, .double(1e30), .bool(true)] {
+            let call = ToolCall(id: "bad", name: "read", arguments: .object(["path": .string("note.txt"), "end_line": value]))
+            #expect(await harness.executor.execute(call, signal: AgentSignal()).isError)
+        }
+    }
+
+    // spec: SPEC-034-AC2
+    @Test("nonregular paths, malformed text, scan and output limits fail safely")
+    func readBoundaries() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let file = root.appendingPathComponent("input")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let reader = ReadFileTool(workspaceRoot: root)
+        func fails(_ path: String, start: Int = 1) async throws -> Bool {
+            let args: [String: JSONValue] = ["path": .string(path), "start_line": .int(start)]
+            return try await reader.run(arguments: args, signal: AgentSignal()).isError
+        }
+        #expect(try await fails("."))
+        #expect(try await fails("input"))
+        #expect(try await fails("../invalid"))
+        try Data([255]).write(to: file)
+        #expect(try await fails("input"))
+        #expect(try await fails("input", start: 2))
+        try Data(repeating: 65, count: 65536).write(to: file)
+        #expect(try await fails("input"))
+        try Data(repeating: 65, count: 1_048_577).write(to: file)
+        #expect(try await fails("input", start: 2))
+        let invalid = try await reader.run(arguments: ["path": .string("input"), "end_line": .int(0)], signal: AgentSignal())
+        #expect(invalid.isError)
+        #expect(try await reader.run(arguments: [:], signal: AgentSignal()).isError)
+    }
+}

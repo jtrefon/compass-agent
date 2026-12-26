@@ -6,6 +6,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+### Fixed
+
+- Stop withdraws pending approvals and cancels streaming. Cancelled tools cannot proceed after authorization.
+- Read scans at most 1 MiB plus a one-byte overflow probe and returns at most 64 KiB from regular files. Declared argument types, enums and integer ranges are checked.
+- The inference queue test confirms arrival order. Release benchmarks verify tool use, sample memory during generation, exercise 20 live turns and require current-revision results (SPEC-034).
+
 ## [0.2.0] - 2026-12-26
 
 ### Added

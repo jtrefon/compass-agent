@@ -207,6 +207,10 @@ def link_sub_issue(epic_number: int, child_number: int) -> None:
 
 
 def main() -> int:
+    if DRY_RUN:
+        for spec in parse_specs():
+            print(f"DRY: {spec['id']} -> v{spec['version']} {spec['priority']} {spec['status']}")
+        return 0
     repo = gh("repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner")
     if not repo:
         print("sync-issues: not in a GitHub repo or gh not authenticated")

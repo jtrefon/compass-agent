@@ -65,4 +65,4 @@ Every shell invocation needs explicit approval under AGENTS.md. Risk classificat
 
 ## Notes
 
-Approval fatigue is a security problem, not a UX nicety: tests assert that a routine contained workflow (read → edit → `swift test`) requires zero prompts when the session toggle is on, while an elevated command always prompts.
+Each shell command requires explicit consent even when contained.

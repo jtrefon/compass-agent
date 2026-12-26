@@ -96,6 +96,7 @@ struct ResourceGovernorTests {
             events.append("second-end")
             await governor.releaseInferenceSlot()
         }
+        #expect(await waitUntil { await governor.waitingCount == 1 })
         let third = Task {
             await governor.acquireInferenceSlot()
             events.append("third-start")
@@ -103,7 +104,7 @@ struct ResourceGovernorTests {
             await governor.releaseInferenceSlot()
         }
 
-        try? await Task.sleep(for: .milliseconds(20))
+        #expect(await waitUntil { await governor.waitingCount == 2 })
         #expect(events.values == ["first-start"])
 
         await gate.release()

@@ -25,6 +25,14 @@ for arg in "$@"; do
   esac
 done
 
+revision=$(git rev-parse HEAD)
+require_clean_revision() {
+  if [ -n "$(git status --porcelain)" ] || [ "$revision" != "$(git rev-parse HEAD)" ]; then
+    echo "benchmark: requires a clean, unchanged revision" >&2
+    exit 1
+  fi
+}
+require_clean_revision
 if [ "$MODE" = "run" ]; then
   if [ "${COMPASS_RUN_BENCHMARKS:-}" != "1" ] && [ ! -f "$MARKER" ]; then
     echo "benchmark: gated run refused; set COMPASS_RUN_BENCHMARKS=1 or touch $MARKER (SPEC-023-AC1)" >&2
@@ -38,16 +46,20 @@ if [ "$MODE" = "run" ]; then
     echo "benchmark: harness Tests/LocalBenchmarkTests.swift has not landed yet (SPEC-023-AC1)" >&2
     exit 1
   fi
-  touch "$MARKER"
+  candidate=".build/benchmark-candidate.json"
+  rm -f "$candidate" "$RESULTS"
+  printf '%s' "$revision" > "$MARKER"
   trap 'rm -f "$MARKER"' EXIT
   xcodebuild -project compass-agent.xcodeproj -scheme compass-agent \
     -configuration Release -derivedDataPath .build \
     -destination 'platform=macOS,arch=arm64' \
     -only-testing:"$TEST_CLASS" ENABLE_TESTABILITY=YES test
-  if [ ! -f "$RESULTS" ]; then
+  require_clean_revision
+  if [ ! -f "$candidate" ]; then
     echo "benchmark: run produced no $RESULTS (SPEC-023-AC1)" >&2
     exit 1
   fi
+  mv "$candidate" "$RESULTS"
   echo "benchmark: metrics recorded at $RESULTS"
   exit 0
 fi
