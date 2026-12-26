@@ -38,7 +38,7 @@
 | SPEC-006 | v0.2.0 · P0 | SPEC-006-AC2 — Missing model files are downloaded with progress | green | `Tests/ModelStoreTests.swift::downloadsMissingFiles` — missing files download into the model directory with progress |
 | SPEC-006 | v0.2.0 · P0 | SPEC-006-AC3 — Cached model works offline and corrupt files are re-fetched | green | `Tests/ModelStoreTests.swift::cachedModelIsOffline` — complete cache loads offline without touching the downloader<br>`Tests/ModelStoreTests.swift::corruptFileRefetch` — truncated file is re-fetched once, persistent corruption surfaces an error |
 | SPEC-006 | v0.2.0 · P0 | SPEC-006-AC4 — Model storage never touches the workspace | green | `Tests/ModelStoreTests.swift::storageStaysInBaseDirectory` — all model storage stays under the configured base directory |
-| SPEC-007 | v0.2.0 · P1 | SPEC-007-AC1 — Streaming text updates in place | green | `Tests/ChatViewModelTests.swift::streamsTextInPlace` — assistant text streams into place and commits once complete |
+| SPEC-007 | v0.2.0 · P1 | SPEC-007-AC1 — Streaming text updates in place | green | `Tests/ChatViewModelTests.swift::streamsTextInPlace` — assistant text streams into place and commits once complete<br>`Tests/ChatViewRenderTests.swift::mountedViewUpdatesInPlace` — the mounted chat view updates in place while streaming |
 | SPEC-007 | v0.2.0 · P1 | SPEC-007-AC2 — Reasoning is rendered separately from the answer | green | `Tests/ChatViewModelTests.swift::reasoningStaysSeparate` — reasoning is kept out of the committed content |
 | SPEC-007 | v0.2.0 · P1 | SPEC-007-AC3 — Stop cancels, preserves partial output, and re-enables input | green | `Tests/ChatViewModelTests.swift::stopKeepsPartialOutput` — stop cancels, keeps partial output marked incomplete, and accepts a new message |
 | SPEC-007 | v0.2.0 · P1 | SPEC-007-AC4 — Provider errors are recoverable | green | `Tests/ChatViewModelTests.swift::providerErrorRecoverable` — provider errors surface inline, drop the failed draft, and allow retry |
@@ -138,4 +138,4 @@
 | SPEC-031 | v0.4.0 · P1 | SPEC-031-AC3 — Change claims are verified against evidence | draft | **MISSING** |
 | SPEC-031 | v0.4.0 · P1 | SPEC-031-AC4 — One review surface handles approval and diff evidence | draft | **MISSING** |
 
-Specs: 31 · Acceptance criteria: 133 · Tagged tests: 41
+Specs: 31 · Acceptance criteria: 133 · Tagged tests: 42

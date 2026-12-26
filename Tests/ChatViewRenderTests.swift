@@ -148,6 +148,29 @@ struct ChatViewRenderTests {
         #expect(render(ChatView().environmentObject(container)) != nil)
     }
 
+    // spec: SPEC-007-AC1
+    @Test("the mounted chat view updates in place while streaming")
+    func mountedViewUpdatesInPlace() async throws {
+        let (container, _) = try makeContainer(mode: .rich)
+        let host = NSHostingView(rootView: AnyView(
+            ChatView().environmentObject(container).frame(width: 900, height: 700)
+        ))
+        host.frame = NSRect(x: 0, y: 0, width: 900, height: 700)
+        let before = Self.snapshot(host)
+        container.chatViewModel.send("Read note.txt")
+        #expect(await waitFor { container.chatViewModel.messages.count == 4 })
+        let after = Self.snapshot(host)
+        #expect(!before.isEmpty, "offscreen snapshot failed")
+        #expect(before != after, "mounted ChatView never re-rendered while streaming")
+    }
+
+    private static func snapshot(_ host: NSHostingView<AnyView>) -> Data {
+        host.layoutSubtreeIfNeeded()
+        guard let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return Data() }
+        host.cacheDisplay(in: host.bounds, to: rep)
+        return rep.representation(using: .png, properties: [:]) ?? Data()
+    }
+
     @Test("summarizes tool arguments for chips")
     func summarizesArguments() {
         #expect(MessageRow.argumentSummary(.object([:])) == nil)
