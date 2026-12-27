@@ -2,7 +2,9 @@
 import Foundation
 import MLX
 import MLXGuidedGeneration
+@_spi(Testing) import MLXLLM
 import MLXLMCommon
+import MLXScriptedLM
 import Testing
 
 @Suite("Schema-constrained Qwen calls")
@@ -32,12 +34,13 @@ struct GuidanceTests {
         sample.prompt(MLXArray([1]))
         for byte in "<tool_call>\n<function=".utf8 {
             sample.didSample(token: MLXArray(Int32(byte)))
+            try #require(!sample.failed, "failed on byte \(byte)")
         }
-        let logits = sample.process(logits: MLXArray.zeros([1, 128]))
-        #expect(logits[0, 120].item(Float.self) == -.infinity)
-        #expect(logits[0, 114].item(Float.self) == 0)
+        let logits = sample.process(logits: MLXArray.zeros([1, 128])).asArray(Float.self)
+        #expect(logits[120] == -.infinity)
+        #expect(logits[114] == 0)
         sample.didSample(token: MLXArray(Int32(120)))
-        #expect(sample.process(logits: MLXArray.zeros([128]))[0].item(Float.self) == 0)
+        #expect(sample.process(logits: MLXArray.zeros([128])).asArray(Float.self).first == 0)
     }
 
     // spec: SPEC-010-AC4
@@ -49,6 +52,42 @@ struct GuidanceTests {
         #expect(trace.contains("qwen3_5"))
         await #expect(throws: ModelProviderError.self) {
             try await ToolGrammar.check(.qwen35, actual: .json, diagnostics: diagnostics)
+        }
+    }
+}
+
+extension GuidanceTests {
+    // spec: SPEC-010-AC1
+    @Test func terminalLookahead() throws {
+        var mask = try ToolMask(grammar: matcher(), eos: 0)
+        mask.didSample(token: MLXArray(Int32(0)))
+        _ = mask.process(logits: MLXArray.zeros([128]))
+        mask.didSample(token: MLXArray(Int32(0)))
+        #expect(!mask.failed)
+    }
+
+    // spec: SPEC-010-AC4
+    @Test func scriptedGuidance() async throws {
+        try await Device.withDefaultDevice(.cpu) {
+            var configuration = ModelConfiguration(id: "fixture")
+            configuration.toolCallFormat = .qwen35
+            let scenario = try ScriptedScenario(
+                transcript: Transcript([.user("hello"), .assistant("hi")]), configuration: configuration
+            ) { size in
+                Gemma3TextModel(.smallConfiguration(vocabularySize: size))
+            }
+            let model = LiveMLXLoadedModel(container: ModelContainer(context: scenario.context), format: .qwen35, diagnostics: nil)
+            let tool = ToolDefinition(name: "list", description: "List", schema: ListFilesTool.schema, tier: .readOnly)
+            let specs = MLXMessageMapper.upstreamToolSpecs(from: [tool])
+            for tools in [nil, specs, specs] {
+                let request = MLXGenerationRequest(history: [], last: .user("hello"), tools: tools, parameters: .init(maxTokens: 10))
+                let stream = await model.stream(request, signal: AgentSignal())
+                var answer = ""
+                for try await event in stream {
+                    if case let .chunk(text) = event { answer += text }
+                }
+                #expect(answer == "hi")
+            }
         }
     }
 }

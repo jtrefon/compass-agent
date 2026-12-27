@@ -66,3 +66,13 @@ struct PathContainmentTests {
         }
     }
 }
+
+extension PathContainmentTests {
+    // spec: SPEC-028-AC1
+    @Test func kernelPaths() {
+        for path in ["/var/a", "/tmp/b", "/Users/test", "/private/tmp/b"] {
+            let expected = path == "/var/a" || path == "/tmp/b" ? "/private" + path : path
+            #expect(PathContainment.kernelPath(URL(fileURLWithPath: path)) == expected)
+        }
+    }
+}

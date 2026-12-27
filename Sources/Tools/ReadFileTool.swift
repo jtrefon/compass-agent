@@ -30,7 +30,9 @@ struct ReadFileTool: Tool {
         }
         let url: URL
         do {
-            url = try containment.resolve(rawPath)
+            _ = try containment.resolve(rawPath)
+            // Open the requested path without following links introduced during approval.
+            url = containment.workspaceRoot.appendingPathComponent(rawPath)
         } catch {
             return .failure(String(describing: error))
         }
@@ -39,7 +41,7 @@ struct ReadFileTool: Tool {
         let end = arguments["end_line"]?.intValue ?? Int.max
         guard start <= end else { return .failure("Invalid line range.") }
         guard await !signal.isCancelled, !Task.isCancelled else { throw ToolError.cancelled }
-        let descriptor = open(url.path, O_RDONLY | O_NONBLOCK | O_CLOEXEC | O_NOFOLLOW)
+        let descriptor = open(PathContainment.kernelPath(url), O_RDONLY | O_NONBLOCK | O_CLOEXEC | O_NOFOLLOW_ANY)
         guard descriptor >= 0 else { return .failure("File not found or unreadable: \(rawPath)") }
         let handle = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
         defer { try? handle.close() }

@@ -18,7 +18,8 @@ private actor Investigator: ModelProvider {
 
 @MainActor
 @Suite("Workspace investigation")
-struct WorkspaceTests {
+final class WorkspaceTests {
+    deinit { try? FileManager.default.removeItem(at: root) }
     private let root: URL
     private let app: AppContainer
 
@@ -106,6 +107,22 @@ struct WorkspaceTests {
         #expect(await call("read", ["path": .string(".env.local")]).content.contains("secret-marker"))
         await app.approval.setHandler { _ in false }
         #expect(await call("read", ["path": .string(".env.local")]).isError)
+    }
+
+    // spec: SPEC-028-AC1
+    @Test func redirectedApproval() async throws {
+        try put(".env", "original")
+        try put(".env.other", "different")
+        let path = root.appendingPathComponent(".env")
+        await app.approval.setHandler { _ in
+            do {
+                try FileManager.default.removeItem(at: path)
+                try FileManager.default.createSymbolicLink(atPath: path.path, withDestinationPath: ".env.other")
+                return true
+            } catch { return false }
+        }
+        let result = await call("read", ["path": .string(".env")])
+        #expect(result.isError)
     }
 
     // spec: SPEC-028-AC2
@@ -203,6 +220,22 @@ extension WorkspaceTests {
         #expect(kill(child, 0) == -1)
     }
 
+    // spec: SPEC-028-AC5
+    @Test func cancelStartedSearch() async throws {
+        let signal = AgentSignal()
+        let pid = Mutex<Int32>(0)
+        let search = SearchFilesTool(workspaceRoot: root) { child in
+            pid.withLock { $0 = child }
+            await signal.cancel()
+        }
+        await #expect(throws: ToolError.self) {
+            try await search.run(arguments: ["pattern": .string("needle")], signal: signal)
+        }
+        let child = pid.withLock { $0 }
+        try #require(child > 0)
+        #expect(kill(child, 0) == -1)
+    }
+
     // spec: SPEC-028-AC3
     @Test func localSession() async throws {
         try put("Guide.md", "Example")
@@ -210,5 +243,19 @@ extension WorkspaceTests {
         #expect(await waitFor { !app.chatViewModel.isSending })
         #expect(app.chatViewModel.messages.contains { $0.role == .tool })
         #expect(app.chatViewModel.messages.last?.content == "See Guide.md")
+    }
+}
+
+extension WorkspaceTests {
+    // spec: SPEC-028-AC1
+    @Test func approvalSheet() async throws {
+        try put(".env", "secret")
+        let task = Task { await call("read", ["path": .string(".env")]) }
+        #expect(await waitFor { app.chatViewModel.pendingApproval != nil })
+        #expect(app.chatViewModel.pendingApproval?.sensitive == true)
+        app.chatViewModel.resolveApproval(false)
+        #expect(await task.value.isError)
+        let request = ApprovalRequest(toolName: "read", tier: .readOnly, summary: "private", sensitive: true)
+        #expect(await !ApprovalController().authorize(request))
     }
 }

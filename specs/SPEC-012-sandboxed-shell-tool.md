@@ -60,8 +60,8 @@ Every shell invocation needs explicit approval under AGENTS.md. Risk classificat
 
 ### SPEC-012-AC6 — Sandbox confinement cannot be bypassed by the shell
 
-**Given** an approved shell command  
-**When** it runs inside the generated Seatbelt profile  
+**Given** an approved shell command\
+**When** it runs inside the generated Seatbelt profile\
 **Then** it cannot read files outside the workspace and required system/toolchain paths, cannot reach the network unless explicitly approved for that invocation, and the profile's deny rules cover sensitive locations even inside the workspace.
 
 **Verified-By:** test

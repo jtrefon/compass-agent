@@ -1,10 +1,10 @@
 ---
 ID: SPEC-035
 Title: Workspace discovery
-Status: red
+Status: green
 Owner: "@jack"
 Created: 2026-12-26
-Verified: TBD
+Verified: 2026-12-27
 Target-Version: 0.3.0
 Priority: P0
 ADRs: ADR-004, ADR-014

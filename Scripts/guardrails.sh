@@ -29,7 +29,7 @@ check_code "singletons are banned; inject via AppContainer" \
   'static[[:space:]]+(private[[:space:]]+|fileprivate[[:space:]]+)?(let|var)[[:space:]]+[^=]*\bshared\b'
 check_code "global EventBus is banned" '\bEventBus\b'
 check_code "legacy Compass engine symbols are banned" \
-  '\b(OrchestrationGraph|ToolLoopHandler|ToolAliasRegistry|RequestClassifier|MissionControl|ToolMarkupStripper|FAISS|VectorStore)\b'
+  '\b(OrchestrationGraph|ToolLoopHandler|ToolAliasRegistry|RequestClassifier|MissionControl|ToolMarkupStripper|ToolCallParser|ToolMarkupParser|parseToolCalls|FAISS|VectorStore)\b'
 check_code "state must never be written into .ide" '"\.ide"|/\.ide/|'"'"'\.ide'"'"''
 check_code "@unchecked Sendable is banned" '@unchecked Sendable'
 check_code "nonisolated(unsafe) is banned" 'nonisolated\(unsafe\)'

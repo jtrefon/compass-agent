@@ -49,14 +49,14 @@
 | SPEC-008 | v0.6.0 · P0 | SPEC-008-AC2 — `edit` requires a unique exact match | draft | **MISSING** |
 | SPEC-008 | v0.6.0 · P0 | SPEC-008-AC3 — Concurrent writes to one path are serialized | draft | **MISSING** |
 | SPEC-008 | v0.6.0 · P0 | SPEC-008-AC4 — Oversized and binary targets are rejected | draft | **MISSING** |
-| SPEC-009 | v0.3.0 · P0 | SPEC-009-AC1 — Literal search returns bounded relative results | red | `Tests/WorkspaceTests.swift::literal` |
-| SPEC-009 | v0.3.0 · P0 | SPEC-009-AC2 — Regex mode is explicit and invalid patterns return errors | red | `Tests/WorkspaceTests.swift::regex` |
-| SPEC-009 | v0.3.0 · P0 | SPEC-009-AC3 — Noise directories and binary/long lines are excluded | red | `Tests/WorkspaceTests.swift::exclusions` |
-| SPEC-009 | v0.3.0 · P0 | SPEC-009-AC4 — Timeout and cancellation terminate the search process | red | `Tests/WorkspaceTests.swift::cancellation` |
-| SPEC-010 | v0.3.0 · P0 | SPEC-010-AC1 — Tool schemas compile into the guided-decoding grammar | red | `Tests/GuidanceTests.swift::validCall` |
-| SPEC-010 | v0.3.0 · P0 | SPEC-010-AC2 — Only declared tools and valid arguments reach the executor | red | `Tests/GuidanceTests.swift::undeclaredCall` |
-| SPEC-010 | v0.3.0 · P0 | SPEC-010-AC3 — No free-text tool-call parser exists in the codebase | red | script `Scripts/guardrails.sh` |
-| SPEC-010 | v0.3.0 · P0 | SPEC-010-AC4 — Tool-call format is selected per model | red | `Tests/GuidanceTests.swift::format` |
+| SPEC-009 | v0.3.0 · P0 | SPEC-009-AC1 — Literal search returns bounded relative results | green | `Tests/WorkspaceTests.swift::literal` |
+| SPEC-009 | v0.3.0 · P0 | SPEC-009-AC2 — Regex mode is explicit and invalid patterns return errors | green | `Tests/WorkspaceTests.swift::regex` |
+| SPEC-009 | v0.3.0 · P0 | SPEC-009-AC3 — Noise directories and binary/long lines are excluded | green | `Tests/WorkspaceTests.swift::exclusions` |
+| SPEC-009 | v0.3.0 · P0 | SPEC-009-AC4 — Timeout and cancellation terminate the search process | green | `Tests/WorkspaceTests.swift::cancellation` |
+| SPEC-010 | v0.3.0 · P0 | SPEC-010-AC1 — Tool schemas compile into the guided-decoding grammar | green | `Tests/GuidanceTests.swift::validCall`<br>`Tests/GuidanceTests.swift::terminalLookahead` |
+| SPEC-010 | v0.3.0 · P0 | SPEC-010-AC2 — Only declared tools and valid arguments reach the executor | green | `Tests/GuidanceTests.swift::undeclaredCall` |
+| SPEC-010 | v0.3.0 · P0 | SPEC-010-AC3 — No free-text tool-call parser exists in the codebase | green | script `Scripts/guardrails.sh` |
+| SPEC-010 | v0.3.0 · P0 | SPEC-010-AC4 — Tool-call format is selected per model | green | `Tests/GuidanceTests.swift::format`<br>`Tests/GuidanceTests.swift::scriptedGuidance` |
 | SPEC-011 | v0.4.0 · P1 | SPEC-011-AC1 — First send creates a persisted conversation | draft | **MISSING** |
 | SPEC-011 | v0.4.0 · P1 | SPEC-011-AC2 — Every committed message is appended exactly once | draft | **MISSING** |
 | SPEC-011 | v0.4.0 · P1 | SPEC-011-AC3 — Relaunch restores the most recent conversation | draft | **MISSING** |
@@ -72,9 +72,9 @@
 | SPEC-013 | v0.7.0 · P0 | SPEC-013-AC3 — Every decision, automatic or human, is audited | draft | **MISSING** |
 | SPEC-013 | v0.7.0 · P0 | SPEC-013-AC4 — Session toggles reset and never widen silently | draft | **MISSING** |
 | SPEC-013 | v0.7.0 · P0 | SPEC-013-AC5 — Batch approval keeps decisions reviewable | draft | **MISSING** |
-| SPEC-014 | v0.3.0 · P0 | SPEC-014-AC1 — Choosing a folder sets the active workspace | red | `Tests/WorkspaceTests.swift::selection` |
-| SPEC-014 | v0.3.0 · P0 | SPEC-014-AC2 — Recent workspaces persist in Application Support | red | `Tests/WorkspaceTests.swift::recents` |
-| SPEC-014 | v0.3.0 · P0 | SPEC-014-AC3 — Switching workspace isolates conversations | red | `Tests/WorkspaceTests.swift::isolatedSwitch` |
+| SPEC-014 | v0.3.0 · P0 | SPEC-014-AC1 — Choosing a folder sets the active workspace | green | `Tests/ChatViewRenderTests.swift::workspacePickerStates` — Choose folder state, missing folder error and recent menu render<br>`Tests/WorkspaceTests.swift::selection` |
+| SPEC-014 | v0.3.0 · P0 | SPEC-014-AC2 — Recent workspaces persist in Application Support | green | `Tests/WorkspaceTests.swift::recents` |
+| SPEC-014 | v0.3.0 · P0 | SPEC-014-AC3 — Switching workspace isolates conversations | green | `Tests/WorkspaceTests.swift::isolatedSwitch` |
 | SPEC-015 | v0.4.0 · P2 | SPEC-015-AC1 — Sidebar lists conversations newest first | draft | **MISSING** |
 | SPEC-015 | v0.4.0 · P2 | SPEC-015-AC2 — Selecting a conversation loads its transcript | draft | **MISSING** |
 | SPEC-015 | v0.4.0 · P2 | SPEC-015-AC3 — Deleting a conversation requires confirmation and removes its file | draft | **MISSING** |
@@ -122,11 +122,11 @@
 | SPEC-027 | v0.4.0 · P0 | SPEC-027-AC3 — Hard per-run budgets are enforced | draft | **MISSING** |
 | SPEC-027 | v0.4.0 · P0 | SPEC-027-AC4 — Compaction cannot re-trigger in a loop | draft | **MISSING** |
 | SPEC-027 | v0.4.0 · P0 | SPEC-027-AC5 — Every run emits a structured stop report | draft | **MISSING** |
-| SPEC-028 | v0.3.0 · P0 | SPEC-028-AC1 — Sensitive-file policy is enforced consistently across all tools | red | `Tests/WorkspaceTests.swift::secrets` |
-| SPEC-028 | v0.3.0 · P0 | SPEC-028-AC2 — Enforce the sandbox on the read-only search helper | red | `Tests/WorkspaceTests.swift::hiddenMatches` |
-| SPEC-028 | v0.3.0 · P0 | SPEC-028-AC3 — Zero outbound network with the local provider | red | `Tests/WorkspaceTests.swift::localSession` |
-| SPEC-028 | v0.3.0 · P0 | SPEC-028-AC4 — No silent cloud fallback | red | `Tests/MLXModelProviderTests.swift::refusesMissingModel` — refuses to stream when the model is not installed |
-| SPEC-028 | v0.3.0 · P0 | SPEC-028-AC5 — No leftover background processes | red | `Tests/WorkspaceTests.swift::childExit` |
+| SPEC-028 | v0.3.0 · P0 | SPEC-028-AC1 — Sensitive-file policy is enforced consistently across all tools | green | `Tests/PathContainmentTests.swift::kernelPaths`<br>`Tests/WorkspaceTests.swift::secrets`<br>`Tests/WorkspaceTests.swift::redirectedApproval`<br>`Tests/WorkspaceTests.swift::approvalSheet` |
+| SPEC-028 | v0.3.0 · P0 | SPEC-028-AC2 — Enforce the sandbox on the read-only search helper | green | `Tests/WorkspaceTests.swift::hiddenMatches` |
+| SPEC-028 | v0.3.0 · P0 | SPEC-028-AC3 — Zero outbound network with the local provider | green | `Tests/WorkspaceTests.swift::localSession` |
+| SPEC-028 | v0.3.0 · P0 | SPEC-028-AC4 — No silent cloud fallback | green | `Tests/MLXModelProviderTests.swift::refusesMissingModel` — refuses to stream when the model is not installed |
+| SPEC-028 | v0.3.0 · P0 | SPEC-028-AC5 — No leftover background processes | green | `Tests/WorkspaceTests.swift::childExit`<br>`Tests/WorkspaceTests.swift::cancelStartedSearch` |
 | SPEC-029 | v0.4.0 · P0 | SPEC-029-AC1 — The ledger tracks the working set explicitly | draft | **MISSING** |
 | SPEC-029 | v0.4.0 · P0 | SPEC-029-AC2 — Redundant re-reads are detected and short-circuited | draft | **MISSING** |
 | SPEC-029 | v0.4.0 · P0 | SPEC-029-AC3 — Compaction preserves rules and ledger facts | draft | **MISSING** |
@@ -141,10 +141,10 @@
 | SPEC-031 | v0.6.0 · P1 | SPEC-031-AC2 — Out-of-scope file changes require confirmation | draft | **MISSING** |
 | SPEC-031 | v0.6.0 · P1 | SPEC-031-AC3 — Change claims are verified against evidence | draft | **MISSING** |
 | SPEC-031 | v0.6.0 · P1 | SPEC-031-AC4 — One review surface handles approval and diff evidence | draft | **MISSING** |
-| SPEC-032 | v0.3.0 · P2 | SPEC-032-AC1 — Run lifecycle events are recorded | red | `Tests/TraceWiringTests.swift::runLifecycleEventsRecorded` — successful and failed runs record lifecycle events |
-| SPEC-032 | v0.3.0 · P2 | SPEC-032-AC2 — Tool events record decisions, not arguments | red | `Tests/TraceWiringTests.swift::toolEventsRecorded` — tool events record decisions without arguments |
-| SPEC-032 | v0.3.0 · P2 | SPEC-032-AC3 — Generation timing is recorded | red | `Tests/TraceWiringTests.swift::generationTimingRecorded` — generation timing events recorded |
-| SPEC-032 | v0.3.0 · P2 | SPEC-032-AC4 — Trace fields stay local and content-free | red | `Tests/TraceWiringTests.swift::traceStaysContentFree` — trace contains no prompts paths or secrets |
+| SPEC-032 | v0.3.0 · P2 | SPEC-032-AC1 — Run lifecycle events are recorded | green | `Tests/TraceWiringTests.swift::runLifecycleEventsRecorded` — successful and failed runs record lifecycle events |
+| SPEC-032 | v0.3.0 · P2 | SPEC-032-AC2 — Tool events record decisions, not arguments | green | `Tests/TraceWiringTests.swift::toolEventsRecorded` — tool events record decisions without arguments |
+| SPEC-032 | v0.3.0 · P2 | SPEC-032-AC3 — Generation timing is recorded | green | `Tests/TraceWiringTests.swift::generationTimingRecorded` — generation timing events recorded |
+| SPEC-032 | v0.3.0 · P2 | SPEC-032-AC4 — Trace fields stay local and content-free | green | `Tests/TraceWiringTests.swift::traceStaysContentFree` — trace contains no prompts paths or secrets |
 | SPEC-033 | v0.2.0 · P2 | SPEC-033-AC1 — Block-structured rendering | green | `Tests/RichMarkdownTests.swift::structuredReplyRendersWithoutFailing` — structured reply renders without failing |
 | SPEC-033 | v0.2.0 · P2 | SPEC-033-AC2 — Syntax-highlighted code blocks | green | `Tests/RichMarkdownTests.swift::structuredReplyRendersWithoutFailing` — structured reply renders without failing |
 | SPEC-033 | v0.2.0 · P2 | SPEC-033-AC3 — Media attachments are https-only | green | `Tests/RichMarkdownTests.swift::imagePolicyIsHttpsOnly` — image policy keeps https URLs and rewrites every other scheme to alt text<br>`Tests/RichMarkdownTests.swift::imagePolicyCoversReferenceDefinitions` — image reference definitions are filtered too |
@@ -155,9 +155,9 @@
 | SPEC-034 | v0.2.1 · P0 | SPEC-034-AC4 — FIFO by arrival | green | `Tests/ResourceGovernorTests.swift::inferenceSlotSerializes` — inference slots serialize callers in FIFO order |
 | SPEC-034 | v0.2.1 · P0 | SPEC-034-AC5 — Release provenance | green | script `Scripts/benchmark.sh` |
 | SPEC-034 | v0.2.1 · P0 | SPEC-034-AC6 — Representative measurements | green | script `Scripts/benchmark.sh` |
-| SPEC-035 | v0.3.0 · P0 | SPEC-035-AC1 — List | red | `Tests/WorkspaceTests.swift::pages` |
-| SPEC-035 | v0.3.0 · P0 | SPEC-035-AC2 — Capabilities | red | `Tests/WorkspaceTests.swift::guidance` |
-| SPEC-035 | v0.3.0 · P0 | SPEC-035-AC3 — Evidence | red | `Tests/WorkspaceTests.swift::investigation` |
+| SPEC-035 | v0.3.0 · P0 | SPEC-035-AC1 — List | green | `Tests/WorkspaceTests.swift::pages` |
+| SPEC-035 | v0.3.0 · P0 | SPEC-035-AC2 — Capabilities | green | `Tests/WorkspaceTests.swift::guidance` |
+| SPEC-035 | v0.3.0 · P0 | SPEC-035-AC3 — Evidence | green | `Tests/WorkspaceTests.swift::investigation` |
 | SPEC-036 | v0.4.0 · P0 | SPEC-036-AC1 — Fixtures | draft | **MISSING** |
 | SPEC-036 | v0.4.0 · P0 | SPEC-036-AC2 — Quality | draft | **MISSING** |
 | SPEC-036 | v0.4.0 · P0 | SPEC-036-AC3 — Latency | draft | **MISSING** |
@@ -180,4 +180,4 @@
 | SPEC-041 | v0.5.0 · P1 | SPEC-041-AC3 — Cache isolation | draft | **MISSING** |
 | SPEC-041 | v0.5.0 · P1 | SPEC-041-AC4 — Model qualification | draft | **MISSING** |
 
-Specs: 41 · Acceptance criteria: 175 · Tagged tests: 82
+Specs: 41 · Acceptance criteria: 175 · Tagged tests: 89

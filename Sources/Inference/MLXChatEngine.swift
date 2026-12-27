@@ -12,8 +12,13 @@ actor MLXChatEngine: MLXEngine {
     private let loader: any MLXModelLoading
     private var loadedModel: any MLXLoadedModel?
 
-    init(modelDirectory: URL, spec: ModelSpec, settings: InferenceSettings? = nil) {
-        self.init(modelDirectory: modelDirectory, spec: spec, settings: settings, loader: LiveMLXModelLoader())
+    init(modelDirectory: URL, spec: ModelSpec, settings: InferenceSettings? = nil, diagnostics: Diagnostics? = nil) {
+        self.init(
+            modelDirectory: modelDirectory,
+            spec: spec,
+            settings: settings,
+            loader: LiveMLXModelLoader(format: spec.toolCallFormat, diagnostics: diagnostics)
+        )
     }
 
     init(
@@ -130,6 +135,9 @@ actor MLXChatEngine: MLXEngine {
 
 /// Live loader: upstream `LLMModelFactory` + `swift-transformers` tokenizer bridge.
 struct LiveMLXModelLoader: MLXModelLoading {
+    var format: ModelToolFormat = .qwen35
+    var diagnostics: Diagnostics?
+
     func loadModel(from directory: URL) async throws -> any MLXLoadedModel {
         // SPEC-038: bound reusable allocations independently of the active KV cache.
         Memory.cacheLimit = min(Memory.cacheLimit, 64 * 1024 * 1024)
@@ -137,7 +145,7 @@ struct LiveMLXModelLoader: MLXModelLoading {
             from: directory,
             using: SwiftTransformersTokenizerLoader()
         )
-        return LiveMLXLoadedModel(container: container)
+        return LiveMLXLoadedModel(container: container, format: format, diagnostics: diagnostics)
     }
 
     func release() async {
@@ -150,7 +158,13 @@ struct LiveMLXModelLoader: MLXModelLoading {
 actor LiveMLXLoadedModel: MLXLoadedModel {
     private let container: ModelContainer
 
-    init(container: ModelContainer) {
+    private let format: ModelToolFormat
+    private let diagnostics: Diagnostics?
+    private var grammar = ToolGrammar()
+
+    init(container: ModelContainer, format: ModelToolFormat, diagnostics: Diagnostics?) {
+        self.format = format
+        self.diagnostics = diagnostics
         self.container = container
     }
 
@@ -158,7 +172,21 @@ actor LiveMLXLoadedModel: MLXLoadedModel {
         let (stream, continuation) = AsyncThrowingStream<Generation, Error>.makeStream()
         let configuration = await container.configuration
         let tokenizer = await container.tokenizer
-        let components = Self.generationComponents(configuration: configuration, tokenizer: tokenizer)
+        var components = Self.generationComponents(configuration: configuration, tokenizer: tokenizer)
+        let mask: ToolMask?
+        do {
+            if let tools = request.tools {
+                try await ToolGrammar.check(format, actual: configuration.toolCallFormat, diagnostics: diagnostics)
+                let processor = try grammar.processor(tools, tokenizer: tokenizer)
+                mask = processor
+                components = components.appendingLogitProcessor { processor.copy() }
+            } else {
+                mask = nil
+            }
+        } catch {
+            continuation.finish(throwing: ModelProviderError.invalidToolCall(error.localizedDescription))
+            return stream
+        }
         let session = ChatSession(
             container,
             history: request.history,
@@ -176,6 +204,7 @@ actor LiveMLXLoadedModel: MLXLoadedModel {
                         continuation.finish(throwing: ModelProviderError.cancelled)
                         return
                     }
+                    if mask?.failed == true { throw ModelProviderError.invalidToolCall("Grammar rejected a token.") }
                     continuation.yield(generation)
                 }
                 continuation.finish()

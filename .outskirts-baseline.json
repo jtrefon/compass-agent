@@ -20,12 +20,6 @@
         "name" : "conversationStore"
       },
       {
-        "file" : "Sources/Support/ProcessSandbox.swift",
-        "id" : "s:12CompassAgent14ProcessSandboxO",
-        "kind" : "enum",
-        "name" : "ProcessSandbox"
-      },
-      {
         "file" : "Sources/Domain/Tool.swift",
         "id" : "s:12CompassAgent14ToolDefinitionV4tierAA14PermissionTierOvp",
         "kind" : "var.instance",

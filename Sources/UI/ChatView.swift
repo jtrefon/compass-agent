@@ -5,6 +5,7 @@ struct ChatView: View {
 
     var body: some View {
         ChatSurface(viewModel: container.chatViewModel)
+            .id(ObjectIdentifier(container.chatViewModel))
     }
 }
 
@@ -14,6 +15,7 @@ struct ChatView: View {
 private struct ChatSurface: View {
     @ObservedObject private var viewModel: ChatViewModel
     @EnvironmentObject private var container: AppContainer
+    @State private var choosingFolder = false
     @State private var draft = ""
     @State private var composerHeight: CGFloat = DesignTokens.Control.height
     @FocusState private var composerFocused: Bool
@@ -21,12 +23,6 @@ private struct ChatSurface: View {
     init(viewModel: ChatViewModel) {
         _viewModel = ObservedObject(wrappedValue: viewModel)
     }
-
-    private static let suggestions = [
-        "Summarize this workspace",
-        "Find a likely bug",
-        "Explain how this project is structured"
-    ]
 
     var body: some View {
         ZStack {
@@ -73,7 +69,8 @@ private struct ChatSurface: View {
             Text("Compass Agent")
                 .font(.headline)
             Spacer(minLength: DesignTokens.Spacing.sm)
-            headerPill(icon: "folder", text: container.workspaceName)
+            WorkspacePicker(container: container, choosingFolder: $choosingFolder)
+                .disabled(viewModel.isSending)
             headerPill(
                 icon: "cpu",
                 text: container.modelStore.spec.displayName,
@@ -140,14 +137,18 @@ private struct ChatSurface: View {
             Image(systemName: "sparkles")
                 .font(.system(size: 28, weight: .medium))
                 .foregroundStyle(.tint)
-            Text("What are we building?")
+            Text("What would you like to explore?")
                 .font(.title3.weight(.semibold))
             Text("Private by default — \(container.modelStore.spec.displayName) runs entirely on this Mac.")
                 .font(DesignTokens.Typography.caption)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
+            if container.workspaceRoot == nil {
+                Text("Choose a folder above to explore files.")
+                    .foregroundStyle(.secondary)
+            }
             HStack(spacing: DesignTokens.Spacing.sm) {
-                ForEach(Self.suggestions, id: \.self) { suggestion in
+                ForEach(container.suggestions, id: \.self) { suggestion in
                     Button {
                         draft = suggestion
                         composerFocused = true

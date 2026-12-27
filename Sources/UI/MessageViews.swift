@@ -59,6 +59,8 @@ struct MessageRow: View {
                 StructuredText(markdown: MarkdownImagePolicy.sanitized(MarkdownLineBreaks.promoted(message.content)))
                     // App overrides first: structuredTextStyle sets the same
                     // environment keys, and the innermost modifier wins.
+                    .textual.imageAttachmentLoader(.image(named: MarkdownImagePolicy.offlineAsset))
+                    .textual.emojiAttachmentLoader(.emoji(named: MarkdownImagePolicy.offlineAsset))
                     .textual.inlineStyle(CompassMarkdownStyle.inlineStyle)
                     .textual.headingStyle(CompassHeadingStyle())
                     .textual.structuredTextStyle(.gitHub)

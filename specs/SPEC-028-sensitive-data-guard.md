@@ -1,10 +1,10 @@
 ---
 ID: SPEC-028
 Title: Sensitive data guard and zero-network local mode
-Status: red
+Status: green
 Owner: "@jack"
 Created: 2026-12-25
-Verified: TBD
+Verified: 2026-12-27
 Target-Version: 0.3.0
 Priority: P0
 ADRs: ADR-006, ADR-007
@@ -65,6 +65,6 @@ Public testing of local coding agents found three recurring privacy failures: ag
 
 ## Notes
 
-The sensitive policy is one pure, table-driven function consumed by `ToolExecutor`, `ProcessSandbox`, and the shell argument analyzer — never duplicated per tool. Tests for `read`, `search`, and `bash` must share one expectation table so a bypasse cannot exist in only one tool.
+WorkspacePolicy supplies shared checks and search exclusions. Discovery omits sensitive entries. An explicit read needs a fresh grant for that file. Future write and shell capabilities must enforce AC1 before registration. Local Markdown attachments never fetch URLs.
 
-Discovery omits sensitive entries. An explicit read needs a fresh grant for that file. Future write and shell capabilities must enforce AC1 before registration. Local Markdown attachments never fetch URLs.
+Run `./Scripts/offline-smoke.sh` after coverage with cached weights. The runner links the Debug app, requires the bundled prompts, checks an explicit Seatbelt denial and verifies a model answer against a tool result with outbound IP connections denied. The default tests exercise scripted local sessions without weights.

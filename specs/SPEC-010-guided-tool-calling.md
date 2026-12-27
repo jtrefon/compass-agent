@@ -1,10 +1,10 @@
 ---
 ID: SPEC-010
 Title: Guided structured tool calling
-Status: red
+Status: green
 Owner: "@jack"
 Created: 2026-12-25
-Verified: TBD
+Verified: 2026-12-27
 Target-Version: 0.3.0
 Priority: P0
 ADRs: ADR-004

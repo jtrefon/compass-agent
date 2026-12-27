@@ -35,7 +35,6 @@ struct ApprovalCard: View {
                     .glassEffect(.regular, in: Capsule())
                 Button("Allow") { onResolve(true) }
                     .buttonStyle(.plain)
-                    .keyboardShortcut(.defaultAction)
                     .padding(.horizontal, DesignTokens.Spacing.md)
                     .padding(.vertical, DesignTokens.Spacing.sm)
                     .glassEffect(.regular.tint(.accentColor.opacity(0.5)), in: Capsule())

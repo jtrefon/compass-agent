@@ -5,7 +5,7 @@ import Testing
 /// Gated real-weight smoke test. Run with:
 ///   COMPASS_RUN_MLX_SMOKE=1 xcodebuild test -only-testing:CompassAgentTests/MLXProviderIntegrationTests ...
 /// Requires the pinned model in Application Support/Compass Agent/models (or ModelStore default dir).
-@Suite("MLXProviderIntegration")
+@Suite("MLXProviderIntegration", .serialized)
 struct MLXProviderIntegrationTests {
     private static let smokeEnabled: Bool = {
         if ProcessInfo.processInfo.environment["COMPASS_RUN_MLX_SMOKE"] == "1" { return true }

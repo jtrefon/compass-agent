@@ -8,8 +8,14 @@ struct PathContainment: Sendable {
         self.workspaceRoot = workspaceRoot.standardizedFileURL.resolvingSymlinksInPath()
     }
 
+    /// Foundation shortens these kernel paths through system symlinks.
+    static func kernelPath(_ url: URL) -> String {
+        let path = url.path
+        return path.hasPrefix("/var/") || path.hasPrefix("/tmp/") ? "/private" + path : path
+    }
+
     func resolve(_ rawPath: String) throws -> URL {
-        guard !rawPath.isEmpty, !rawPath.hasPrefix("/") else {
+        guard !rawPath.isEmpty, !rawPath.utf8.contains(0), !rawPath.hasPrefix("/") else {
             throw ToolError.pathEscapesWorkspace(rawPath)
         }
 

@@ -32,18 +32,14 @@ actor ToolExecutor {
             tierName = "\(type.tier)"
             let arguments = try validate(call.arguments, against: type.schema)
 
-            // Every tool that accepts a `path` argument goes through the single containment check.
-            if let rawPath = arguments["path"]?.stringValue {
-                _ = try containment.resolve(rawPath)
+            var resolved = arguments
+            if let path = arguments["path"]?.stringValue {
+                let target = try containment.resolve(path)
+                resolved["path"] = .string(containment.relativePath(for: target))
             }
-
-            let approved = await approval.authorize(
-                ApprovalRequest(
-                    toolName: type.name,
-                    tier: type.tier,
-                    summary: "\(type.name)(\(arguments))"
-                )
-            )
+            let pinned = resolved
+            let request = approvalRequest(type, arguments: arguments, pinned: pinned)
+            let approved = await approval.authorize(request)
             guard await !signal.isCancelled, !Task.isCancelled else { throw ToolError.cancelled }
             guard approved else {
                 await recordTool(name: call.name, tier: tierName, approved: false, started: started, status: "error")
@@ -57,7 +53,7 @@ actor ToolExecutor {
 
             let payload = try await runWithTimeout(type.timeout) {
                 guard await !signal.isCancelled, !Task.isCancelled else { throw ToolError.cancelled }
-                return try await tool.run(arguments: arguments, signal: signal)
+                return try await tool.run(arguments: pinned, signal: signal)
             }
             await recordTool(
                 name: call.name,
@@ -73,7 +69,13 @@ actor ToolExecutor {
                 isError: payload.isError
             )
         } catch {
-            await recordTool(name: call.name, tier: tierName, approved: nil, started: started, status: "error")
+            await recordTool(
+                name: tierName == "unknown" ? "unknown" : call.name,
+                tier: tierName,
+                approved: nil,
+                started: started,
+                status: "error"
+            )
             return ToolResult(
                 toolCallID: call.id,
                 toolName: call.name,
@@ -93,6 +95,22 @@ actor ToolExecutor {
         await diagnostics?.record(
             Diagnostics.TraceEvent(kind: "tool", message: message, toolName: name)
         )
+    }
+
+    private func approvalRequest(_ type: any Tool.Type, arguments: [String: JSONValue], pinned: [String: JSONValue]) -> ApprovalRequest {
+        var request = ApprovalRequest(toolName: type.name, tier: type.tier, summary: "\(type.name)(\(arguments))")
+        if let path = arguments["path"]?.stringValue, let target = pinned["path"]?.stringValue {
+            let url = containment.workspaceRoot.appendingPathComponent(target)
+            if WorkspacePolicy.protected(path) || WorkspacePolicy.protected(url.path) {
+                request = ApprovalRequest(
+                    toolName: type.name,
+                    tier: type.tier,
+                    summary: "Sensitive path. Allow this one access to \(url.path)?",
+                    sensitive: true
+                )
+            }
+        }
+        return request
     }
 
     // MARK: - Validation and timeout

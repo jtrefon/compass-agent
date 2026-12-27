@@ -18,12 +18,12 @@
 
 ## Non-negotiable invariants
 
-1. **One composition root.** `AppContainer` is created once in `CompassAgentApp` and injected explicitly. **Zero `static shared` singletons, zero global `EventBus`, zero static weak references on `NSApp`/`AppDelegate`.** SwiftUI receives dependencies through `@Environment` or initializer injection.
+1. **One composition root.** `AppContainer` is created once in `CompassAgentApp` and injected explicitly. It replaces the entire workspace session on explicit folder selection, retaining the provider. No folder means no tools. **Zero `static shared` singletons, zero global `EventBus`, zero static weak references on `NSApp`/`AppDelegate`.** SwiftUI receives dependencies through `@Environment` or initializer injection.
 2. **One agent loop.** `AgentLoop` is a single `for iteration in 0..<maxIterations` loop. No phase state machine, no graph runner, no request classifier, no dual-recovery/stall heuristics, no plan-driven sub-loops. Exit on no tool calls, iteration cap, token cap, or cancellation.
 3. **One provider abstraction.** `ModelProvider` is the only interface `AgentLoop` knows. Local MLX is the first implementation; a remote OpenAI-compatible provider may be added later without touching the loop. Local and remote never become separate pipelines with divergent semantics.
-4. **Guided tool calls, not text parsing.** Tool calls come from `MLXGuidedGeneration` structured output. Do not add regex/tool-markup parsers, tool-name alias registries, or a commit-boundary markup stripper. If a model cannot emit structured calls, that model is unsupported.
+4. **Guided tool calls, not text parsing.** The local adapter applies schema-derived MLXGuidedGeneration masks and consumes only structured MLXLMCommon tool events. Do not add regex/tool-markup parsers, tool-name alias registries, or a commit-boundary markup stripper. If a model cannot emit structured calls, that model is unsupported.
 5. **Tools declare their own contract.** Every tool conforms to `Tool` with a name, JSON Schema, permission tier, and timeout. `ToolExecutor` is the single choke point for schema validation, path containment, approval, execution, and result formatting. No tool executes anything directly from model text.
-6. **Permissions from day one.** `.readOnly` executes freely; `.workspaceWrite` is confined to the open workspace; `.shell` requires explicit user approval and runs inside a generated `sandbox-exec` profile. `App Sandbox` stays off only so we can spawn sandboxed children. Never run a shell with inherited host credentials.
+6. **Permissions from day one.** `.readOnly` requires fresh approval for sensitive paths. List and search omit sensitive entries, search runs a sandboxed fixed helper, and Markdown attachments stay offline; `.workspaceWrite` is confined to the open workspace; `.shell` requires explicit user approval and runs inside a generated `sandbox-exec` profile. `App Sandbox` stays off only so we can spawn sandboxed children. Never run a shell with inherited host credentials.
 7. **State in Application Support.** Conversations, traces, and model weights live under `~/Library/Application Support/Compass Agent/`. Never write `.ide/` or any state directory into a user's project. Workspace files change only through explicit tool calls.
 8. **macOS 27+ only.** No backwards-compatibility shims, no `#available` branches for older OS, no x86_64, no legacy session decoders, no tool-name aliases.
 9. **Swift 6 strict concurrency.** Services that own mutable state are `actor` or `@MainActor`. No `@unchecked Sendable` escapes hatches without a written justification in [docs/DECISIONS.md](docs/DECISIONS.md).
@@ -271,14 +271,14 @@ File: `specs/SPEC-008-write-edit-tools.md`
 - SPEC-008-AC3 — Concurrent writes to one path are serialized
 - SPEC-008-AC4 — Oversized and binary targets are rejected
 
-### SPEC-009 — Workspace search tool (`red` · v0.3.0 · P0)
+### SPEC-009 — Workspace search tool (`green` · v0.3.0 · P0)
 File: `specs/SPEC-009-search-tool.md`
 - SPEC-009-AC1 — Literal search returns bounded relative results
 - SPEC-009-AC2 — Regex mode is explicit and invalid patterns return errors
 - SPEC-009-AC3 — Noise directories and binary/long lines are excluded
 - SPEC-009-AC4 — Timeout and cancellation terminate the search process
 
-### SPEC-010 — Guided structured tool calling (`red` · v0.3.0 · P0)
+### SPEC-010 — Guided structured tool calling (`green` · v0.3.0 · P0)
 File: `specs/SPEC-010-guided-tool-calling.md`
 - SPEC-010-AC1 — Tool schemas compile into the guided-decoding grammar
 - SPEC-010-AC2 — Only declared tools and valid arguments reach the executor
@@ -309,7 +309,7 @@ File: `specs/SPEC-013-permission-policy.md`
 - SPEC-013-AC4 — Session toggles reset and never widen silently
 - SPEC-013-AC5 — Batch approval keeps decisions reviewable
 
-### SPEC-014 — Workspace picker and recent workspaces (`red` · v0.3.0 · P0)
+### SPEC-014 — Workspace picker and recent workspaces (`green` · v0.3.0 · P0)
 File: `specs/SPEC-014-workspace-picker.md`
 - SPEC-014-AC1 — Choosing a folder sets the active workspace
 - SPEC-014-AC2 — Recent workspaces persist in Application Support
@@ -398,7 +398,7 @@ File: `specs/SPEC-027-run-budgets-loop-circuit-breaker.md`
 - SPEC-027-AC4 — Compaction cannot re-trigger in a loop
 - SPEC-027-AC5 — Every run emits a structured stop report
 
-### SPEC-028 — Sensitive data guard and zero-network local mode (`red` · v0.3.0 · P0)
+### SPEC-028 — Sensitive data guard and zero-network local mode (`green` · v0.3.0 · P0)
 File: `specs/SPEC-028-sensitive-data-guard.md`
 - SPEC-028-AC1 — Sensitive-file policy is enforced consistently across all tools
 - SPEC-028-AC2 — Enforce the sandbox on the read-only search helper
@@ -429,7 +429,7 @@ File: `specs/SPEC-031-scope-guard-diff-review.md`
 - SPEC-031-AC3 — Change claims are verified against evidence
 - SPEC-031-AC4 — One review surface handles approval and diff evidence
 
-### SPEC-032 — Local trace wiring for agent lifecycle events (`red` · v0.3.0 · P2)
+### SPEC-032 — Local trace wiring for agent lifecycle events (`green` · v0.3.0 · P2)
 File: `specs/SPEC-032-local-trace-wiring.md`
 - SPEC-032-AC1 — Run lifecycle events are recorded
 - SPEC-032-AC2 — Tool events record decisions, not arguments
@@ -452,7 +452,7 @@ File: `specs/SPEC-034-runtime-reliability.md`
 - SPEC-034-AC5 — Release provenance
 - SPEC-034-AC6 — Representative measurements
 
-### SPEC-035 — Workspace discovery (`red` · v0.3.0 · P0)
+### SPEC-035 — Workspace discovery (`green` · v0.3.0 · P0)
 File: `specs/SPEC-035-workspace-discovery.md`
 - SPEC-035-AC1 — List
 - SPEC-035-AC2 — Capabilities
@@ -518,6 +518,7 @@ File: `specs/SPEC-041-inference-responsiveness.md`
 - ADR-017 — Context ledger instead of RAG or hope-based compaction
 - ADR-018 — Ad-hoc signing without hardened runtime for local builds
 - ADR-019 — Adopt Textual for assistant markdown rendering
+- ADR-020 — Bind read-only investigation to one selected folder
 
 ## 5. Toolchain and Dependencies
 

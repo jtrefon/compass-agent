@@ -1,10 +1,10 @@
 ---
 ID: SPEC-009
 Title: Workspace search tool
-Status: red
+Status: green
 Owner: "@jack"
 Created: 2026-12-25
-Verified: TBD
+Verified: 2026-12-27
 Target-Version: 0.3.0
 Priority: P0
 ADRs: ADR-005, ADR-006
