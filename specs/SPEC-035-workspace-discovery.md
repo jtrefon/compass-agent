@@ -1,7 +1,7 @@
 ---
 ID: SPEC-035
 Title: Workspace discovery
-Status: draft
+Status: red
 Owner: "@jack"
 Created: 2026-12-26
 Verified: TBD
@@ -41,3 +41,5 @@ ADRs: ADR-004, ADR-014
 ## Out of scope
 
 Computer control and additional agent loops.
+
+Pages contain at most 50 entries sorted by name with an integer offset. Hide excluded build, metadata and sensitive entries and skip symlinks. Folder selection is explicit. Chat starts with no registered workspace tools.

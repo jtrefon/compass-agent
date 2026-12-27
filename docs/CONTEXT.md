@@ -271,14 +271,14 @@ File: `specs/SPEC-008-write-edit-tools.md`
 - SPEC-008-AC3 — Concurrent writes to one path are serialized
 - SPEC-008-AC4 — Oversized and binary targets are rejected
 
-### SPEC-009 — Workspace search tool (`draft` · v0.3.0 · P0)
+### SPEC-009 — Workspace search tool (`red` · v0.3.0 · P0)
 File: `specs/SPEC-009-search-tool.md`
 - SPEC-009-AC1 — Literal search returns bounded relative results
 - SPEC-009-AC2 — Regex mode is explicit and invalid patterns return errors
 - SPEC-009-AC3 — Noise directories and binary/long lines are excluded
 - SPEC-009-AC4 — Timeout and cancellation terminate the search process
 
-### SPEC-010 — Guided structured tool calling (`draft` · v0.3.0 · P0)
+### SPEC-010 — Guided structured tool calling (`red` · v0.3.0 · P0)
 File: `specs/SPEC-010-guided-tool-calling.md`
 - SPEC-010-AC1 — Tool schemas compile into the guided-decoding grammar
 - SPEC-010-AC2 — Only declared tools and valid arguments reach the executor
@@ -299,6 +299,7 @@ File: `specs/SPEC-012-sandboxed-shell-tool.md`
 - SPEC-012-AC3 — Host secrets are stripped from the child environment
 - SPEC-012-AC4 — Timeout and cancel kill the whole process group
 - SPEC-012-AC5 — Non-zero exit returns structured failure
+- SPEC-012-AC6 — Sandbox confinement cannot be bypassed by the shell
 
 ### SPEC-013 — Risk-based permission policy and approval UX (`draft` · v0.7.0 · P0)
 File: `specs/SPEC-013-permission-policy.md`
@@ -308,7 +309,7 @@ File: `specs/SPEC-013-permission-policy.md`
 - SPEC-013-AC4 — Session toggles reset and never widen silently
 - SPEC-013-AC5 — Batch approval keeps decisions reviewable
 
-### SPEC-014 — Workspace picker and recent workspaces (`draft` · v0.3.0 · P0)
+### SPEC-014 — Workspace picker and recent workspaces (`red` · v0.3.0 · P0)
 File: `specs/SPEC-014-workspace-picker.md`
 - SPEC-014-AC1 — Choosing a folder sets the active workspace
 - SPEC-014-AC2 — Recent workspaces persist in Application Support
@@ -397,10 +398,10 @@ File: `specs/SPEC-027-run-budgets-loop-circuit-breaker.md`
 - SPEC-027-AC4 — Compaction cannot re-trigger in a loop
 - SPEC-027-AC5 — Every run emits a structured stop report
 
-### SPEC-028 — Sensitive data guard and zero-network local mode (`draft` · v0.3.0 · P0)
+### SPEC-028 — Sensitive data guard and zero-network local mode (`red` · v0.3.0 · P0)
 File: `specs/SPEC-028-sensitive-data-guard.md`
 - SPEC-028-AC1 — Sensitive-file policy is enforced consistently across all tools
-- SPEC-028-AC2 — Sandbox confinement cannot be bypassed by the shell
+- SPEC-028-AC2 — Enforce the sandbox on the read-only search helper
 - SPEC-028-AC3 — Zero outbound network with the local provider
 - SPEC-028-AC4 — No silent cloud fallback
 - SPEC-028-AC5 — No leftover background processes
@@ -428,7 +429,7 @@ File: `specs/SPEC-031-scope-guard-diff-review.md`
 - SPEC-031-AC3 — Change claims are verified against evidence
 - SPEC-031-AC4 — One review surface handles approval and diff evidence
 
-### SPEC-032 — Local trace wiring for agent lifecycle events (`draft` · v0.3.0 · P2)
+### SPEC-032 — Local trace wiring for agent lifecycle events (`red` · v0.3.0 · P2)
 File: `specs/SPEC-032-local-trace-wiring.md`
 - SPEC-032-AC1 — Run lifecycle events are recorded
 - SPEC-032-AC2 — Tool events record decisions, not arguments
@@ -451,7 +452,7 @@ File: `specs/SPEC-034-runtime-reliability.md`
 - SPEC-034-AC5 — Release provenance
 - SPEC-034-AC6 — Representative measurements
 
-### SPEC-035 — Workspace discovery (`draft` · v0.3.0 · P0)
+### SPEC-035 — Workspace discovery (`red` · v0.3.0 · P0)
 File: `specs/SPEC-035-workspace-discovery.md`
 - SPEC-035-AC1 — List
 - SPEC-035-AC2 — Capabilities
@@ -475,6 +476,26 @@ File: `specs/SPEC-038-inference-performance.md`
 - SPEC-038-AC2 — Preserve both workloads
 - SPEC-038-AC3 — Measure warm reload separately
 - SPEC-038-AC4 — Compile the chat template during tokenizer loading
+
+### SPEC-039 — Local vision attachments (`draft` · v0.4.0 · P1)
+File: `specs/SPEC-039-local-vision-attachments.md`
+- SPEC-039-AC1 — Opt-in images
+- SPEC-039-AC2 — Native inference
+- SPEC-039-AC3 — Isolation
+- SPEC-039-AC4 — Qualification
+
+### SPEC-040 — Multi-token prediction qualification (`draft` · v0.5.0 · P1)
+File: `specs/SPEC-040-multi-token-prediction-qualification.md`
+- SPEC-040-AC1 — Compatibility
+- SPEC-040-AC2 — Correctness
+- SPEC-040-AC3 — Performance
+
+### SPEC-041 — Inference responsiveness (`draft` · v0.5.0 · P1)
+File: `specs/SPEC-041-inference-responsiveness.md`
+- SPEC-041-AC1 — Separate latency
+- SPEC-041-AC2 — Thinking budgets
+- SPEC-041-AC3 — Cache isolation
+- SPEC-041-AC4 — Model qualification
 
 ## 4. Architecture Decision Records
 

@@ -184,6 +184,7 @@ struct MLXModelProviderTests {
     }
 
     // spec: SPEC-005-AC1
+    // spec: SPEC-028-AC4
     @Test("refuses to stream when the model is not installed")
     func refusesMissingModel() async throws {
         let harness = try await makeHarness(installed: false)

@@ -1,7 +1,7 @@
 ---
 ID: SPEC-010
 Title: Guided structured tool calling
-Status: draft
+Status: red
 Owner: "@jack"
 Created: 2026-12-25
 Verified: TBD

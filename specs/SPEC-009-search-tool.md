@@ -1,7 +1,7 @@
 ---
 ID: SPEC-009
 Title: Workspace search tool
-Status: draft
+Status: red
 Owner: "@jack"
 Created: 2026-12-25
 Verified: TBD
@@ -62,3 +62,5 @@ MVP search is a bounded literal `rg` invocation — no index, no embeddings, no 
 ## Notes
 
 `RunCommandTool` is not required for search; the tool owns its single `Process` invocation, the only allowed `Process()` site alongside the shell tool.
+
+Return at most 50 matching lines, 320 characters each. Use a fixed Homebrew or bundled ripgrep, never a workspace executable.

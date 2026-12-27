@@ -1,7 +1,7 @@
 ---
 ID: SPEC-028
 Title: Sensitive data guard and zero-network local mode
-Status: draft
+Status: red
 Owner: "@jack"
 Created: 2026-12-25
 Verified: TBD
@@ -21,16 +21,16 @@ Public testing of local coding agents found three recurring privacy failures: ag
 ### SPEC-028-AC1 — Sensitive-file policy is enforced consistently across all tools
 
 **Given** a path that matches the sensitive policy (credential dotfiles such as `.env*`, private keys, keychains, cloud CLI credential directories, browser profile stores)  
-**When** any tool attempts to read, search, edit, or reference it — including `read`, `search`, `write`, `edit`, and shell commands (`bash`, including `cat`/`grep` redirection)  
+**When** a registered tool accesses the path directly or through an alias
 **Then** the access is denied unless the user grants a one-time approval, and the denial is identical in kind regardless of which tool was used.
 
 **Verified-By:** test
 
-### SPEC-028-AC2 — Sandbox confinement cannot be bypassed by the shell
+### SPEC-028-AC2 — Enforce the sandbox on the read-only search helper
 
-**Given** an approved shell command  
-**When** it runs inside the generated Seatbelt profile  
-**Then** it cannot read files outside the workspace and required system/toolchain paths, cannot reach the network unless explicitly approved for that invocation, and the profile's deny rules cover sensitive locations even inside the workspace.
+**Given** a workspace with secrets and external links
+**When** search launches its fixed helper
+**Then** restrict reads to the workspace and runtime dependencies, deny network and writes and omit sensitive matches. Shell-specific confinement moves intact to SPEC-012-AC6.
 
 **Verified-By:** test
 
@@ -66,3 +66,5 @@ Public testing of local coding agents found three recurring privacy failures: ag
 ## Notes
 
 The sensitive policy is one pure, table-driven function consumed by `ToolExecutor`, `ProcessSandbox`, and the shell argument analyzer — never duplicated per tool. Tests for `read`, `search`, and `bash` must share one expectation table so a bypasse cannot exist in only one tool.
+
+Discovery omits sensitive entries. An explicit read needs a fresh grant for that file. Future write and shell capabilities must enforce AC1 before registration. Local Markdown attachments never fetch URLs.

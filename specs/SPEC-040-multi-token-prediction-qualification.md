@@ -1,0 +1,43 @@
+---
+ID: SPEC-040
+Title: Multi-token prediction qualification
+Status: draft
+Owner: "@jack"
+Created: 2026-12-27
+Verified: TBD
+Target-Version: 0.5.0
+Priority: P1
+ADRs: ADR-004, ADR-010, ADR-013
+---
+
+# SPEC-040 — Multi-token prediction qualification
+
+## Behavior
+
+### SPEC-040-AC1 — Compatibility
+
+**Given** an optional local MTP drafter
+**When** the provider loads it
+**Then** require pinned matching weights, architecture, tokenizer and memory headroom and default to standard decoding when absent.
+
+**Verified-By:** test
+
+### SPEC-040-AC2 — Correctness
+
+**Given** identical guided tool and text workloads
+**When** MTP is enabled experimentally
+**Then** verify output quality, valid calls, cancellation, context isolation and verifier rejection handling against standard decoding.
+
+**Verified-By:** test
+
+### SPEC-040-AC3 — Performance
+
+**Given** paired runs on reference hardware
+**When** considering enablement
+**Then** require at least 25% sustained decode improvement and 40 tokens/s, at most 500 MB extra footprint and at most 10% first-delta regression without relaxing existing release gates.
+
+**Verified-By:** test
+
+## Out of scope
+
+Autonomous capture, computer control and cloud fallback.

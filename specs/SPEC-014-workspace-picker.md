@@ -1,7 +1,7 @@
 ---
 ID: SPEC-014
 Title: Workspace picker and recent workspaces
-Status: draft
+Status: red
 Owner: "@jack"
 Created: 2026-12-25
 Verified: TBD
