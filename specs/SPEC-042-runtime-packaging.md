@@ -1,10 +1,10 @@
 ---
 ID: SPEC-042
 Title: Self-contained workspace search and MLX linkage
-Status: red
+Status: green
 Owner: "@jack"
 Created: 2026-12-28
-Verified: TBD
+Verified: 2026-12-28
 Target-Version: 0.3.0
 Priority: P0
 ADRs: ADR-020
@@ -41,3 +41,7 @@ ADRs: ADR-020
 ## Out of scope
 
 Model changes and threshold changes.
+
+## Qualification
+
+The Release run on `38e0a2b` passed the unchanged gate and the 20-turn fixture on 2026-12-28. Initial load took 720 ms and full reload took 319 ms. The original and schema-enabled means were 213 ms and 449 ms to first delta. The slower decode mean was 32.01 tokens/s and sampled peak was 2,866 MB. The individual tool prompt reached its first delta in 908 ms. The original candidate missed guided latency and decode. The intermediate candidate also missed reload. No waivers were used.

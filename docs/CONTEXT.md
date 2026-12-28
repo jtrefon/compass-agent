@@ -497,7 +497,7 @@ File: `specs/SPEC-041-inference-responsiveness.md`
 - SPEC-041-AC3 — Cache isolation
 - SPEC-041-AC4 — Model qualification
 
-### SPEC-042 — Self-contained workspace search and MLX linkage (`red` · v0.3.0 · P0)
+### SPEC-042 — Self-contained workspace search and MLX linkage (`green` · v0.3.0 · P0)
 File: `specs/SPEC-042-runtime-packaging.md`
 - SPEC-042-AC1 — Bundle the sandboxed helper
 - SPEC-042-AC2 — Single MLX runtime
@@ -528,7 +528,7 @@ File: `specs/SPEC-042-runtime-packaging.md`
 
 ## 5. Toolchain and Dependencies
 
-- project version: `0.2.1`
+- project version: `0.3.0`
 - macOS 27.0+, Xcode 27.3+, Swift 6.4, Apple Silicon only
 - First-time setup: `xcodebuild -downloadComponent MetalToolchain`
 
