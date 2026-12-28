@@ -179,5 +179,8 @@
 | SPEC-041 | v0.5.0 · P1 | SPEC-041-AC2 — Thinking budgets | draft | **MISSING** |
 | SPEC-041 | v0.5.0 · P1 | SPEC-041-AC3 — Cache isolation | draft | **MISSING** |
 | SPEC-041 | v0.5.0 · P1 | SPEC-041-AC4 — Model qualification | draft | **MISSING** |
+| SPEC-042 | v0.3.0 · P0 | SPEC-042-AC1 — Bundle the sandboxed helper | red | script `Scripts/runtime-check.sh` |
+| SPEC-042 | v0.3.0 · P0 | SPEC-042-AC2 — Single MLX runtime | red | script `Scripts/runtime-check.sh` |
+| SPEC-042 | v0.3.0 · P0 | SPEC-042-AC3 — Release performance | red | script `Scripts/benchmark.sh` |
 
-Specs: 41 · Acceptance criteria: 175 · Tagged tests: 89
+Specs: 42 · Acceptance criteria: 178 · Tagged tests: 89

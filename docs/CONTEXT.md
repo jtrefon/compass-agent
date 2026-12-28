@@ -497,6 +497,12 @@ File: `specs/SPEC-041-inference-responsiveness.md`
 - SPEC-041-AC3 — Cache isolation
 - SPEC-041-AC4 — Model qualification
 
+### SPEC-042 — Self-contained workspace search and MLX linkage (`red` · v0.3.0 · P0)
+File: `specs/SPEC-042-runtime-packaging.md`
+- SPEC-042-AC1 — Bundle the sandboxed helper
+- SPEC-042-AC2 — Single MLX runtime
+- SPEC-042-AC3 — Release performance
+
 ## 4. Architecture Decision Records
 
 - ADR-001 — Fresh repository, not a fork of Compass IDE
