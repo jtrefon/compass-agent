@@ -7,8 +7,8 @@ import MLXLMCommon
 import MLXScriptedLM
 import Testing
 
-@Suite("Schema-constrained Qwen calls")
-struct GuidanceTests {
+/// Share the serialized runtime suite. The live loader tests mutate process-wide MLX allocator limits.
+extension MLXLiveRuntimeTests {
     private func matcher() throws -> GrammarConstraint {
         let tokens = (0 ... 127).compactMap { UnicodeScalar($0).map(String.init) }
         let tokenizer = try GrammarTokenizer(vocab: tokens, vocabType: .raw, eosTokenId: 0)
@@ -56,7 +56,7 @@ struct GuidanceTests {
     }
 }
 
-extension GuidanceTests {
+extension MLXLiveRuntimeTests {
     // spec: SPEC-010-AC1
     @Test func terminalLookahead() throws {
         var mask = try ToolMask(grammar: matcher(), eos: 0)

@@ -21,7 +21,9 @@ if [ "$NO_RUN" -eq 0 ]; then
     -destination 'platform=macOS,arch=arm64' \
     -enableCodeCoverage YES -resultBundlePath .build/Test.xcresult \
     test > .build/test.log 2>&1 || {
-      echo "coverage: tests failed; tail of log:"
+      echo "coverage: tests failed; first diagnostics and tail of log:"
+      grep -Ei 'recorded an issue|fatal error|uncaught exception|signal [0-9]+|crash|assertion failed|unexpected exit|restarting after|error: .*test' .build/test.log \
+        | cut -c1-400 | head -40 || true
       tail -40 .build/test.log
       exit 1
     }
