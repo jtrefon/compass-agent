@@ -45,10 +45,21 @@ struct MLXLiveRuntimeTests {
         return directory
     }
 
+    // spec: SPEC-042-AC3
+    @Test func tokenizerIsBoundToOneLoad() async throws {
+        let directory = try makeTokenizerDirectory(includeTemplate: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let loader = SwiftTransformersTokenizerLoader(directory: directory)
+        _ = try await loader.load(from: directory)
+        await #expect(throws: CocoaError.self) {
+            try await loader.load(from: directory.deletingLastPathComponent())
+        }
+    }
+
     @Test("loads a tokenizer through the bridge and forwards tokenizer operations")
     func bridgesTokenizer() async throws {
         let directory = try makeTokenizerDirectory(includeTemplate: true)
-        let tokenizer = try await SwiftTransformersTokenizerLoader().load(from: directory)
+        let tokenizer = try await SwiftTransformersTokenizerLoader(directory: directory).load(from: directory)
 
         let ids = tokenizer.encode(text: "hello world", addSpecialTokens: false)
         #expect(!ids.isEmpty)
@@ -74,7 +85,7 @@ struct MLXLiveRuntimeTests {
         let directory = try makeTokenizerDirectory(includeTemplate: false)
 
         await #expect(throws: (any Error).self) {
-            try await SwiftTransformersTokenizerLoader().load(from: directory)
+            try await SwiftTransformersTokenizerLoader(directory: directory).load(from: directory)
         }
     }
 

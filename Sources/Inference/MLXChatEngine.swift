@@ -142,9 +142,12 @@ struct LiveMLXModelLoader: MLXModelLoading {
     func loadModel(from directory: URL) async throws -> any MLXLoadedModel {
         // SPEC-038: bound reusable allocations independently of the active KV cache.
         Memory.cacheLimit = min(Memory.cacheLimit, 64 * 1024 * 1024)
+        // Start fresh tokenizer work before the factory constructs the model graph.
+        let loader = SwiftTransformersTokenizerLoader(directory: directory)
+        defer { loader.preparation.cancel() }
         let container = try await LLMModelFactory.shared.loadContainer(
             from: directory,
-            using: SwiftTransformersTokenizerLoader()
+            using: loader
         )
         return LiveMLXLoadedModel(container: container, format: format, diagnostics: diagnostics)
     }
@@ -176,7 +179,7 @@ actor LiveMLXLoadedModel: MLXLoadedModel {
         let (stream, continuation) = AsyncThrowingStream<Generation, Error>.makeStream()
         let configuration = await container.configuration
         let tokenizer = await container.tokenizer
-        if vocabulary == nil { vocabulary = ToolGrammar.prepare(tokenizer) }
+        if request.tools != nil, vocabulary == nil { vocabulary = ToolGrammar.prepare(tokenizer) }
         var components = Self.generationComponents(configuration: configuration, tokenizer: tokenizer)
         let mask: ToolMask?
         do {
@@ -214,6 +217,7 @@ actor LiveMLXLoadedModel: MLXLoadedModel {
                     }
                     if mask?.failed == true { throw ModelProviderError.invalidToolCall("Grammar rejected a token.") }
                     continuation.yield(generation)
+                    if vocabulary == nil { vocabulary = ToolGrammar.prepare(tokenizer) }
                 }
                 continuation.finish()
             } catch is CancellationError {
@@ -250,7 +254,20 @@ actor LiveMLXLoadedModel: MLXLoadedModel {
 
 /// Bridges `swift-transformers`' tokenizer into the `MLXLMCommon.Tokenizer` protocol.
 struct SwiftTransformersTokenizerLoader: TokenizerLoader {
+    private let directory: URL
+    let preparation: Task<any MLXLMCommon.Tokenizer, Error>
+
+    init(directory: URL) {
+        self.directory = directory.standardizedFileURL
+        preparation = Task(priority: .userInitiated) { try await Self.prepare(directory) }
+    }
+
     func load(from directory: URL) async throws -> any MLXLMCommon.Tokenizer {
+        guard directory.standardizedFileURL.path == self.directory.path else { throw CocoaError(.fileReadInvalidFileName) }
+        return try await preparation.value
+    }
+
+    private static func prepare(_ directory: URL) async throws -> any MLXLMCommon.Tokenizer {
         let upstream = try await AutoTokenizer.from(modelFolder: directory)
         let tokenizer = TokenizerBridge(upstream: upstream)
         // Validate and compile Jinja while the factory loads weights in parallel.

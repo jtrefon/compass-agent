@@ -183,4 +183,4 @@
 | SPEC-042 | v0.3.0 · P0 | SPEC-042-AC2 — Single MLX runtime | red | script `Scripts/runtime-check.sh` |
 | SPEC-042 | v0.3.0 · P0 | SPEC-042-AC3 — Release performance | red | script `Scripts/benchmark.sh` |
 
-Specs: 42 · Acceptance criteria: 178 · Tagged tests: 89
+Specs: 42 · Acceptance criteria: 178 · Tagged tests: 90
