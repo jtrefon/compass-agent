@@ -126,3 +126,15 @@ Locally built apps are ad-hoc signed ("Sign to Run Locally"). Embedded SPM frame
 **Status:** Accepted (2026-12-26)
 
 SPEC-033 needs block-structured markdown with syntax highlighting and media. Apple's `AttributedString(markdown:)` plus `Text` silently drops block layout — paragraph breaks and list markers are consumed into presentation-intent attributes `Text` never lays out (the SPEC-007-AC6 root cause) — and a hand-rolled highlighter is a separate project. Adopt Textual (MIT, Swift 6, macOS 15+): Foundation-parser block views via `StructuredText`, Prism highlighting via `HighlighterTheme`, and an https-only image policy applied before rendering because model output is untrusted (SPEC-033-AC3). The in-house `ChatMarkdown` renderer retires in the same change; the dependency root and its transitive runtime deps (swift-concurrency-extras, swiftui-math) join the deps-check allowlist, pinned to Textual 0.5.x.
+
+## ADR-020 — Bind read-only investigation to one selected folder
+
+AppContainer owns a replaceable session. Changing folders replaces history, approvals, registry and loop together while retaining the loaded model. Without a selection the registry is empty. The executor checks both requested and resolved paths before each sensitive access. File reads refuse symlink traversal after approval. Search runs a fixed ripgrep command with a minimal environment under a read-only Seatbelt profile. Discovery excludes sensitive entries. Markdown attachment loaders use offline resources only.
+
+The local adapter derives Qwen structural constraints from registered schemas and caches the compiled grammar. Each generation gets a fresh matcher. MLXLMCommon remains responsible for structured events. This keeps model-specific decoding outside AgentLoop (SPEC-009, SPEC-010, SPEC-014, SPEC-028, SPEC-035).
+
+### ADR-020 packaging and inference follow-up (SPEC-042)
+
+The build stages ripgrep and PCRE2 with notices, rewrites the helper dependency to the adjacent app Frameworks directory and signs both outputs. Search grants read access to that library and no Homebrew tree. MLXLMCommon comes through the upstream model and scripted products. Explicit additional product links duplicated runtime classes in both binaries. Coverage and benchmark runs check the hosted process logs.
+
+The loaded model owns one background grammar vocabulary task shared across turns and cancelled on teardown. Only the tokenizer data is prepared ahead of use. Schemas still compile on demand and matchers stay per request.

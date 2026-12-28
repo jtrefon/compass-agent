@@ -6,6 +6,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-28
+
+### Added
+
+- Choose a folder and investigate it with paginated listings, sandboxed ripgrep search and bounded reads. Sensitive paths require one-time approval. Changing folders resets the chat.
+- Constrain local Qwen tool calls using registered schemas and record guidance metadata in local traces. Disable remote Markdown attachment loading.
+
+### Runtime
+
+- Include ripgrep and PCRE2 in the app with their licenses. Search runs without a Homebrew installation.
+- Remove duplicate MLX runtime linkage. Overlap fresh tokenizer setup with model construction and reuse grammar vocabulary across turns.
+
 ## [0.2.1] - 2026-12-26
 
 ### Fixed

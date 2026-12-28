@@ -9,7 +9,7 @@ struct CompassAgentApp: App {
     }
 
     var body: some Scene {
-        WindowGroup("Compass Agent") {
+        Window("Compass Agent", id: "chat") {
             ChatView()
                 .environmentObject(container)
         }

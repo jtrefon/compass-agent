@@ -6,14 +6,14 @@
 
 A single-window, local-first agentic chat app for macOS 27+. No editor, no IDE, no RAG, no legacy compatibility.
 
-**Status: bootstrap** — architecture, contracts, docs, and build scaffold are in place; implementation proceeds via [BOOTSTRAP_PROMPT.md](BOOTSTRAP_PROMPT.md).
+Choose a folder to enable local list, search and read tools. Switching folders starts a fresh conversation. Sensitive reads need approval each time.
 
 ## Shape of the product
 
 - One window, one conversation, one tool loop.
 - Built-in inference via upstream `mlx-swift` / `mlx-swift-lm` (in-process MLX, Apple Silicon).
 - Tool-calling via `MLXGuidedGeneration` (grammar-constrained) — no custom tool-markup parsers.
-- Explicit permission tiers and a sandboxed shell from day one.
+- Read-only workspace tools with sandboxed search. Shell execution is deferred.
 - App state lives in `Application Support`, never inside the user's project directory.
 
 ## Requirements
@@ -25,6 +25,7 @@ A single-window, local-first agentic chat app for macOS 27+. No editor, no IDE, 
 | Swift | 6.4 (Swift 6 language mode, strict concurrency) |
 | Hardware | Apple Silicon (MLX / Metal) |
 | Dependencies | `mlx-swift` 0.33.1, `mlx-swift-lm` 3.33.0 — upstream SPM, no vendored fork |
+| Build inputs | `brew install ripgrep pcre2` under `/opt/homebrew`. Xcode bundles the search executable, library and licenses. No Homebrew runtime required. |
 | First-time setup | `xcodebuild -downloadComponent MetalToolchain` (required to compile MLX Metal shaders) |
 
 ## Build and workflow
@@ -35,6 +36,7 @@ A single-window, local-first agentic chat app for macOS 27+. No editor, no IDE, 
 ./Scripts/preflight.sh --fast
 ./Scripts/build.sh           # xcodebuild (Debug)
 ./Scripts/coverage.sh        # tests + coverage ratchet
+./Scripts/offline-smoke.sh   # optional after coverage, requires cached weights and denies outbound IP
 ./Scripts/spec-check.sh --write   # regenerate docs/TRACEABILITY.md
 ./Scripts/context-pack.sh --write # regenerate docs/CONTEXT.md
 ```

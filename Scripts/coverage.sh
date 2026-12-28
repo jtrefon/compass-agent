@@ -25,6 +25,7 @@ if [ "$NO_RUN" -eq 0 ]; then
       tail -40 .build/test.log
       exit 1
     }
+  ./Scripts/runtime-check.sh Debug .build/test.log
 fi
 
 rm -rf .build/coverage-export

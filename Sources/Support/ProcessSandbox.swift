@@ -1,33 +1,27 @@
 import Foundation
 
-/// Generates a per-invocation Seatbelt profile for approved shell commands.
-/// Workspace is read/write; everything else is read-only; network is denied by default.
+/// Search has no shell, user environment, network, or workspace writes.
 enum ProcessSandbox {
-    static let cleanEnvironmentKeys: Set<String> = ["PATH", "HOME", "TERM", "LANG", "LC_ALL", "TMPDIR"]
-
-    static func profile(workspaceRoot: URL, allowNetwork: Bool = false) -> String {
-        let escaped = workspaceRoot.path
-            .replacingOccurrences(of: "\\", with: "\\\\")
-            .replacingOccurrences(of: "\"", with: "\\\"")
-        let networkRule = allowNetwork ? "" : "\n  (deny network*)\n"
+    static func searchProfile(root: URL, executable: URL) -> String {
+        func quote(_ path: String) -> String {
+            path.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
+        }
+        let helper = quote(executable.resolvingSymlinksInPath().path)
+        let directory = PathContainment.kernelPath(root)
+        let library = executable.deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Frameworks/libpcre2-8.0.dylib")
+        let dependency = quote(PathContainment.kernelPath(library))
         return """
         (version 1)
         (deny default)
-        (allow process* (subpath "/usr/bin") (subpath "/bin") (subpath "/usr/sbin") (subpath "/sbin"))
-        (allow sysctl-read)
-        (allow mach-lookup (global-name "com.apple.system.opendirectoryd.api"))
-        (allow file-read*)
-        (allow file-write* (subpath "\(escaped)") (subpath "/private/var/folders"))
-        (allow process-exec)
-        \(networkRule)
-        )
+        (import "system.sb")
+        (allow file-map-executable (literal "\(helper)") (literal "\(dependency)"))
+        (allow sysctl-read file-read-metadata)
+        (allow process-exec (literal "\(helper)"))
+        (allow file-read* (literal "\(helper)") (subpath "\(quote(directory))")
+            (subpath "/usr/lib") (subpath "/System/Library") (literal "\(dependency)")
+            (literal "/dev/null") (literal "/dev/urandom") (literal "/dev/random"))
+        (deny network*)
         """
-    }
-
-    static func cleanEnvironment() -> [String: String] {
-        let env = ProcessInfo.processInfo.environment
-        return cleanEnvironmentKeys.reduce(into: [:]) { result, key in
-            if let value = env[key] { result[key] = value }
-        }
     }
 }

@@ -10,11 +10,9 @@
 		CA0000000000000000000030 /* MLX in Frameworks */ = {isa = PBXBuildFile; productRef = CA0000000000000000000012 /* MLX */; };
 		CA0000000000000000000031 /* MLXNN in Frameworks */ = {isa = PBXBuildFile; productRef = CA0000000000000000000013 /* MLXNN */; };
 		CA0000000000000000000032 /* MLXOptimizers in Frameworks */ = {isa = PBXBuildFile; productRef = CA0000000000000000000014 /* MLXOptimizers */; };
-		CA0000000000000000000033 /* MLXLMCommon in Frameworks */ = {isa = PBXBuildFile; productRef = CA0000000000000000000015 /* MLXLMCommon */; };
 		CA0000000000000000000034 /* MLXLLM in Frameworks */ = {isa = PBXBuildFile; productRef = CA0000000000000000000016 /* MLXLLM */; };
 		CA0000000000000000000035 /* MLXGuidedGeneration in Frameworks */ = {isa = PBXBuildFile; productRef = CA0000000000000000000017 /* MLXGuidedGeneration */; };
 		CA0000000000000000000039 /* MLXScriptedLM in Frameworks */ = {isa = PBXBuildFile; productRef = CA0000000000000000000019 /* MLXScriptedLM */; };
-		CA0000000000000000000045 /* MLXLMCommon in Frameworks */ = {isa = PBXBuildFile; productRef = CA0000000000000000000046 /* MLXLMCommon */; };
 		CA0000000000000000000044 /* Tokenizers in Frameworks */ = {isa = PBXBuildFile; productRef = CA0000000000000000000043 /* Tokenizers */; };
 /* End PBXBuildFile section */
 
@@ -60,7 +58,6 @@
 				CA0000000000000000000031 /* MLXNN in Frameworks */,
 				CA0000000000000000000032 /* MLXOptimizers in Frameworks */,
 				CA0000000000000000000044 /* Tokenizers in Frameworks */,
-				CA0000000000000000000033 /* MLXLMCommon in Frameworks */,
 				CA0000000000000000000034 /* MLXLLM in Frameworks */,
 				CA0000000000000000000035 /* MLXGuidedGeneration in Frameworks */,
 			);
@@ -71,7 +68,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				CA0000000000000000000039 /* MLXScriptedLM in Frameworks */,
-				CA0000000000000000000045 /* MLXLMCommon in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -107,6 +103,7 @@
 				CA0000000000000000000005 /* Sources */,
 				CA0000000000000000000003 /* Frameworks */,
 				CA0000000000000000000004 /* Resources */,
+				CA0000000000000000000052 /* Bundle search */,
 			);
 			buildRules = (
 			);
@@ -117,7 +114,6 @@
 				CA0000000000000000000012 /* MLX */,
 				CA0000000000000000000013 /* MLXNN */,
 				CA0000000000000000000014 /* MLXOptimizers */,
-				CA0000000000000000000015 /* MLXLMCommon */,
 				CA0000000000000000000016 /* MLXLLM */,
 				CA0000000000000000000017 /* MLXGuidedGeneration */,
 				CA0000000000000000000043 /* Tokenizers */,
@@ -147,7 +143,6 @@
 			name = CompassAgentTests;
 			packageProductDependencies = (
 				CA0000000000000000000019 /* MLXScriptedLM */,
-				CA0000000000000000000046 /* MLXLMCommon */,
 				CA0000000000000000000051 /* Textual */,
 			);
 			fileSystemSynchronizedGroups = (
@@ -201,6 +196,19 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		CA0000000000000000000052 /* Bundle search */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			inputPaths = ("$(SRCROOT)/Scripts/bundle-search.sh", "/opt/homebrew/opt/ripgrep/bin/rg", "/opt/homebrew/opt/pcre2/lib/libpcre2-8.0.dylib", "/opt/homebrew/opt/ripgrep/LICENSE-MIT", "/opt/homebrew/opt/pcre2/LICENCE.md");
+			name = "Bundle search";
+			outputPaths = ("$(TARGET_BUILD_DIR)/$(CONTENTS_FOLDER_PATH)/MacOS/rg", "$(TARGET_BUILD_DIR)/$(CONTENTS_FOLDER_PATH)/Frameworks/libpcre2-8.0.dylib", "$(TARGET_BUILD_DIR)/$(CONTENTS_FOLDER_PATH)/Resources/ripgrep-LICENSE.txt", "$(TARGET_BUILD_DIR)/$(CONTENTS_FOLDER_PATH)/Resources/PCRE2-LICENSE.txt");
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "sh \"$SRCROOT/Scripts/bundle-search.sh\"";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXResourcesBuildPhase section */
 		CA0000000000000000000004 /* Resources */ = {
@@ -256,7 +264,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.2.1;
+				MARKETING_VERSION = 0.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = tdc.compass-agent;
 				PRODUCT_MODULE_NAME = CompassAgent;
 				PRODUCT_NAME = "Compass Agent";
@@ -277,7 +285,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.2.1;
+				MARKETING_VERSION = 0.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = tdc.compass-agent;
 				PRODUCT_MODULE_NAME = CompassAgent;
 				PRODUCT_NAME = "Compass Agent";
@@ -451,11 +459,6 @@
 			package = CA0000000000000000000010 /* XCRemoteSwiftPackageReference "mlx-swift" */;
 			productName = MLXOptimizers;
 		};
-		CA0000000000000000000015 /* MLXLMCommon */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = CA0000000000000000000011 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
-			productName = MLXLMCommon;
-		};
 		CA0000000000000000000016 /* MLXLLM */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = CA0000000000000000000011 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
@@ -480,11 +483,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = CA0000000000000000000050 /* XCRemoteSwiftPackageReference "textual" */;
 			productName = Textual;
-		};
-		CA0000000000000000000046 /* MLXLMCommon */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = CA0000000000000000000011 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
-			productName = MLXLMCommon;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

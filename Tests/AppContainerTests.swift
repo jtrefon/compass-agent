@@ -39,11 +39,11 @@ struct AppContainerTests {
 
         let container = AppContainer(workspaceRoot: workspace, modelStore: store)
 
-        #expect(container.workspaceRoot.path == workspace.standardizedFileURL.resolvingSymlinksInPath().path)
+        #expect(container.workspaceRoot?.path == workspace.standardizedFileURL.resolvingSymlinksInPath().path)
         #expect(container.modelStore.spec == store.spec)
         #expect(container.workspaceName == workspace.lastPathComponent)
         let definitions = await container.registry.definitions
-        #expect(definitions.map(\.name) == ["read"])
+        #expect(definitions.map(\.name) == ["list", "read", "search"])
         #expect(container.chatViewModel.messages.isEmpty)
     }
 

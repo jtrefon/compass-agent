@@ -1,10 +1,10 @@
 ---
 ID: SPEC-032
 Title: Local trace wiring for agent lifecycle events
-Status: draft
+Status: green
 Owner: "@jack"
 Created: 2026-12-26
-Verified: TBD
+Verified: 2026-12-27
 Target-Version: 0.3.0
 Priority: P2
 ADRs: ADR-014

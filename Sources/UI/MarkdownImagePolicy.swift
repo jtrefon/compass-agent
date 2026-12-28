@@ -1,10 +1,13 @@
 import Foundation
 
 /// Filters model-authored image links before rendering (SPEC-033-AC3).
-/// Model output is untrusted, so only https images may ever be fetched:
+/// Model output is untrusted, so remote attachments stay offline.
 /// http, file, and relative URLs are rewritten to their alt text and link
 /// reference definitions with insecure URLs are dropped entirely.
 enum MarkdownImagePolicy {
+    /// Only resolve bundled resources. User-provided URLs have no corresponding asset.
+    static let offlineAsset: @Sendable (URL) -> String = { _ in "" }
+
     static func sanitized(_ markdown: String) -> String {
         removingInsecureDefinitions(from: replacingInsecureInlineImages(in: markdown))
     }

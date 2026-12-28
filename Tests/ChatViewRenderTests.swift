@@ -230,3 +230,20 @@ private struct NewShapeProbe: View {
         return Text("\(viewModel.messages.count)")
     }
 }
+
+// spec: SPEC-014-AC1
+@MainActor
+@Test("Choose folder state, missing folder error and recent menu render")
+func workspacePickerStates() throws {
+    let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    let app = AppContainer(recentsFile: dir.appendingPathComponent("recent.json"))
+    let picker = WorkspacePicker(container: app, choosingFolder: .constant(false))
+    #expect(render(ChatView().environmentObject(app)) != nil)
+    picker.select(dir)
+    #expect(app.chatViewModel.errorMessage != nil)
+    try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    picker.select(dir)
+    #expect(render(picker) != nil)
+    #expect(app.workspaceRoot != nil)
+    #expect(MarkdownImagePolicy.offlineAsset(dir).isEmpty)
+}
