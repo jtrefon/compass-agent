@@ -53,7 +53,12 @@ if [ "$MODE" = "run" ]; then
   xcodebuild -project compass-agent.xcodeproj -scheme compass-agent \
     -configuration Release -derivedDataPath .build \
     -destination 'platform=macOS,arch=arm64' \
-    -only-testing:"$TEST_CLASS" ENABLE_TESTABILITY=YES test
+    -only-testing:"$TEST_CLASS" ENABLE_TESTABILITY=YES test >.build/benchmark-test.log 2>&1 || {
+      tail -60 .build/benchmark-test.log
+      exit 1
+    }
+  grep -F '[benchmark]' .build/benchmark-test.log
+  ./Scripts/runtime-check.sh Release .build/benchmark-test.log
   require_clean_revision
   if [ ! -f "$candidate" ]; then
     echo "benchmark: run produced no $RESULTS (SPEC-023-AC1)" >&2

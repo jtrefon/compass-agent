@@ -15,13 +15,21 @@ struct ToolGrammar {
         await diagnostics?.record(.init(kind: "guidance", message: "format=qwen3_5 guided=true"))
     }
 
-    mutating func processor(_ tools: [ToolSpec], tokenizer: any Tokenizer) throws -> ToolMask {
-        guard let eos = tokenizer.eosTokenId else { throw ModelProviderError.invalidToolCall("Missing stop token.") }
+    /// The vocabulary belongs to the loaded tokenizer, independent of the selected tools.
+    /// Build it once off the generation actor while the model starts its first turn.
+    static func prepare(_ tokenizer: any Tokenizer) -> Task<GrammarTokenizer, Error> {
+        Task(priority: .utility) {
+            guard let eos = tokenizer.eosTokenId else { throw ModelProviderError.invalidToolCall("Missing stop token.") }
+            let vocab = TokenizerVocabExtractor.extractForGrammar(from: tokenizer)
+            try Task.checkCancellation()
+            guard vocab.vocab.indices.contains(eos) else { throw ModelProviderError.invalidToolCall("Incomplete vocabulary.") }
+            return try GrammarTokenizer(vocab: vocab.vocab, vocabType: vocab.vocabType, eosTokenId: Int32(eos))
+        }
+    }
+
+    mutating func processor(_ tools: [ToolSpec], vocabulary: GrammarTokenizer, eos: Int) throws -> ToolMask {
         let key = try JSONSerialization.data(withJSONObject: tools, options: .sortedKeys)
         if let cached, cached.key == key { return try ToolMask(grammar: cached.grammar, eos: eos) }
-        let vocab = TokenizerVocabExtractor.extractForGrammar(from: tokenizer)
-        guard vocab.vocab.indices.contains(eos) else { throw ModelProviderError.invalidToolCall("Incomplete vocabulary.") }
-        let vocabulary = try GrammarTokenizer(vocab: vocab.vocab, vocabType: vocab.vocabType, eosTokenId: Int32(eos))
         let grammar = try Self.compile(tools, tokenizer: vocabulary)
         cached = (key, grammar)
         return try ToolMask(grammar: grammar, eos: eos)
@@ -75,6 +83,8 @@ struct ToolMask: LogitProcessor, Sendable {
     func process(logits: MLXArray) -> MLXArray {
         let count = logits.dim(-1)
         if terminated { return logits }
+        // Let Metal evaluate the forward pass while XGrammar computes the next mask.
+        asyncEval(logits)
         if !failed, let mask = try? matcher.computeMask(), !mask.isTerminated {
             guard mask.needsApply else { return logits }
             let packed = MLXArray(mask.mask).reshaped([-1, 1])

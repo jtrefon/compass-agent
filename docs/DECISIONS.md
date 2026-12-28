@@ -132,3 +132,9 @@ SPEC-033 needs block-structured markdown with syntax highlighting and media. App
 AppContainer owns a replaceable session. Changing folders replaces history, approvals, registry and loop together while retaining the loaded model. Without a selection the registry is empty. The executor checks both requested and resolved paths before each sensitive access. File reads refuse symlink traversal after approval. Search runs a fixed ripgrep command with a minimal environment under a read-only Seatbelt profile. Discovery excludes sensitive entries. Markdown attachment loaders use offline resources only.
 
 The local adapter derives Qwen structural constraints from registered schemas and caches the compiled grammar. Each generation gets a fresh matcher. MLXLMCommon remains responsible for structured events. This keeps model-specific decoding outside AgentLoop (SPEC-009, SPEC-010, SPEC-014, SPEC-028, SPEC-035).
+
+### ADR-020 packaging and inference follow-up (SPEC-042)
+
+The build stages ripgrep and PCRE2 with notices, rewrites the helper dependency to the adjacent app Frameworks directory and signs both outputs. Search grants read access to that library and no Homebrew tree. MLXLMCommon comes through the upstream model and scripted products. Explicit additional product links duplicated runtime classes in both binaries. Coverage and benchmark runs check the hosted process logs.
+
+The loaded model owns one background grammar vocabulary task shared across turns and cancelled on teardown. Only the tokenizer data is prepared ahead of use. Schemas still compile on demand and matchers stay per request.

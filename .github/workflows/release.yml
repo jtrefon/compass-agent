@@ -35,7 +35,7 @@ jobs:
           }
 
       - name: Install static analysis tools
-        run: brew install swiftlint swiftformat pmd gitleaks ripgrep
+        run: brew install swiftlint swiftformat pmd gitleaks ripgrep pcre2
 
       - name: Install dead-code analyzer (outskirts, pinned + checksum)
         run: |

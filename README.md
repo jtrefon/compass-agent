@@ -25,7 +25,7 @@ Choose a folder to enable local list, search and read tools. Switching folders s
 | Swift | 6.4 (Swift 6 language mode, strict concurrency) |
 | Hardware | Apple Silicon (MLX / Metal) |
 | Dependencies | `mlx-swift` 0.33.1, `mlx-swift-lm` 3.33.0 — upstream SPM, no vendored fork |
-| Search and workspace tests | Install ripgrep with `brew install ripgrep` at `/opt/homebrew/bin/rg` unless bundled |
+| Build inputs | `brew install ripgrep pcre2` under `/opt/homebrew`. Xcode bundles the search executable, library and licenses. No Homebrew runtime required. |
 | First-time setup | `xcodebuild -downloadComponent MetalToolchain` (required to compile MLX Metal shaders) |
 
 ## Build and workflow

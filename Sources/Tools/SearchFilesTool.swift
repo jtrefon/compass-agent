@@ -20,10 +20,8 @@ struct SearchFilesTool: Tool {
               pattern.utf8.count <= 4096, !pattern.utf8.contains(0) else { return .failure("Invalid search pattern.") }
         let regex = arguments["regex"] == .bool(true)
         if regex, (try? Regex<AnyRegexOutput>(pattern)) == nil { return .failure("Invalid regular expression.") }
-        let path = "/opt/homebrew/bin/rg"
-        guard let executable = Bundle.main.url(forAuxiliaryExecutable: "rg") ??
-            (FileManager.default.isExecutableFile(atPath: path) ? URL(fileURLWithPath: path) : nil)
-        else { return .failure("Install ripgrep with Homebrew to search.") }
+        guard let executable = Bundle.main.url(forAuxiliaryExecutable: "rg")
+        else { return .failure("Bundled search is missing. Reinstall Compass Agent.") }
         let helper = executable.resolvingSymlinksInPath()
         let root = workspaceRoot.standardizedFileURL.resolvingSymlinksInPath()
         guard !WorkspacePolicy.protected(root.path) else { return .failure("Search unavailable in a sensitive folder.") }

@@ -6,6 +6,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+- Bundle signed ripgrep and PCRE2 with their licenses. Remove duplicate MLX runtime linkage and share vocabulary preparation across guided requests.
+
 ### Added
 
 - Choose a folder and investigate it with paginated listings, sandboxed ripgrep search and bounded reads. Sensitive paths require one-time approval. Changing folders resets the chat.

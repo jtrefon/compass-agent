@@ -1,5 +1,6 @@
 import Foundation
 import MLX
+import MLXGuidedGeneration
 @preconcurrency import MLXLLM
 import MLXLMCommon
 import Tokenizers
@@ -161,6 +162,9 @@ actor LiveMLXLoadedModel: MLXLoadedModel {
     private let format: ModelToolFormat
     private let diagnostics: Diagnostics?
     private var grammar = ToolGrammar()
+    private var vocabulary: Task<GrammarTokenizer, Error>?
+
+    deinit { vocabulary?.cancel() }
 
     init(container: ModelContainer, format: ModelToolFormat, diagnostics: Diagnostics?) {
         self.format = format
@@ -172,12 +176,16 @@ actor LiveMLXLoadedModel: MLXLoadedModel {
         let (stream, continuation) = AsyncThrowingStream<Generation, Error>.makeStream()
         let configuration = await container.configuration
         let tokenizer = await container.tokenizer
+        if vocabulary == nil { vocabulary = ToolGrammar.prepare(tokenizer) }
         var components = Self.generationComponents(configuration: configuration, tokenizer: tokenizer)
         let mask: ToolMask?
         do {
             if let tools = request.tools {
                 try await ToolGrammar.check(format, actual: configuration.toolCallFormat, diagnostics: diagnostics)
-                let processor = try grammar.processor(tools, tokenizer: tokenizer)
+                guard let prepared = try await vocabulary?.value, let eos = tokenizer.eosTokenId else {
+                    throw ModelProviderError.invalidToolCall("Missing grammar vocabulary.")
+                }
+                let processor = try grammar.processor(tools, vocabulary: prepared, eos: eos)
                 mask = processor
                 components = components.appendingLogitProcessor { processor.copy() }
             } else {
