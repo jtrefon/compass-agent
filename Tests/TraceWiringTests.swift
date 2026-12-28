@@ -1,3 +1,4 @@
+import Combine
 @testable import CompassAgent
 import Foundation
 import Testing
@@ -23,7 +24,6 @@ private actor ScriptProvider: ModelProvider {
                 switch mode {
                 case .rich:
                     if firstTurn {
-                        try? await Task.sleep(for: .milliseconds(5))
                         continuation.yield(.textDelta("Reading the note."))
                         continuation.yield(.toolCalls([
                             ToolCall(id: "call-1", name: "read", arguments: .object(["path": .string("note.txt")]))
@@ -90,14 +90,21 @@ private func makeProbe(
         diagnostics: Diagnostics(directory: diagnosticsDirectory)
     )
     container.chatViewModel.send(prompt)
-    _ = await waitFor { !container.chatViewModel.isSending }
+    // Observe the published completion after AgentLoop records its terminal trace.
+    // A busy main actor must never let a polling deadline stand in for completion.
+    let sending = container.chatViewModel.$isSending
+    try #require(container.chatViewModel.isSending)
+    for await active in sending.values where !active {
+        break
+    }
+    try #require(!container.chatViewModel.isSending)
     return (container, TraceProbe(directory: diagnosticsDirectory))
 }
 
 // SPEC-032-AC1: run lifecycle events carry outcome, iterations, and tokens.
 // spec: SPEC-032-AC1
 @MainActor
-@Test("successful and failed runs record lifecycle events")
+@Test("successful and failed runs record lifecycle events", .timeLimit(.minutes(1)))
 func runLifecycleEventsRecorded() async throws {
     let workspace = FileManager.default.temporaryDirectory
         .appendingPathComponent("compass-agent-trace-run-\(UUID().uuidString)", isDirectory: true)
@@ -123,7 +130,7 @@ func runLifecycleEventsRecorded() async throws {
 
 // spec: SPEC-034-AC3
 @MainActor
-@Test("provider cancellation is recorded separately from failure")
+@Test("provider cancellation is recorded separately from failure", .timeLimit(.minutes(1)))
 func recordsProviderCancellation() async throws {
     let workspace = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: workspace) }
@@ -134,7 +141,7 @@ func recordsProviderCancellation() async throws {
 // SPEC-032-AC2: tool events carry name, tier, approval, duration, status.
 // spec: SPEC-032-AC2
 @MainActor
-@Test("tool events record decisions without arguments")
+@Test("tool events record decisions without arguments", .timeLimit(.minutes(1)))
 func toolEventsRecorded() async throws {
     let workspace = FileManager.default.temporaryDirectory
         .appendingPathComponent("compass-agent-trace-tool-\(UUID().uuidString)", isDirectory: true)
@@ -152,7 +159,7 @@ func toolEventsRecorded() async throws {
 // SPEC-032-AC3: generation timing events carry time-to-first-token and duration.
 // spec: SPEC-032-AC3
 @MainActor
-@Test("generation timing events recorded")
+@Test("generation timing events recorded", .timeLimit(.minutes(1)))
 func generationTimingRecorded() async throws {
     let workspace = FileManager.default.temporaryDirectory
         .appendingPathComponent("compass-agent-trace-gen-\(UUID().uuidString)", isDirectory: true)
@@ -168,7 +175,7 @@ func generationTimingRecorded() async throws {
 // SPEC-032-AC4: the trace stays content-free and local.
 // spec: SPEC-032-AC4
 @MainActor
-@Test("trace contains no prompts paths or secrets")
+@Test("trace contains no prompts paths or secrets", .timeLimit(.minutes(1)))
 func traceStaysContentFree() async throws {
     let workspace = FileManager.default.temporaryDirectory
         .appendingPathComponent("compass-agent-trace-privacy-\(UUID().uuidString)", isDirectory: true)
