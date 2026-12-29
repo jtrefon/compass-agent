@@ -78,6 +78,30 @@ struct MLXProviderIntegrationTests {
         }
     }
 
+    // spec: SPEC-043-AC3
+    @Test(.enabled(if: smokeEnabled))
+    func screenshotObservation() async throws {
+        let frame = try await fixture("Export", chart: false)
+        let store = ModelStore()
+        let provider = try MLXModelProvider(
+            engine: MLXChatEngine(modelDirectory: store.directory, spec: store.spec),
+            governor: ResourceGovernor(probe: SystemMemoryProbe()),
+            modelStore: store,
+            instructions: PromptCatalog.load()
+        )
+        let registry = ToolRegistry(tools: [ScreenshotTool { frame }])
+        let executor = ToolExecutor(
+            registry: registry,
+            approval: ApprovalController { $0.sensitive },
+            containment: PathContainment(workspaceRoot: FileManager.default.temporaryDirectory)
+        )
+        let loop = AgentLoop(provider: provider, registry: registry, executor: executor)
+        let request = ChatMessage(role: .user, content: "Use take_screenshot once. What is the button label? Reply with only the label.")
+        let transcript = try await loop.run(messages: [request], signal: AgentSignal())
+        #expect(transcript.compactMap(\.visual).count == 1)
+        #expect(transcript.last?.content.lowercased().contains("export") == true)
+    }
+
     @Test("streams a real response from the pinned local model", .enabled(if: smokeEnabled))
     func realModelStreamsText() async throws {
         let store = ModelStore()

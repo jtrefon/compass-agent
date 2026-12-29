@@ -161,6 +161,7 @@
 | SPEC-036 | v0.4.0 · P0 | SPEC-036-AC1 — Fixtures | red | `Tests/OutcomeTests.swift::scripted` |
 | SPEC-036 | v0.4.0 · P0 | SPEC-036-AC2 — Quality | red | `Tests/OutcomeTests.swift::local` |
 | SPEC-036 | v0.4.0 · P0 | SPEC-036-AC3 — Latency | red | `Tests/OutcomeTests.swift::distribution` |
+| SPEC-036 | v0.4.0 · P0 | SPEC-036-AC4 — Explicit user constraints | red | `Tests/OutcomeTests.swift::local` |
 | SPEC-037 | v0.5.0 · P0 | SPEC-037-AC1 — Install | draft | **MISSING** |
 | SPEC-037 | v0.5.0 · P0 | SPEC-037-AC2 — Reuse | draft | **MISSING** |
 | SPEC-037 | v0.5.0 · P0 | SPEC-037-AC3 — Isolation | draft | **MISSING** |
@@ -184,6 +185,6 @@
 | SPEC-042 | v0.3.0 · P0 | SPEC-042-AC3 — Release performance | green | script `Scripts/benchmark.sh` |
 | SPEC-043 | v0.4.0 · P1 | SPEC-043-AC1 — One approval per frame | green | `Tests/VisionTests.swift::authorizeEachCapture`<br>`Tests/VisionTests.swift::targetCannotBeSuppliedByModel` |
 | SPEC-043 | v0.4.0 · P1 | SPEC-043-AC2 — Explicit scope | green | `Tests/VisionTests.swift::region`<br>`Tests/VisionTests.swift::chooseTarget` |
-| SPEC-043 | v0.4.0 · P1 | SPEC-043-AC3 — Ephemeral observation | green | `Tests/VisionTests.swift::ephemeral` |
+| SPEC-043 | v0.4.0 · P1 | SPEC-043-AC3 — Ephemeral observation | green | `Tests/MLXProviderIntegrationTests.swift::screenshotObservation`<br>`Tests/VisionTests.swift::ephemeral` |
 
-Specs: 43 · Acceptance criteria: 181 · Tagged tests: 134
+Specs: 43 · Acceptance criteria: 182 · Tagged tests: 136

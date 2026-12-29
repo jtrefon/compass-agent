@@ -463,6 +463,7 @@ File: `specs/SPEC-036-agent-outcome-evaluation.md`
 - SPEC-036-AC1 — Fixtures
 - SPEC-036-AC2 — Quality
 - SPEC-036-AC3 — Latency
+- SPEC-036-AC4 — Explicit user constraints
 
 ### SPEC-037 — Reproducible inference (`draft` · v0.5.0 · P0)
 File: `specs/SPEC-037-reproducible-inference.md`
