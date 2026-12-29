@@ -183,8 +183,8 @@
 | SPEC-042 | v0.3.0 · P0 | SPEC-042-AC1 — Bundle the sandboxed helper | green | script `Scripts/runtime-check.sh` |
 | SPEC-042 | v0.3.0 · P0 | SPEC-042-AC2 — Single MLX runtime | green | script `Scripts/runtime-check.sh` |
 | SPEC-042 | v0.3.0 · P0 | SPEC-042-AC3 — Release performance | green | script `Scripts/benchmark.sh` |
-| SPEC-043 | v0.4.0 · P1 | SPEC-043-AC1 — One approval per frame | green | `Tests/VisionTests.swift::authorizeEachCapture`<br>`Tests/VisionTests.swift::targetCannotBeSuppliedByModel` |
+| SPEC-043 | v0.4.0 · P1 | SPEC-043-AC1 — One approval per frame | green | `Tests/GuidanceTests.swift::noArgumentScreenshot`<br>`Tests/VisionTests.swift::authorizeEachCapture`<br>`Tests/VisionTests.swift::targetCannotBeSuppliedByModel` |
 | SPEC-043 | v0.4.0 · P1 | SPEC-043-AC2 — Explicit scope | green | `Tests/VisionTests.swift::region`<br>`Tests/VisionTests.swift::chooseTarget` |
 | SPEC-043 | v0.4.0 · P1 | SPEC-043-AC3 — Ephemeral observation | green | `Tests/MLXProviderIntegrationTests.swift::screenshotObservation`<br>`Tests/VisionTests.swift::ephemeral` |
 
-Specs: 43 · Acceptance criteria: 182 · Tagged tests: 137
+Specs: 43 · Acceptance criteria: 182 · Tagged tests: 138

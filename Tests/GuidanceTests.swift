@@ -91,3 +91,22 @@ extension MLXLiveRuntimeTests {
         }
     }
 }
+
+@MainActor
+extension MLXLiveRuntimeTests {
+    // spec: SPEC-043-AC1
+    @Test func noArgumentScreenshot() async throws {
+        let root = FileManager.default.temporaryDirectory
+        let app = AppContainer(workspaceRoot: root, provider: PassiveProvider())
+        let tools = await app.registry.definitions
+        let specs = MLXMessageMapper.upstreamToolSpecs(from: tools)
+        let tokens = (0 ... 127).compactMap { UnicodeScalar($0).map(String.init) }
+        let vocabulary = try GrammarTokenizer(vocab: tokens, vocabType: .raw, eosTokenId: 0)
+        let grammar = try ToolGrammar.compile(specs, tokenizer: vocabulary)
+        let call = "<tool_call>\n<function=take_screenshot>\n</function>\n</tool_call>"
+        for byte in call.utf8 {
+            _ = try grammar.commitToken(Int32(byte))
+        }
+        #expect(try grammar.commitToken(0).isTerminated)
+    }
+}

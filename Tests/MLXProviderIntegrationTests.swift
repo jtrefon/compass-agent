@@ -89,11 +89,15 @@ struct MLXProviderIntegrationTests {
             modelStore: store,
             instructions: PromptCatalog.load()
         )
-        let registry = ToolRegistry(tools: [ScreenshotTool { frame }])
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let registry = ToolRegistry(tools: [ListFilesTool(workspaceRoot: root), ReadFileTool(workspaceRoot: root),
+                                            SearchFilesTool(workspaceRoot: root), ScreenshotTool { frame }])
         let executor = ToolExecutor(
             registry: registry,
             approval: ApprovalController { $0.sensitive },
-            containment: PathContainment(workspaceRoot: FileManager.default.temporaryDirectory)
+            containment: PathContainment(workspaceRoot: root)
         )
         let loop = AgentLoop(provider: provider, registry: registry, executor: executor)
         let request = ChatMessage(role: .user, content: "Use take_screenshot once. What is the button label? Reply with only the label.")
