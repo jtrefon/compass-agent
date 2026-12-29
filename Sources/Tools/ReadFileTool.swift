@@ -1,10 +1,9 @@
 import CryptoKit
 import Darwin
 import Foundation
-import Synchronization
 
 /// Reference implementation of the `Tool` contract: bounded, line-range file reads inside the workspace.
-final class ReadFileTool: Tool {
+actor ReadFileTool: Tool {
     static let name = "read"
     static let description = "Read a text file inside the workspace, optionally by line range."
     static let tier: PermissionTier = .readOnly
@@ -20,7 +19,7 @@ final class ReadFileTool: Tool {
         additionalProperties: false
     )
 
-    private let cache = Mutex<ToolResultPayload?>(nil)
+    private var cache: ToolResultPayload?
     private let containment: PathContainment
 
     init(workspaceRoot: URL) {
@@ -84,13 +83,13 @@ final class ReadFileTool: Tool {
         guard header.utf8.count + data.count <= 65536 else { return .failure("Request a smaller range.") }
         let hash = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
         let fact = ReadFact(path: path, hash: hash, lines: start ... end)
-        if var hit = cache.withLock({ $0 }), hit.fact == fact {
+        if var hit = cache, hit.fact == fact {
             hit.cached = true
             return hit
         }
         guard let text = String(data: data, encoding: .utf8) else { return .failure("File is not UTF-8 text: \(path)") }
         let result = ToolResultPayload(content: header + text, isError: false, fact: fact)
-        cache.withLock { $0 = result }
+        cache = result
         return result
     }
 }

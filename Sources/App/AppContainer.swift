@@ -7,6 +7,7 @@ final class AppContainer: ObservableObject {
     private let provider: any ModelProvider
     private let diagnostics: Diagnostics
     private let recentsFile: URL
+    private let historyDirectory: URL
     @Published private var session: Session
     @Published private(set) var recentWorkspaces: [URL]
 
@@ -27,11 +28,13 @@ final class AppContainer: ObservableObject {
         provider: any ModelProvider? = nil,
         modelStore: ModelStore = ModelStore(),
         diagnostics: Diagnostics = Diagnostics(),
-        recentsFile: URL = AppSupport.directory().appendingPathComponent("recent-workspaces.json")
+        recentsFile: URL = AppSupport.directory().appendingPathComponent("recent-workspaces.json"),
+        historyDirectory: URL = AppSupport.directory("conversations")
     ) {
         self.modelStore = modelStore
         self.diagnostics = diagnostics
         self.recentsFile = recentsFile
+        self.historyDirectory = historyDirectory
         let paths = (try? JSONDecoder().decode([String].self, from: Data(contentsOf: recentsFile))) ?? []
         recentWorkspaces = paths.prefix(10).map { URL(fileURLWithPath: $0, isDirectory: true) }
         let engine = MLXChatEngine(modelDirectory: modelStore.directory, spec: modelStore.spec, diagnostics: diagnostics)
@@ -42,7 +45,7 @@ final class AppContainer: ObservableObject {
         session = Session(
             root: workspaceRoot?.standardizedFileURL.resolvingSymlinksInPath(),
             provider: self.provider, model: modelStore.spec.id,
-            diagnostics: diagnostics
+            diagnostics: diagnostics, historyDirectory: historyDirectory
         )
     }
 
@@ -52,7 +55,13 @@ final class AppContainer: ObservableObject {
         let root = url.standardizedFileURL.resolvingSymlinksInPath()
         guard Self.available(root) else { return false }
         if workspaceRoot?.path != root.path {
-            session = Session(root: root, provider: provider, model: modelStore.spec.id, diagnostics: diagnostics)
+            session = Session(
+                root: root,
+                provider: provider,
+                model: modelStore.spec.id,
+                diagnostics: diagnostics,
+                historyDirectory: historyDirectory
+            )
         }
         recentWorkspaces = [root] + recentWorkspaces.filter { $0.path != root.path }.prefix(9)
         do {
@@ -79,7 +88,7 @@ final class AppContainer: ObservableObject {
         let loop: AgentLoop
         let chat: ChatViewModel
 
-        init(root: URL?, provider: any ModelProvider, model: String, diagnostics: Diagnostics) {
+        init(root: URL?, provider: any ModelProvider, model: String, diagnostics: Diagnostics, historyDirectory: URL) {
             self.root = root
             let tools: [any Tool] = root.map {
                 [ListFilesTool(workspaceRoot: $0), ReadFileTool(workspaceRoot: $0), SearchFilesTool(workspaceRoot: $0),
@@ -101,7 +110,12 @@ final class AppContainer: ObservableObject {
                 diagnostics: diagnostics,
                 rules: root.map { ProjectRules(root: $0) }
             )
-            let history = root.map { WorkspaceHistory(root: $0, model: model, store: ConversationStore(), diagnostics: diagnostics) }
+            let history = root.map { WorkspaceHistory(
+                root: $0,
+                model: model,
+                store: ConversationStore(directory: historyDirectory),
+                diagnostics: diagnostics
+            ) }
             chat = ChatViewModel(loop: loop, history: history)
             presenter.chat = chat
         }

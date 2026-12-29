@@ -18,12 +18,6 @@
         "id" : "s:12CompassAgent14ToolDefinitionV4tierAA14PermissionTierOvp",
         "kind" : "var.instance",
         "name" : "tier"
-      },
-      {
-        "file" : "Sources/Domain/Models.swift",
-        "id" : "s:12CompassAgent9JSONValueO11objectValueSDySSACGSgvp",
-        "kind" : "var.instance",
-        "name" : "objectValue"
       }
     ]
   }

@@ -24,10 +24,9 @@ actor ConversationStore {
     private let directory: URL
     private var handle: FileHandle?
 
-    init(directory: URL? = nil) {
-        let base = directory ?? AppSupport.directory("conversations")
-        self.directory = base
-        try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+    init(directory: URL) {
+        self.directory = directory
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     }
 
     func createConversation(workspaceRoot: URL, modelID: String) throws -> UUID {
