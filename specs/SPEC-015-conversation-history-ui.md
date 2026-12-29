@@ -1,10 +1,10 @@
 ---
 ID: SPEC-015
 Title: Conversation history sidebar
-Status: red
+Status: green
 Owner: "@jack"
 Created: 2026-12-25
-Verified: TBD
+Verified: 2026-12-29
 Target-Version: 0.4.0
 Priority: P2
 ADRs: ADR-007

@@ -3,7 +3,6 @@ import SwiftUI
 
 @MainActor
 final class AppContainer: ObservableObject {
-    let conversationStore = ConversationStore()
     let modelStore: ModelStore
     private let provider: any ModelProvider
     private let diagnostics: Diagnostics
@@ -42,7 +41,7 @@ final class AppContainer: ObservableObject {
         )
         session = Session(
             root: workspaceRoot?.standardizedFileURL.resolvingSymlinksInPath(),
-            provider: self.provider,
+            provider: self.provider, model: modelStore.spec.id,
             diagnostics: diagnostics
         )
     }
@@ -53,7 +52,7 @@ final class AppContainer: ObservableObject {
         let root = url.standardizedFileURL.resolvingSymlinksInPath()
         guard Self.available(root) else { return false }
         if workspaceRoot?.path != root.path {
-            session = Session(root: root, provider: provider, diagnostics: diagnostics)
+            session = Session(root: root, provider: provider, model: modelStore.spec.id, diagnostics: diagnostics)
         }
         recentWorkspaces = [root] + recentWorkspaces.filter { $0.path != root.path }.prefix(9)
         do {
@@ -80,7 +79,7 @@ final class AppContainer: ObservableObject {
         let loop: AgentLoop
         let chat: ChatViewModel
 
-        init(root: URL?, provider: any ModelProvider, diagnostics: Diagnostics) {
+        init(root: URL?, provider: any ModelProvider, model: String, diagnostics: Diagnostics) {
             self.root = root
             let tools: [any Tool] = root.map {
                 [ListFilesTool(workspaceRoot: $0), ReadFileTool(workspaceRoot: $0), SearchFilesTool(workspaceRoot: $0),
@@ -96,7 +95,8 @@ final class AppContainer: ObservableObject {
                 diagnostics: diagnostics
             )
             loop = AgentLoop(provider: provider, registry: registry, executor: executor, diagnostics: diagnostics)
-            chat = ChatViewModel(loop: loop)
+            let history = root.map { WorkspaceHistory(root: $0, model: model, store: ConversationStore(), diagnostics: diagnostics) }
+            chat = ChatViewModel(loop: loop, history: history)
             presenter.chat = chat
         }
     }

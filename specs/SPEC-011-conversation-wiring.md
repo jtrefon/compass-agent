@@ -1,10 +1,10 @@
 ---
 ID: SPEC-011
 Title: Conversation auto-save and restore
-Status: red
+Status: green
 Owner: "@jack"
 Created: 2026-12-25
-Verified: TBD
+Verified: 2026-12-29
 Target-Version: 0.4.0
 Priority: P1
 ADRs: ADR-007

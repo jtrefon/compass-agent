@@ -285,7 +285,7 @@ File: `specs/SPEC-010-guided-tool-calling.md`
 - SPEC-010-AC3 — No free-text tool-call parser exists in the codebase
 - SPEC-010-AC4 — Tool-call format is selected per model
 
-### SPEC-011 — Conversation auto-save and restore (`red` · v0.4.0 · P1)
+### SPEC-011 — Conversation auto-save and restore (`green` · v0.4.0 · P1)
 File: `specs/SPEC-011-conversation-wiring.md`
 - SPEC-011-AC1 — First send creates a persisted conversation
 - SPEC-011-AC2 — Every committed message is appended exactly once
@@ -315,7 +315,7 @@ File: `specs/SPEC-014-workspace-picker.md`
 - SPEC-014-AC2 — Recent workspaces persist in Application Support
 - SPEC-014-AC3 — Switching workspace isolates conversations
 
-### SPEC-015 — Conversation history sidebar (`red` · v0.4.0 · P2)
+### SPEC-015 — Conversation history sidebar (`green` · v0.4.0 · P2)
 File: `specs/SPEC-015-conversation-history-ui.md`
 - SPEC-015-AC1 — Sidebar lists conversations newest first
 - SPEC-015-AC2 — Selecting a conversation loads its transcript

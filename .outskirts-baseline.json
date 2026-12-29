@@ -14,22 +14,10 @@
         "name" : "createdAt"
       },
       {
-        "file" : "Sources/App/AppContainer.swift",
-        "id" : "s:12CompassAgent12AppContainerC17conversationStoreAA012ConversationF0Cvp",
-        "kind" : "var.instance",
-        "name" : "conversationStore"
-      },
-      {
         "file" : "Sources/Domain/Tool.swift",
         "id" : "s:12CompassAgent14ToolDefinitionV4tierAA14PermissionTierOvp",
         "kind" : "var.instance",
         "name" : "tier"
-      },
-      {
-        "file" : "Sources/Engine/ConversationStore.swift",
-        "id" : "s:12CompassAgent17ConversationStoreC6HeaderV9createdAt10Foundation4DateVvp",
-        "kind" : "var.instance",
-        "name" : "createdAt"
       },
       {
         "file" : "Sources/Domain/Models.swift",

@@ -15,6 +15,7 @@ struct ChatView: View {
 private struct ChatSurface: View {
     @ObservedObject private var viewModel: ChatViewModel
     @EnvironmentObject private var container: AppContainer
+    @State private var showingHistory = false
     @State private var choosingFolder = false
     @State private var draft = ""
     @State private var composerHeight: CGFloat = DesignTokens.Control.height
@@ -29,17 +30,23 @@ private struct ChatSurface: View {
             background
             VStack(spacing: 0) {
                 header
-                transcript
+                HStack(spacing: 0) {
+                    if showingHistory { HistoryPanel(model: viewModel) }
+                    transcript
+                }
                 if let error = viewModel.errorMessage {
                     errorBanner(error)
                 }
-                composer
+                composer.disabled(viewModel.loading)
             }
         }
         .frame(
             minWidth: DesignTokens.Control.windowMinWidth,
             minHeight: DesignTokens.Control.windowMinHeight
         )
+        .task {
+            if viewModel.history != nil, viewModel.messages.isEmpty { await viewModel.open() }
+        }
         .sheet(isPresented: approvalBinding) {
             if let request = viewModel.pendingApproval {
                 ApprovalCard(request: request) { granted in
@@ -69,6 +76,11 @@ private struct ChatSurface: View {
             Text("Compass Agent")
                 .font(.headline)
             Spacer(minLength: DesignTokens.Spacing.sm)
+            if viewModel.history != nil {
+                Button("History", systemImage: "sidebar.left") { showingHistory.toggle() }
+                    .labelStyle(.iconOnly)
+                    .help(viewModel.isSending ? "Wait for this turn to finish." : "Conversation history")
+            }
             WorkspacePicker(container: container, choosingFolder: $choosingFolder)
                 .disabled(viewModel.isSending)
             headerPill(
@@ -189,7 +201,9 @@ private struct ChatSurface: View {
         .padding(.horizontal, DesignTokens.Spacing.lg)
         .padding(.bottom, DesignTokens.Spacing.xs)
     }
+}
 
+extension ChatSurface {
     private var composer: some View {
         HStack(alignment: .bottom, spacing: DesignTokens.Spacing.sm) {
             AttachmentControl(model: viewModel)

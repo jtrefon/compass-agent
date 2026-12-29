@@ -3,7 +3,10 @@ import SwiftUI
 
 @MainActor
 final class ChatViewModel: ObservableObject {
-    @Published private(set) var messages: [ChatMessage] = []
+    let history: WorkspaceHistory?
+    @Published var loading = false
+    @Published var rows: [ConversationStore.Row] = []
+    @Published var messages: [ChatMessage] = []
     @Published private(set) var isSending = false
     @Published var attachment: VisualInput?
     @Published var errorMessage: String?
@@ -14,13 +17,14 @@ final class ChatViewModel: ObservableObject {
     private var activeSignal: AgentSignal?
     private var approvalContinuation: CheckedContinuation<Bool, Never>?
 
-    init(loop: AgentLoop) {
+    init(loop: AgentLoop, history: WorkspaceHistory? = nil) {
+        self.history = history
         self.loop = loop
     }
 
     func send(_ text: String) {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty || attachment != nil, !isSending else { return }
+        guard !trimmed.isEmpty || attachment != nil, !loading, !isSending else { return }
         errorMessage = nil
         for index in messages.indices { messages[index].visual = nil }
         var input = ChatMessage(role: .user, content: trimmed.isEmpty ? "Describe this image." : trimmed)
@@ -33,6 +37,7 @@ final class ChatViewModel: ObservableObject {
 
         activeTask = Task {
             do {
+                try await history?.save(messages)
                 let final = try await loop.run(messages: messages, signal: signal) { [weak self] transcript in
                     self?.messages = transcript
                 }
@@ -49,6 +54,10 @@ final class ChatViewModel: ObservableObject {
                     errorMessage = error.localizedDescription
                 }
             }
+            do {
+                try await history?.save(messages)
+                rows = try await history?.rows() ?? []
+            } catch { errorMessage = error.localizedDescription }
             isSending = false
             activeTask = nil
             activeSignal = nil
