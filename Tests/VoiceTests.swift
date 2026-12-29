@@ -31,7 +31,7 @@ struct VoiceTests {
 
     // spec: SPEC-044-AC1
     @Test func revisions() async {
-        let session = VoiceSession(io: probe)
+        let session = VoiceSession(audio: probe)
         session.start()
         #expect(await waitMain { !probe.updates.isEmpty })
         probe.updates.first?("cat", false)
@@ -43,7 +43,7 @@ struct VoiceTests {
 
     // spec: SPEC-044-AC2
     @Test func finalWords() async {
-        let session = VoiceSession(io: probe)
+        let session = VoiceSession(audio: probe)
         session.start()
         session.start()
         #expect(await waitMain { probe.updates.count == 1 })
@@ -60,7 +60,7 @@ struct VoiceTests {
     @Test(arguments: [VoiceFailure.permission, .language, .device])
     func unavailable(failure: VoiceFailure) async {
         probe.failure = failure
-        let session = VoiceSession(io: probe)
+        let session = VoiceSession(audio: probe)
         session.start()
         #expect(await waitMain { session.error != nil })
         #expect(!session.listening)
@@ -69,7 +69,7 @@ struct VoiceTests {
 
     // spec: SPEC-045-AC1
     @Test func sentences() {
-        let session = VoiceSession(io: probe)
+        let session = VoiceSession(audio: probe)
         session.enabled = true
         session.beginReply()
         var answer = ChatMessage(role: .assistant, content: "First. Sec")
@@ -83,7 +83,7 @@ struct VoiceTests {
 
     // spec: SPEC-045-AC2
     @Test func interrupt() {
-        let session = VoiceSession(io: probe)
+        let session = VoiceSession(audio: probe)
         session.enabled = true
         session.beginReply()
         session.read(ChatMessage(role: .assistant, content: "Yes."), final: true)
@@ -97,7 +97,7 @@ struct VoiceTests {
 
     // spec: SPEC-045-AC3
     @Test func silent() {
-        let session = VoiceSession(io: probe)
+        let session = VoiceSession(audio: probe)
         session.beginReply()
         session.read(ChatMessage(role: .assistant, content: "Hello"), final: true)
         #expect(probe.spoken.isEmpty)
@@ -105,7 +105,7 @@ struct VoiceTests {
 
     // spec: SPEC-049-AC1
     @Test func explicitStart() async {
-        let session = VoiceSession(io: probe)
+        let session = VoiceSession(audio: probe)
         #expect(probe.updates.isEmpty)
         session.start()
         #expect(await waitMain { session.listening && probe.pending != nil })
@@ -115,7 +115,7 @@ struct VoiceTests {
 
     // spec: SPEC-049-AC2
     @Test func lateEvents() async {
-        let session = VoiceSession(io: probe)
+        let session = VoiceSession(audio: probe)
         session.start()
         #expect(await waitMain { probe.pending != nil })
         session.cancel()
@@ -129,12 +129,72 @@ struct VoiceTests {
 
     // spec: SPEC-049-AC3
     @Test func sensitiveOutput() {
-        let session = VoiceSession(io: probe)
+        let session = VoiceSession(audio: probe)
         session.enabled = true
         session.beginReply()
         session.read(ChatMessage(role: .tool, content: "Private"), final: true)
         session.read(ChatMessage(role: .assistant, content: "Password: hidden.", reasoning: "Private"), final: true)
         session.read(ChatMessage(role: .assistant, content: "Bearer abc"), final: true)
         #expect(probe.spoken.isEmpty)
+    }
+}
+
+private actor RecordingFixture: SpeechCapture {
+    let events = AsyncThrowingStream<(String, Bool), Error>.makeStream()
+    private(set) var closed = false
+
+    func begin() async throws {
+        events.continuation.yield(("Partial", false))
+    }
+
+    func results(_ update: @escaping @MainActor (String, Bool) -> Void) async throws {
+        for try await part in events.stream { await update(part.0, part.1) }
+    }
+
+    func finalize() async throws {
+        events.continuation.yield(("Committed", true))
+        events.continuation.finish()
+    }
+
+    func close() {
+        closed = true
+        events.continuation.finish()
+    }
+}
+
+extension VoiceTests {
+    // spec: SPEC-044-AC2
+    @Test func nativeDrain() async {
+        let fixture = RecordingFixture()
+        let session = VoiceSession(audio: NativeVoice { fixture })
+        session.start()
+        #expect(await waitMain { session.caption == "Partial" })
+        session.finish()
+        #expect(await waitMain { !session.listening })
+        #expect(await fixture.closed)
+        #expect(session.takeDraft("") == "Committed")
+    }
+
+    // spec: SPEC-049-AC2
+    @Test func nativeAbort() async {
+        let fixture = RecordingFixture()
+        let session = VoiceSession(audio: NativeVoice { fixture })
+        session.start()
+        #expect(await waitMain { session.caption == "Partial" })
+        session.cancel()
+        for _ in 0 ..< 100 where await !(fixture.closed) { await Task.yield() }
+        #expect(await fixture.closed)
+        #expect(session.dictated.isEmpty)
+    }
+
+    // spec: SPEC-044-AC3
+    @Test func nativeDeviceError() async {
+        let fixture = RecordingFixture()
+        let session = VoiceSession(audio: NativeVoice { fixture })
+        session.start()
+        #expect(await waitMain { session.caption == "Partial" })
+        fixture.events.continuation.finish(throwing: VoiceFailure.device)
+        #expect(await waitMain { session.error != nil })
+        #expect(await fixture.closed)
     }
 }
