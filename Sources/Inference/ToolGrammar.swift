@@ -42,6 +42,14 @@ struct ToolGrammar {
             else {
                 throw ModelProviderError.invalidToolCall("Missing tool schema.")
             }
+            // The Qwen parameter compiler requires a property. A closed empty
+            // object permits only the newline separating the function tags.
+            let closed = schema["additionalProperties"] as? Bool == false
+            if closed, let properties = schema["properties"] as? ToolSpec, properties.isEmpty {
+                return ["type": "tag", "begin": "<tool_call>\n<function=\(name)>",
+                        "content": ["type": "const_string", "value": "\n"],
+                        "end": "</function>\n</tool_call>"]
+            }
             return ["type": "tag", "begin": "<tool_call>\n<function=\(name)>\n",
                     "content": ["type": "qwen_xml_parameter", "json_schema": schema],
                     "end": "\n</function>\n</tool_call>"]
