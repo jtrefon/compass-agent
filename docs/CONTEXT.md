@@ -458,7 +458,7 @@ File: `specs/SPEC-035-workspace-discovery.md`
 - SPEC-035-AC2 — Capabilities
 - SPEC-035-AC3 — Evidence
 
-### SPEC-036 — Agent outcome evaluation (`draft` · v0.4.0 · P0)
+### SPEC-036 — Agent outcome evaluation (`red` · v0.4.0 · P0)
 File: `specs/SPEC-036-agent-outcome-evaluation.md`
 - SPEC-036-AC1 — Fixtures
 - SPEC-036-AC2 — Quality

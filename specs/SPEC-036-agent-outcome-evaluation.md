@@ -1,7 +1,7 @@
 ---
 ID: SPEC-036
 Title: Agent outcome evaluation
-Status: draft
+Status: red
 Owner: "@jack"
 Created: 2026-12-26
 Verified: TBD

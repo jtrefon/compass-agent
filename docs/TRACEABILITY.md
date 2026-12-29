@@ -158,9 +158,9 @@
 | SPEC-035 | v0.3.0 · P0 | SPEC-035-AC1 — List | green | `Tests/WorkspaceTests.swift::pages` |
 | SPEC-035 | v0.3.0 · P0 | SPEC-035-AC2 — Capabilities | green | `Tests/WorkspaceTests.swift::guidance` |
 | SPEC-035 | v0.3.0 · P0 | SPEC-035-AC3 — Evidence | green | `Tests/WorkspaceTests.swift::investigation` |
-| SPEC-036 | v0.4.0 · P0 | SPEC-036-AC1 — Fixtures | draft | **MISSING** |
-| SPEC-036 | v0.4.0 · P0 | SPEC-036-AC2 — Quality | draft | **MISSING** |
-| SPEC-036 | v0.4.0 · P0 | SPEC-036-AC3 — Latency | draft | **MISSING** |
+| SPEC-036 | v0.4.0 · P0 | SPEC-036-AC1 — Fixtures | red | `Tests/OutcomeTests.swift::scripted` |
+| SPEC-036 | v0.4.0 · P0 | SPEC-036-AC2 — Quality | red | `Tests/OutcomeTests.swift::local` |
+| SPEC-036 | v0.4.0 · P0 | SPEC-036-AC3 — Latency | red | `Tests/OutcomeTests.swift::distribution` |
 | SPEC-037 | v0.5.0 · P0 | SPEC-037-AC1 — Install | draft | **MISSING** |
 | SPEC-037 | v0.5.0 · P0 | SPEC-037-AC2 — Reuse | draft | **MISSING** |
 | SPEC-037 | v0.5.0 · P0 | SPEC-037-AC3 — Isolation | draft | **MISSING** |
@@ -186,4 +186,4 @@
 | SPEC-043 | v0.4.0 · P1 | SPEC-043-AC2 — Explicit scope | green | `Tests/VisionTests.swift::region`<br>`Tests/VisionTests.swift::chooseTarget` |
 | SPEC-043 | v0.4.0 · P1 | SPEC-043-AC3 — Ephemeral observation | green | `Tests/VisionTests.swift::ephemeral` |
 
-Specs: 43 · Acceptance criteria: 181 · Tagged tests: 126
+Specs: 43 · Acceptance criteria: 181 · Tagged tests: 129
