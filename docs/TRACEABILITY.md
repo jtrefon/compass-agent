@@ -187,8 +187,8 @@
 | SPEC-043 | v0.4.0 · P1 | SPEC-043-AC2 — Explicit scope | green | `Tests/VisionTests.swift::region`<br>`Tests/VisionTests.swift::chooseTarget` |
 | SPEC-043 | v0.4.0 · P1 | SPEC-043-AC3 — Ephemeral observation | green | `Tests/MLXProviderIntegrationTests.swift::screenshotObservation`<br>`Tests/VisionTests.swift::ephemeral` |
 | SPEC-044 | v0.5.0 · P0 | SPEC-044-AC1 — Preview | red | `Tests/VoiceTests.swift::revisions` |
-| SPEC-044 | v0.5.0 · P0 | SPEC-044-AC2 — Commit | red | `Tests/VoiceTests.swift::finalWords`<br>`Tests/VoiceTests.swift::nativeDrain` |
-| SPEC-044 | v0.5.0 · P0 | SPEC-044-AC3 — Recovery | red | `Tests/VoiceTests.swift::unavailable`<br>`Tests/VoiceTests.swift::nativeDeviceError`<br>`Tests/VoiceTests.swift::installedLanguage` |
+| SPEC-044 | v0.5.0 · P0 | SPEC-044-AC2 — Commit | red | `Tests/VoiceTests.swift::finalWords`<br>`Tests/VoiceTests.swift::nativeDrain`<br>`Tests/VoiceTests.swift::stoppedBeforeDeviceReady` |
+| SPEC-044 | v0.5.0 · P0 | SPEC-044-AC3 — Recovery | red | `Tests/VoiceTests.swift::unavailable`<br>`Tests/VoiceTests.swift::nativeDeviceError`<br>`Tests/VoiceTests.swift::installedLanguage`<br>`Tests/VoiceTests.swift::boundedAudio` |
 | SPEC-045 | v0.5.0 · P0 | SPEC-045-AC1 — Streaming | red | `Tests/VoiceTests.swift::sentences` |
 | SPEC-045 | v0.5.0 · P0 | SPEC-045-AC2 — Stop | red | `Tests/VoiceTests.swift::interrupt`<br>`Tests/VoiceTests.swift::systemOutput` |
 | SPEC-045 | v0.5.0 · P0 | SPEC-045-AC3 — Opt in | red | `Tests/VoiceTests.swift::silent` |
@@ -208,4 +208,4 @@
 | SPEC-050 | v0.5.1 · P0 | SPEC-050-AC2 — Response | draft | **MISSING** |
 | SPEC-050 | v0.5.1 · P0 | SPEC-050-AC3 — Safety | draft | **MISSING** |
 
-Specs: 50 · Acceptance criteria: 203 · Tagged tests: 153
+Specs: 50 · Acceptance criteria: 203 · Tagged tests: 155

@@ -1,6 +1,7 @@
 import AVFoundation
 @testable import CompassAgent
 import Foundation
+import Speech
 import Testing
 
 @MainActor
@@ -233,5 +234,43 @@ extension VoiceTests {
         await #expect(throws: VoiceFailure.language) { try await missing.authorize() }
         let installed = SpeechAccess(permission: { true }, locale: { .current })
         #expect(try await installed.authorize() == .current)
+    }
+}
+
+extension VoiceTests {
+    // spec: SPEC-044-AC3
+    @Test func boundedAudio() async throws {
+        let format = try #require(AVAudioFormat(standardFormatWithSampleRate: 16000, channels: 1))
+        let buffer = try #require(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 32))
+        buffer.frameLength = 32
+        let input = AnalyzerInput(buffer: buffer)
+        let bridge = AudioBridge(limit: 1)
+        let source = AsyncThrowingStream<AnalyzerInput, Error> { continuation in
+            continuation.yield(input)
+            continuation.yield(input)
+            continuation.finish()
+        }
+        await #expect(throws: VoiceFailure.device) { try await bridge.forward(source) }
+        var frames = 0
+        for await _ in bridge.stream { frames += 1 }
+        #expect(frames == 1)
+    }
+
+    // spec: SPEC-044-AC2
+    @Test func stoppedBeforeDeviceReady() async throws {
+        let fixture = RecordingFixture()
+        let gate = AsyncStream<Void>.makeStream()
+        let started = AsyncStream<Void>.makeStream()
+        let audio = NativeVoice {
+            started.continuation.finish()
+            for await _ in gate.stream {}
+            return fixture
+        }
+        let task = Task { try await audio.listen { _, _ in Issue.record("unexpected microphone input") } }
+        for await _ in started.stream {}
+        audio.finish()
+        gate.continuation.finish()
+        try await task.value
+        #expect(await fixture.closed)
     }
 }
