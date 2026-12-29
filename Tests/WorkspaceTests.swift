@@ -19,14 +19,24 @@ private actor Investigator: ModelProvider {
 @MainActor
 @Suite("Workspace investigation")
 final class WorkspaceTests {
-    deinit { try? FileManager.default.removeItem(at: root) }
+    private let historyDirectory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    deinit {
+        try? FileManager.default.removeItem(at: root)
+        try? FileManager.default.removeItem(at: historyDirectory)
+    }
+
     private let root: URL
     private let app: AppContainer
 
     init() throws {
         root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        app = AppContainer(workspaceRoot: root, provider: Investigator(), recentsFile: root.appendingPathComponent("recent.json"))
+        app = AppContainer(
+            workspaceRoot: root,
+            provider: Investigator(),
+            recentsFile: root.appendingPathComponent("recent.json"),
+            historyDirectory: historyDirectory
+        )
     }
 
     private func call(_ name: String, _ args: [String: JSONValue] = [:], signal: AgentSignal = AgentSignal()) async -> ToolResult {
@@ -177,6 +187,7 @@ extension WorkspaceTests {
         first.send("Explain")
         #expect(!app.selectWorkspace(root))
         #expect(await waitFor { !first.isSending })
+        #expect(try FileManager.default.contentsOfDirectory(atPath: historyDirectory.path).count == 1)
         #expect(first.messages.last?.content == "See Guide.md")
         let next = root.appendingPathComponent("B")
         try FileManager.default.createDirectory(at: next, withIntermediateDirectories: true)

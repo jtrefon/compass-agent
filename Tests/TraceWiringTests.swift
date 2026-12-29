@@ -87,7 +87,7 @@ private func makeProbe(
         workspaceRoot: workspace,
         provider: ScriptProvider(mode: mode),
         modelStore: store,
-        diagnostics: Diagnostics(directory: diagnosticsDirectory)
+        diagnostics: Diagnostics(directory: diagnosticsDirectory), historyDirectory: base.appendingPathComponent("history")
     )
     container.chatViewModel.send(prompt)
     // Observe the published completion after AgentLoop records its terminal trace.
