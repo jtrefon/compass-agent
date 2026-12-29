@@ -53,6 +53,7 @@ actor AgentLoop {
         onUpdate: @MainActor @Sendable ([ChatMessage]) async -> Void
     ) async throws -> [ChatMessage] {
         let started = Date()
+        let deadline = ContinuousClock.now.advanced(by: limits.duration)
         var meter = RunMeter(limits: limits)
         var context = messages.reversed().compactMap(\.context).first ?? TurnContext(rules: [])
         var iterations = 0
@@ -76,7 +77,7 @@ actor AgentLoop {
                 usage = state.usage
                 try meter.finish(state.draft)
                 if state.draft.toolCalls.isEmpty {
-                    await recordRun(outcome: "completed " + meter.report, iterations: iterations, usage: usage, started: started)
+                    await recordRun(meter, stop: "completed", iterations: iterations, usage: usage, started: started)
                     return transcript
                 }
 
@@ -96,13 +97,8 @@ actor AgentLoop {
 
             throw ToolError.executionFailed("Iteration cap (\(maxIterations)) reached without a final answer.")
         } catch {
-            let cancelled = Self.isCancellation(error)
-            await recordRun(
-                outcome: (cancelled ? "cancelled" : "failed") + " " + meter.report + " stop=" + ((error as? RunLimit)?.reason ?? "end"),
-                iterations: iterations,
-                usage: usage,
-                started: started
-            )
+            let stop = ContinuousClock.now >= deadline ? "deadline" : Self.stopReason(error)
+            await recordRun(meter, stop: stop, iterations: iterations, usage: usage, started: started)
             throw error
         }
     }
@@ -210,11 +206,18 @@ actor AgentLoop {
     }
 
     /// SPEC-032-AC1: run lifecycle counters only — never prompt or response text.
-    private func recordRun(outcome: String, iterations: Int, usage: TokenUsage, started: Date) async {
-        let durationMs = Int(Date().timeIntervalSince(started) * 1000)
-        let message = "outcome=\(outcome) iterations=\(iterations)"
-            + " tokens=\(usage.inputTokens)/\(usage.outputTokens) durationMs=\(durationMs)"
-        await diagnostics?.record(Diagnostics.TraceEvent(kind: "run", message: message))
+    private static func stopReason(_ error: Error) -> String {
+        if let limit = error as? RunLimit { return limit.reason }
+        if case ToolError.executionFailed = error { return "iterations" }
+        return isCancellation(error) ? "cancelled" : "error"
+    }
+
+    private func recordRun(_ meter: RunMeter, stop: String, iterations: Int, usage: TokenUsage, started: Date) async {
+        let duration = Int(Date().timeIntervalSince(started) * 1000)
+        let report = meter.snapshot(stop: stop, iterations: iterations, duration: duration, usage: usage)
+        var event = Diagnostics.TraceEvent(kind: "run", message: report.summary)
+        event.run = report
+        await diagnostics?.record(event)
     }
 
     /// SPEC-032-AC3: per-stream timing and token counters, recorded at the loop

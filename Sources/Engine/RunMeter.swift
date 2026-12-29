@@ -26,6 +26,25 @@ enum RunLimit: Error, Equatable, LocalizedError {
     }
 }
 
+struct RunReport: Codable, Sendable {
+    let stop: String
+    let tools: Int
+    let repeats: Int
+    let cached: Int
+    let estimate: Int
+    let bytes: Int
+    let iterations: Int
+    let durationMs: Int
+    let usage: TokenUsage
+
+    var summary: String {
+        let outcome = ["completed", "cancelled"].contains(stop) ? stop : "failed"
+        return "outcome=\(outcome) iterations=\(iterations) stop=\(stop) tools=\(tools) repeats=\(repeats)"
+            + " cached=\(cached) estimate=\(estimate) bytes=\(bytes)"
+            + " tokens=\(usage.inputTokens)/\(usage.outputTokens) durationMs=\(durationMs)"
+    }
+}
+
 struct RunMeter {
     let limits: RunLimits
     private var previous: ToolCall?
@@ -38,7 +57,19 @@ struct RunMeter {
 
     init(limits: RunLimits = RunLimits()) { self.limits = limits }
 
-    var report: String { "tools=\(calls) repeats=\(repeats) cached=\(cached) estimate=\(tokens) bytes=\(bytes)" }
+    func snapshot(stop: String, iterations: Int, duration: Int, usage: TokenUsage) -> RunReport {
+        RunReport(
+            stop: stop,
+            tools: calls,
+            repeats: repeats,
+            cached: cached,
+            estimate: tokens,
+            bytes: bytes,
+            iterations: iterations,
+            durationMs: duration,
+            usage: usage
+        )
+    }
 
     mutating func begin(_ call: ToolCall) throws {
         guard calls < limits.tools else { throw RunLimit.tools }

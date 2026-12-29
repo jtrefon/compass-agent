@@ -31,6 +31,7 @@ actor Diagnostics {
         let message: String
         let toolName: String?
         let approved: Bool?
+        var run: RunReport?
 
         init(kind: String, message: String, toolName: String? = nil, approved: Bool? = nil) {
             self.timestamp = Date()

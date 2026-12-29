@@ -133,8 +133,8 @@ enum OutcomeEvaluation {
         let trace = try String(contentsOf: base.appendingPathComponent("trace.ndjson"), encoding: .utf8)
         for line in trace.split(separator: "\n") {
             let entry = try JSONDecoder().decode(Diagnostics.TraceEvent.self, from: Data(line.utf8))
-            if entry.kind == "run", let pair = entry.message.components(separatedBy: "tokens=").last?.split(separator: " ").first {
-                report.tokens += pair.split(separator: "/").compactMap { Int($0) }.reduce(0, +)
+            if let run = entry.run {
+                report.tokens += run.usage.inputTokens + run.usage.outputTokens
             }
         }
     }

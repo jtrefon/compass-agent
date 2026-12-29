@@ -11,7 +11,7 @@ struct BudgetTests {
         try meter.begin(call)
         try meter.begin(call)
         #expect(throws: RunLimit.duplicate("read")) { try meter.begin(call) }
-        #expect(meter.report.contains("tools=2"))
+        #expect(meter.snapshot(stop: "duplicate", iterations: 3, duration: 1, usage: TokenUsage()).tools == 2)
     }
 
     // spec: SPEC-027-AC2

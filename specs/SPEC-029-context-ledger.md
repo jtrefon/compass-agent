@@ -1,10 +1,10 @@
 ---
 ID: SPEC-029
 Title: Context ledger and working set
-Status: red
+Status: green
 Owner: "@jack"
 Created: 2026-12-25
-Verified: TBD
+Verified: 2026-12-29
 Target-Version: 0.4.0
 Priority: P0
 ADRs: ADR-017, ADR-022

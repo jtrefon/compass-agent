@@ -117,21 +117,21 @@
 | SPEC-026 | v1.1.0 · P2 | SPEC-026-AC1 — Users and the model can save a note explicitly | draft | **MISSING** |
 | SPEC-026 | v1.1.0 · P2 | SPEC-026-AC2 — Only selected notes enter the prompt | draft | **MISSING** |
 | SPEC-026 | v1.1.0 · P2 | SPEC-026-AC3 — Notes are editable, deletable, and local-only | draft | **MISSING** |
-| SPEC-027 | v0.4.0 · P0 | SPEC-027-AC1 — Duplicate tool calls trip a circuit breaker | red | `Tests/AgentLoopTests.swift::stopRepeating`<br>`Tests/BudgetTests.swift::duplicate` |
-| SPEC-027 | v0.4.0 · P0 | SPEC-027-AC2 — No-progress turns stop the run | red | `Tests/BudgetTests.swift::caps` |
-| SPEC-027 | v0.4.0 · P0 | SPEC-027-AC3 — Hard per-run budgets are enforced | red | `Tests/AgentLoopTests.swift::expires`<br>`Tests/BudgetTests.swift::caps` |
-| SPEC-027 | v0.4.0 · P0 | SPEC-027-AC4 — Compaction cannot re-trigger in a loop | red | `Tests/BudgetTests.swift::repeatedCompaction` |
-| SPEC-027 | v0.4.0 · P0 | SPEC-027-AC5 — Every run emits a structured stop report | red | `Tests/BudgetTests.swift::duplicate`<br>`Tests/BudgetTests.swift::timeoutTrace` |
+| SPEC-027 | v0.4.0 · P0 | SPEC-027-AC1 — Duplicate tool calls trip a circuit breaker | green | `Tests/AgentLoopTests.swift::stopRepeating`<br>`Tests/BudgetTests.swift::duplicate` |
+| SPEC-027 | v0.4.0 · P0 | SPEC-027-AC2 — No-progress turns stop the run | green | `Tests/BudgetTests.swift::caps` |
+| SPEC-027 | v0.4.0 · P0 | SPEC-027-AC3 — Hard per-run budgets are enforced | green | `Tests/AgentLoopTests.swift::expires`<br>`Tests/BudgetTests.swift::caps` |
+| SPEC-027 | v0.4.0 · P0 | SPEC-027-AC4 — Compaction cannot re-trigger in a loop | green | `Tests/BudgetTests.swift::repeatedCompaction` |
+| SPEC-027 | v0.4.0 · P0 | SPEC-027-AC5 — Every run emits a structured stop report | green | `Tests/BudgetTests.swift::duplicate`<br>`Tests/BudgetTests.swift::timeoutTrace` |
 | SPEC-028 | v0.3.0 · P0 | SPEC-028-AC1 — Sensitive-file policy is enforced consistently across all tools | green | `Tests/PathContainmentTests.swift::kernelPaths`<br>`Tests/WorkspaceTests.swift::secrets`<br>`Tests/WorkspaceTests.swift::redirectedApproval`<br>`Tests/WorkspaceTests.swift::approvalSheet` |
 | SPEC-028 | v0.3.0 · P0 | SPEC-028-AC2 — Enforce the sandbox on the read-only search helper | green | `Tests/WorkspaceTests.swift::hiddenMatches` |
 | SPEC-028 | v0.3.0 · P0 | SPEC-028-AC3 — Zero outbound network with the local provider | green | `Tests/WorkspaceTests.swift::localSession` |
 | SPEC-028 | v0.3.0 · P0 | SPEC-028-AC4 — No silent cloud fallback | green | `Tests/MLXModelProviderTests.swift::refusesMissingModel` — refuses to stream when the model is not installed |
 | SPEC-028 | v0.3.0 · P0 | SPEC-028-AC5 — No leftover background processes | green | `Tests/WorkspaceTests.swift::childExit`<br>`Tests/WorkspaceTests.swift::cancelStartedSearch` |
-| SPEC-029 | v0.4.0 · P0 | SPEC-029-AC1 — The ledger tracks the working set explicitly | red | `Tests/ContextTests.swift::cachedReads`<br>`Tests/ContextTests.swift::evidenceJournal`<br>`Tests/ContextTests.swift::searchEvidence` |
-| SPEC-029 | v0.4.0 · P0 | SPEC-029-AC2 — Redundant re-reads are detected and short-circuited | red | `Tests/ContextTests.swift::cachedReads` |
-| SPEC-029 | v0.4.0 · P0 | SPEC-029-AC3 — Compaction preserves rules and ledger facts | red | `Tests/ContextTests.swift::compact` |
-| SPEC-029 | v0.4.0 · P0 | SPEC-029-AC4 — The ledger persists and replays deterministically | red | `Tests/ContextTests.swift::compact`<br>`Tests/ContextTests.swift::evidenceJournal` |
-| SPEC-029 | v0.4.0 · P0 | SPEC-029-AC5 — Context budget is visible and enforced | red | `Tests/ContextTests.swift::compact` |
+| SPEC-029 | v0.4.0 · P0 | SPEC-029-AC1 — The ledger tracks the working set explicitly | green | `Tests/ContextTests.swift::cachedReads`<br>`Tests/ContextTests.swift::evidenceJournal`<br>`Tests/ContextTests.swift::searchEvidence` |
+| SPEC-029 | v0.4.0 · P0 | SPEC-029-AC2 — Redundant re-reads are detected and short-circuited | green | `Tests/ContextTests.swift::cachedReads` |
+| SPEC-029 | v0.4.0 · P0 | SPEC-029-AC3 — Compaction preserves rules and ledger facts | green | `Tests/ContextTests.swift::compact` |
+| SPEC-029 | v0.4.0 · P0 | SPEC-029-AC4 — The ledger persists and replays deterministically | green | `Tests/ContextTests.swift::compact`<br>`Tests/ContextTests.swift::evidenceJournal` |
+| SPEC-029 | v0.4.0 · P0 | SPEC-029-AC5 — Context budget is visible and enforced | green | `Tests/ContextTests.swift::compact` |
 | SPEC-030 | v0.2.0 · P0 | SPEC-030-AC1 — Model load requires a verified memory budget | green | `Tests/MLXModelProviderTests.swift::governorRefusesHeadroom` — refuses to load when the governor rejects headroom<br>`Tests/ResourceGovernorTests.swift::authorizesLoadWithinBudget` — authorizes a load only when projected peak fits the budget<br>`Tests/ResourceGovernorTests.swift::systemProbeReportsValues` — system memory probe reports plausible values |
 | SPEC-030 | v0.2.0 · P0 | SPEC-030-AC2 — KV and prompt caches are bounded | green | `Tests/ResourceGovernorTests.swift::settingsBoundCaches` — generation settings bound caches from the model spec |
 | SPEC-030 | v0.2.0 · P0 | SPEC-030-AC3 — Peak process memory is capped and surfaced | green | `Tests/MLXModelProviderTests.swift::rssCeilingAbortsStream` — aborts generation when RSS crosses the ceiling<br>`Tests/ResourceGovernorTests.swift::rssCeilingEnforced` — aborts when process RSS exceeds the ceiling |

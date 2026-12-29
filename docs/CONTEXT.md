@@ -390,7 +390,7 @@ File: `specs/SPEC-026-project-memory.md`
 - SPEC-026-AC2 — Only selected notes enter the prompt
 - SPEC-026-AC3 — Notes are editable, deletable, and local-only
 
-### SPEC-027 — Run budgets and loop circuit breaker (`red` · v0.4.0 · P0)
+### SPEC-027 — Run budgets and loop circuit breaker (`green` · v0.4.0 · P0)
 File: `specs/SPEC-027-run-budgets-loop-circuit-breaker.md`
 - SPEC-027-AC1 — Duplicate tool calls trip a circuit breaker
 - SPEC-027-AC2 — No-progress turns stop the run
@@ -406,7 +406,7 @@ File: `specs/SPEC-028-sensitive-data-guard.md`
 - SPEC-028-AC4 — No silent cloud fallback
 - SPEC-028-AC5 — No leftover background processes
 
-### SPEC-029 — Context ledger and working set (`red` · v0.4.0 · P0)
+### SPEC-029 — Context ledger and working set (`green` · v0.4.0 · P0)
 File: `specs/SPEC-029-context-ledger.md`
 - SPEC-029-AC1 — The ledger tracks the working set explicitly
 - SPEC-029-AC2 — Redundant re-reads are detected and short-circuited

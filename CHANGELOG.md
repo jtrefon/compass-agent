@@ -6,6 +6,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+### Added
+
+- Interpret local image attachments and individually approved screenshots with Qwen vision. Capture a selected window, display or region through ScreenCaptureKit.
+- Resume workspace chats, recover truncated JSONL tails, pin instructions and inspect estimated context use in History.
+- Limit repeated calls, elapsed time, token estimates, tool counts and result bytes. Retain read and search evidence across compaction.
+- Evaluate 30 offline scenarios using scripted providers in preflight and installed weights with `./Scripts/outcomes.sh`.
+
 ## [0.3.0] - 2026-12-28
 
 ### Added
