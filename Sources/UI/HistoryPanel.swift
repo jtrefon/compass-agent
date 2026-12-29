@@ -54,6 +54,7 @@ extension ChatViewModel {
 
     func newChat() {
         guard !isSending, !loading else { return }
+        voice.cancel()
         history?.reset()
         messages = []
         attachment = nil
@@ -64,6 +65,7 @@ extension ChatViewModel {
             errorMessage = "Wait for the current turn to finish."
             return
         }
+        voice.cancel()
         loading = true
         defer { loading = false }
         do {
@@ -75,6 +77,7 @@ extension ChatViewModel {
 
     func remove(_ id: UUID) async {
         guard let history, !loading, !isSending else { return }
+        voice.cancel()
         loading = true
         defer { loading = false }
         do {

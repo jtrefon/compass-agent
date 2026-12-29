@@ -240,7 +240,7 @@ extension VoiceTests {
 extension VoiceTests {
     // spec: SPEC-044-AC3
     @Test func boundedAudio() async throws {
-        let format = try #require(AVAudioFormat(standardFormatWithSampleRate: 16000, channels: 1))
+        let format = try #require(AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: 16000, channels: 1, interleaved: true))
         let buffer = try #require(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 32))
         buffer.frameLength = 32
         let input = AnalyzerInput(buffer: buffer)

@@ -37,6 +37,7 @@ private struct ChatSurface: View {
                 if let error = viewModel.errorMessage {
                     errorBanner(error)
                 }
+                VoiceCaption(voice: viewModel.voice)
                 composer.disabled(viewModel.loading)
             }
         }
@@ -207,6 +208,7 @@ extension ChatSurface {
     private var composer: some View {
         HStack(alignment: .bottom, spacing: DesignTokens.Spacing.sm) {
             AttachmentControl(model: viewModel)
+            VoiceControls(voice: viewModel.voice, draft: $draft, busy: viewModel.isSending)
             TextEditor(text: $draft)
                 .font(DesignTokens.Typography.body)
                 .scrollContentBackground(.hidden)

@@ -3,6 +3,7 @@ import SwiftUI
 
 @MainActor
 final class ChatViewModel: ObservableObject {
+    let voice = VoiceSession()
     let history: WorkspaceHistory?
     @Published var loading = false
     @Published var rows: [ConversationStore.Row] = []
@@ -25,6 +26,7 @@ final class ChatViewModel: ObservableObject {
     func send(_ text: String) {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty || attachment != nil, !loading, !isSending else { return }
+        voice.beginReply()
         errorMessage = nil
         for index in messages.indices { messages[index].visual = nil }
         var input = ChatMessage(role: .user, content: trimmed.isEmpty ? "Describe this image." : trimmed)
@@ -40,9 +42,12 @@ final class ChatViewModel: ObservableObject {
                 try await history?.save(messages)
                 let final = try await loop.run(messages: messages, signal: signal) { transcript in
                     self.messages = transcript
+                    self.voice.read(transcript.last)
                 }
                 messages = final
+                voice.read(final.last, final: true)
             } catch {
+                voice.cancel()
                 if AgentLoop.isCancellation(error) || error is RunLimit {
                     if error is RunLimit { errorMessage = error.localizedDescription }
                     if let last = messages.indices.last, messages[last].role == .assistant {
@@ -66,6 +71,7 @@ final class ChatViewModel: ObservableObject {
     }
 
     func stop() {
+        voice.cancel()
         activeTask?.cancel()
         resolveApproval(false)
         let signal = activeSignal
@@ -74,6 +80,7 @@ final class ChatViewModel: ObservableObject {
 
     func requestApproval(_ request: ApprovalRequest) async -> Bool {
         guard activeTask?.isCancelled != true, !Task.isCancelled else { return false }
+        voice.cancel()
         return await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in
                 pendingApproval = request
