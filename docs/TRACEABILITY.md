@@ -121,7 +121,7 @@
 | SPEC-027 | v0.4.0 · P0 | SPEC-027-AC2 — No-progress turns stop the run | red | `Tests/BudgetTests.swift::caps` |
 | SPEC-027 | v0.4.0 · P0 | SPEC-027-AC3 — Hard per-run budgets are enforced | red | `Tests/AgentLoopTests.swift::expires`<br>`Tests/BudgetTests.swift::caps` |
 | SPEC-027 | v0.4.0 · P0 | SPEC-027-AC4 — Compaction cannot re-trigger in a loop | red | `Tests/BudgetTests.swift::repeatedCompaction` |
-| SPEC-027 | v0.4.0 · P0 | SPEC-027-AC5 — Every run emits a structured stop report | red | `Tests/BudgetTests.swift::duplicate` |
+| SPEC-027 | v0.4.0 · P0 | SPEC-027-AC5 — Every run emits a structured stop report | red | `Tests/BudgetTests.swift::duplicate`<br>`Tests/BudgetTests.swift::timeoutTrace` |
 | SPEC-028 | v0.3.0 · P0 | SPEC-028-AC1 — Sensitive-file policy is enforced consistently across all tools | green | `Tests/PathContainmentTests.swift::kernelPaths`<br>`Tests/WorkspaceTests.swift::secrets`<br>`Tests/WorkspaceTests.swift::redirectedApproval`<br>`Tests/WorkspaceTests.swift::approvalSheet` |
 | SPEC-028 | v0.3.0 · P0 | SPEC-028-AC2 — Enforce the sandbox on the read-only search helper | green | `Tests/WorkspaceTests.swift::hiddenMatches` |
 | SPEC-028 | v0.3.0 · P0 | SPEC-028-AC3 — Zero outbound network with the local provider | green | `Tests/WorkspaceTests.swift::localSession` |
@@ -187,4 +187,4 @@
 | SPEC-043 | v0.4.0 · P1 | SPEC-043-AC2 — Explicit scope | green | `Tests/VisionTests.swift::region`<br>`Tests/VisionTests.swift::chooseTarget` |
 | SPEC-043 | v0.4.0 · P1 | SPEC-043-AC3 — Ephemeral observation | green | `Tests/MLXProviderIntegrationTests.swift::screenshotObservation`<br>`Tests/VisionTests.swift::ephemeral` |
 
-Specs: 43 · Acceptance criteria: 182 · Tagged tests: 136
+Specs: 43 · Acceptance criteria: 182 · Tagged tests: 137

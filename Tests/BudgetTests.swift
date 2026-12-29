@@ -33,3 +33,35 @@ struct BudgetTests {
         #expect(throws: RunLimit.compaction) { try meter.compact() }
     }
 }
+
+extension BudgetTests {
+    // spec: SPEC-027-AC5
+    @Test func timeoutTrace() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let registry = ToolRegistry(tools: [])
+        let executor = ToolExecutor(
+            registry: registry,
+            approval: ApprovalController(),
+            containment: PathContainment(workspaceRoot: directory)
+        )
+        let loop = AgentLoop(
+            provider: PassiveProvider(),
+            registry: registry,
+            executor: executor,
+            diagnostics: Diagnostics(directory: directory),
+            limits: RunLimits(duration: .milliseconds(50))
+        )
+        await #expect(throws: RunLimit.deadline) {
+            try await loop.run(messages: [], signal: AgentSignal()) { _ in
+                try? await Task.sleep(for: .seconds(2))
+            }
+        }
+        let file = directory.appendingPathComponent("trace.ndjson")
+        let events = try String(contentsOf: file, encoding: .utf8).split(separator: "\n")
+        let reports = try events.compactMap { try JSONDecoder().decode(Diagnostics.TraceEvent.self, from: Data($0.utf8)).run }
+        #expect(reports.count == 1)
+        #expect(reports.first?.stop == "deadline")
+        #expect(reports.first?.tools == 0)
+    }
+}
