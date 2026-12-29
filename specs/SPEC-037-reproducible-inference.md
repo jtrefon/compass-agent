@@ -17,7 +17,7 @@ ADRs: ADR-004, ADR-014
 ### SPEC-037-AC1 — Install
 
 **Given** an immutable revision and digest manifest\
-**When** a download completes\
+**When** the user selects Verify or install in the model menu\
 **Then** verify each file before atomic activation and retain rollback.
 
 **Verified-By:** test

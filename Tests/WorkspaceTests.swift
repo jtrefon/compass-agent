@@ -181,6 +181,7 @@ extension WorkspaceTests {
     }
 
     // spec: SPEC-014-AC3
+    // spec: SPEC-037-AC3
     @Test func isolatedSwitch() async throws {
         try put("Guide.md", "A")
         let first = app.chatViewModel

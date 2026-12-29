@@ -239,3 +239,47 @@ extension ModelStoreTests {
         #expect(Set(pin.digests.keys) == Set(catalog.requiredFiles.map(\.name)))
     }
 }
+
+@MainActor
+extension ModelStoreTests {
+    // spec: SPEC-037-AC1
+    @Test func installAndRepair() async throws {
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: base) }
+        let bytes = Data("abcd".utf8)
+        let names = ["config", "weights"]
+        let digest = "88d4266fd4e6338d13b845fcf289579d209c897823b9217da3e161936f031589"
+        let pin = ModelPin(
+            revision: String(repeating: "b", count: 40),
+            digests: Dictionary(uniqueKeysWithValues: names.map { ($0, digest) })
+        )
+        let spec = ModelSpec(
+            id: "org/test",
+            storageName: "tiny",
+            displayName: "Fixture",
+            contextLength: 128,
+            toolCallFormat: .qwen35,
+            requiredFiles: names.map { .init(name: $0, minimumBytes: 4) },
+            pin: pin
+        )
+        let transport = FakeFileDownloader(payloads: ["config": bytes, "weights": bytes])
+        let store = ModelStore(spec: spec, baseDirectory: base, downloader: transport)
+        let app = AppContainer(modelStore: store)
+        let chat = app.chatViewModel
+        await chat.installModel(store)
+        #expect(chat.errorMessage == nil)
+        #expect(store.state().isInstalled)
+        try Data("oops".utf8).write(to: store.directory.appendingPathComponent("config"))
+        await chat.installModel(store)
+        #expect(await transport.requests.map(\.url.lastPathComponent) == ["config", "weights", "config"])
+        #expect(try Data(contentsOf: store.directory.appendingPathComponent("weights")) == bytes)
+        let failed = ModelStore(
+            spec: spec,
+            baseDirectory: base.appendingPathComponent("failed"),
+            downloader: FakeFileDownloader(payloads: ["config": Data("fail".utf8), "weights": bytes])
+        )
+        await chat.installModel(failed)
+        #expect(chat.errorMessage?.contains("config") == true)
+        #expect(!chat.loading)
+    }
+}
