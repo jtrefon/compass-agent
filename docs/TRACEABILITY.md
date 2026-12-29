@@ -186,12 +186,12 @@
 | SPEC-043 | v0.4.0 · P1 | SPEC-043-AC1 — One approval per frame | green | `Tests/GuidanceTests.swift::noArgumentScreenshot`<br>`Tests/VisionTests.swift::authorizeEachCapture`<br>`Tests/VisionTests.swift::targetCannotBeSuppliedByModel` |
 | SPEC-043 | v0.4.0 · P1 | SPEC-043-AC2 — Explicit scope | green | `Tests/VisionTests.swift::region`<br>`Tests/VisionTests.swift::chooseTarget` |
 | SPEC-043 | v0.4.0 · P1 | SPEC-043-AC3 — Ephemeral observation | green | `Tests/MLXProviderIntegrationTests.swift::screenshotObservation`<br>`Tests/VisionTests.swift::ephemeral` |
-| SPEC-044 | v0.5.0 · P0 | SPEC-044-AC1 — Preview | draft | **MISSING** |
-| SPEC-044 | v0.5.0 · P0 | SPEC-044-AC2 — Commit | draft | **MISSING** |
-| SPEC-044 | v0.5.0 · P0 | SPEC-044-AC3 — Recovery | draft | **MISSING** |
-| SPEC-045 | v0.5.0 · P0 | SPEC-045-AC1 — Streaming | draft | **MISSING** |
-| SPEC-045 | v0.5.0 · P0 | SPEC-045-AC2 — Stop | draft | **MISSING** |
-| SPEC-045 | v0.5.0 · P0 | SPEC-045-AC3 — Opt in | draft | **MISSING** |
+| SPEC-044 | v0.5.0 · P0 | SPEC-044-AC1 — Preview | red | `Tests/VoiceTests.swift::revisions` |
+| SPEC-044 | v0.5.0 · P0 | SPEC-044-AC2 — Commit | red | `Tests/VoiceTests.swift::finalWords` |
+| SPEC-044 | v0.5.0 · P0 | SPEC-044-AC3 — Recovery | red | `Tests/VoiceTests.swift::unavailable` |
+| SPEC-045 | v0.5.0 · P0 | SPEC-045-AC1 — Streaming | red | `Tests/VoiceTests.swift::sentences` |
+| SPEC-045 | v0.5.0 · P0 | SPEC-045-AC2 — Stop | red | `Tests/VoiceTests.swift::interrupt` |
+| SPEC-045 | v0.5.0 · P0 | SPEC-045-AC3 — Opt in | red | `Tests/VoiceTests.swift::silent` |
 | SPEC-046 | v0.5.1 · P0 | SPEC-046-AC1 — Start | draft | **MISSING** |
 | SPEC-046 | v0.5.1 · P0 | SPEC-046-AC2 — Endpoint | draft | **MISSING** |
 | SPEC-046 | v0.5.1 · P0 | SPEC-046-AC3 — Exit | draft | **MISSING** |
@@ -201,11 +201,11 @@
 | SPEC-048 | v0.5.1 · P1 | SPEC-048-AC1 — Presence | draft | **MISSING** |
 | SPEC-048 | v0.5.1 · P1 | SPEC-048-AC2 — Access | draft | **MISSING** |
 | SPEC-048 | v0.5.1 · P1 | SPEC-048-AC3 — Review | draft | **MISSING** |
-| SPEC-049 | v0.5.0 · P0 | SPEC-049-AC1 — Capture | draft | **MISSING** |
-| SPEC-049 | v0.5.0 · P0 | SPEC-049-AC2 — Approval | draft | **MISSING** |
-| SPEC-049 | v0.5.0 · P0 | SPEC-049-AC3 — Output | draft | **MISSING** |
+| SPEC-049 | v0.5.0 · P0 | SPEC-049-AC1 — Capture | red | `Tests/VoiceTests.swift::explicitStart` |
+| SPEC-049 | v0.5.0 · P0 | SPEC-049-AC2 — Approval | red | `Tests/VoiceTests.swift::lateEvents` |
+| SPEC-049 | v0.5.0 · P0 | SPEC-049-AC3 — Output | red | `Tests/VoiceTests.swift::sensitiveOutput` |
 | SPEC-050 | v0.5.1 · P0 | SPEC-050-AC1 — Input latency | draft | **MISSING** |
 | SPEC-050 | v0.5.1 · P0 | SPEC-050-AC2 — Response | draft | **MISSING** |
 | SPEC-050 | v0.5.1 · P0 | SPEC-050-AC3 — Safety | draft | **MISSING** |
 
-Specs: 50 · Acceptance criteria: 203 · Tagged tests: 138
+Specs: 50 · Acceptance criteria: 203 · Tagged tests: 147

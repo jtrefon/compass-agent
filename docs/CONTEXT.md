@@ -510,13 +510,13 @@ File: `specs/SPEC-043-approved-screenshots.md`
 - SPEC-043-AC2 — Explicit scope
 - SPEC-043-AC3 — Ephemeral observation
 
-### SPEC-044 — Native dictation (`draft` · v0.5.0 · P0)
+### SPEC-044 — Native dictation (`red` · v0.5.0 · P0)
 File: `specs/SPEC-044-native-dictation.md`
 - SPEC-044-AC1 — Preview
 - SPEC-044-AC2 — Commit
 - SPEC-044-AC3 — Recovery
 
-### SPEC-045 — Native spoken replies (`draft` · v0.5.0 · P0)
+### SPEC-045 — Native spoken replies (`red` · v0.5.0 · P0)
 File: `specs/SPEC-045-native-spoken-replies.md`
 - SPEC-045-AC1 — Streaming
 - SPEC-045-AC2 — Stop
@@ -540,7 +540,7 @@ File: `specs/SPEC-048-live-voice-interface.md`
 - SPEC-048-AC2 — Access
 - SPEC-048-AC3 — Review
 
-### SPEC-049 — Voice privacy (`draft` · v0.5.0 · P0)
+### SPEC-049 — Voice privacy (`red` · v0.5.0 · P0)
 File: `specs/SPEC-049-voice-privacy.md`
 - SPEC-049-AC1 — Capture
 - SPEC-049-AC2 — Approval

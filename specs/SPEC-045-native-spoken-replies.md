@@ -1,7 +1,7 @@
 ---
 ID: SPEC-045
 Title: Native spoken replies
-Status: draft
+Status: red
 Owner: "@jack"
 Created: 2026-12-29
 Verified: TBD

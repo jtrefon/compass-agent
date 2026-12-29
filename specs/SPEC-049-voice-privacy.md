@@ -1,7 +1,7 @@
 ---
 ID: SPEC-049
 Title: Voice privacy
-Status: draft
+Status: red
 Owner: "@jack"
 Created: 2026-12-29
 Verified: TBD

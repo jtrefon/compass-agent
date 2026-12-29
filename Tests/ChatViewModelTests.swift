@@ -57,7 +57,7 @@ private actor ControlledProvider: ModelProvider {
 }
 
 @MainActor
-private func waitMain(timeout: Duration = .seconds(5), _ condition: @MainActor () -> Bool) async -> Bool {
+func waitMain(timeout: Duration = .seconds(5), _ condition: @MainActor () -> Bool) async -> Bool {
     let deadline = ContinuousClock.now + timeout
     while ContinuousClock.now < deadline {
         if condition() { return true }

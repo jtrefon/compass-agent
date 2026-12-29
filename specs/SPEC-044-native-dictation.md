@@ -1,7 +1,7 @@
 ---
 ID: SPEC-044
 Title: Native dictation
-Status: draft
+Status: red
 Owner: "@jack"
 Created: 2026-12-29
 Verified: TBD
