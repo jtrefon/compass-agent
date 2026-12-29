@@ -57,3 +57,33 @@ struct ContextTests {
         #expect(!changed.cached && changed.fact?.hash != first.fact?.hash)
     }
 }
+
+extension ContextTests {
+    // spec: SPEC-029-AC1
+    // spec: SPEC-029-AC4
+    @Test func evidenceJournal() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let store = ConversationStore(directory: directory)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let id = try await store.createConversation(workspaceRoot: directory, modelID: "test")
+        var state = TurnContext(rules: ["policy"])
+        state.observe([ReadFact(path: "a", hash: "first", lines: 1 ... 2)])
+        state.observe([ReadFact(path: "a", hash: "next", lines: 1 ... 2)])
+        #expect(state.facts.map(\.hash) == ["next"])
+        var item = ChatMessage(role: .assistant, content: "done")
+        item.context = state
+        try await store.append(item)
+        let file = directory.appendingPathComponent(id.uuidString + ".jsonl")
+        let records = try String(contentsOf: file, encoding: .utf8).split(separator: "\n")
+        #expect(records.count == 3)
+        #expect(records.last?.contains("ledger") == true)
+        #expect(try await store.load(id) == [item])
+    }
+
+    // spec: SPEC-029-AC1
+    @Test func searchEvidence() {
+        let result = SearchFilesTool.matches(Data("./a:b.swift:21:needle\n./b:33:needle\n".utf8))
+        #expect(result.matches.map(\.path) == ["a:b.swift", "b"])
+        #expect(result.matches.first?.lines == 21 ... 21)
+    }
+}

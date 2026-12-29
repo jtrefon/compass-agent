@@ -118,3 +118,33 @@ extension VisionTests {
         try VisualInput.validateWeights(in: folder)
     }
 }
+
+extension VisionTests {
+    // spec: SPEC-043-AC1
+    @Test func targetCannotBeSuppliedByModel() async throws {
+        let sample = try Self.sample()
+        let registry = ToolRegistry(tools: [ScreenshotTool { sample }])
+        let approval = ApprovalController { _ in
+            Issue.record("Invalid scope must fail before approval")
+            return true
+        }
+        let executor = ToolExecutor(
+            registry: registry,
+            approval: approval,
+            containment: PathContainment(workspaceRoot: FileManager.default.temporaryDirectory)
+        )
+        let call = ToolCall(id: "scope", name: "take_screenshot", arguments: .object(["display": .int(1)]))
+        let result = await executor.execute(call, signal: AgentSignal())
+        #expect(result.isError && result.visual == nil)
+    }
+
+    // spec: SPEC-039-AC2
+    @Test func validVisionGraphRequired() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let index = directory.appendingPathComponent("model.safetensors.index.json")
+        try Data(#"{"weight_map":{"vision_tower.layer":"absent.safetensors"}}"#.utf8).write(to: index)
+        #expect(throws: Error.self) { try VisualInput.validateWeights(in: directory) }
+    }
+}
