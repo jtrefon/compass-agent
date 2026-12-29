@@ -168,10 +168,10 @@
 | SPEC-038 | v0.2.1 · P0 | SPEC-038-AC2 — Preserve both workloads | green | script `Scripts/benchmark.sh` |
 | SPEC-038 | v0.2.1 · P0 | SPEC-038-AC3 — Measure warm reload separately | green | script `Scripts/benchmark.sh` |
 | SPEC-038 | v0.2.1 · P0 | SPEC-038-AC4 — Compile the chat template during tokenizer loading | green | `Tests/MLXLiveRuntimeTests.swift::missingChatTemplate` — missing chat templates fail during tokenizer loading |
-| SPEC-039 | v0.4.0 · P1 | SPEC-039-AC1 — Opt-in images | draft | **MISSING** |
-| SPEC-039 | v0.4.0 · P1 | SPEC-039-AC2 — Native inference | draft | **MISSING** |
-| SPEC-039 | v0.4.0 · P1 | SPEC-039-AC3 — Isolation | draft | **MISSING** |
-| SPEC-039 | v0.4.0 · P1 | SPEC-039-AC4 — Qualification | draft | **MISSING** |
+| SPEC-039 | v0.4.0 · P1 | SPEC-039-AC1 — Opt-in images | red | `Tests/VisionTests.swift::normalize` |
+| SPEC-039 | v0.4.0 · P1 | SPEC-039-AC2 — Native inference | red | `Tests/VisionTests.swift::typedInput` |
+| SPEC-039 | v0.4.0 · P1 | SPEC-039-AC3 — Isolation | red | `Tests/VisionTests.swift::authorizeEachCapture` |
+| SPEC-039 | v0.4.0 · P1 | SPEC-039-AC4 — Qualification | red | `Tests/VisionTests.swift::missingVision` |
 | SPEC-040 | v0.5.0 · P1 | SPEC-040-AC1 — Compatibility | draft | **MISSING** |
 | SPEC-040 | v0.5.0 · P1 | SPEC-040-AC2 — Correctness | draft | **MISSING** |
 | SPEC-040 | v0.5.0 · P1 | SPEC-040-AC3 — Performance | draft | **MISSING** |
@@ -182,5 +182,8 @@
 | SPEC-042 | v0.3.0 · P0 | SPEC-042-AC1 — Bundle the sandboxed helper | green | script `Scripts/runtime-check.sh` |
 | SPEC-042 | v0.3.0 · P0 | SPEC-042-AC2 — Single MLX runtime | green | script `Scripts/runtime-check.sh` |
 | SPEC-042 | v0.3.0 · P0 | SPEC-042-AC3 — Release performance | green | script `Scripts/benchmark.sh` |
+| SPEC-043 | v0.4.0 · P1 | SPEC-043-AC1 — One approval per frame | red | `Tests/VisionTests.swift::authorizeEachCapture` |
+| SPEC-043 | v0.4.0 · P1 | SPEC-043-AC2 — Explicit scope | red | `Tests/VisionTests.swift::region` |
+| SPEC-043 | v0.4.0 · P1 | SPEC-043-AC3 — Ephemeral observation | red | `Tests/VisionTests.swift::ephemeral` |
 
-Specs: 42 · Acceptance criteria: 178 · Tagged tests: 90
+Specs: 43 · Acceptance criteria: 181 · Tagged tests: 97

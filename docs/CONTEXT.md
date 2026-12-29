@@ -477,7 +477,7 @@ File: `specs/SPEC-038-inference-performance.md`
 - SPEC-038-AC3 — Measure warm reload separately
 - SPEC-038-AC4 — Compile the chat template during tokenizer loading
 
-### SPEC-039 — Local vision attachments (`draft` · v0.4.0 · P1)
+### SPEC-039 — Local vision attachments (`red` · v0.4.0 · P1)
 File: `specs/SPEC-039-local-vision-attachments.md`
 - SPEC-039-AC1 — Opt-in images
 - SPEC-039-AC2 — Native inference
@@ -502,6 +502,12 @@ File: `specs/SPEC-042-runtime-packaging.md`
 - SPEC-042-AC1 — Bundle the sandboxed helper
 - SPEC-042-AC2 — Single MLX runtime
 - SPEC-042-AC3 — Release performance
+
+### SPEC-043 — Agent-initiated screenshots (`red` · v0.4.0 · P1)
+File: `specs/SPEC-043-approved-screenshots.md`
+- SPEC-043-AC1 — One approval per frame
+- SPEC-043-AC2 — Explicit scope
+- SPEC-043-AC3 — Ephemeral observation
 
 ## 4. Architecture Decision Records
 

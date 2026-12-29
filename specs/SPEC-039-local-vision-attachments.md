@@ -1,13 +1,13 @@
 ---
 ID: SPEC-039
 Title: Local vision attachments
-Status: draft
+Status: red
 Owner: "@jack"
 Created: 2026-12-27
 Verified: TBD
 Target-Version: 0.4.0
 Priority: P1
-ADRs: ADR-004, ADR-010, ADR-013
+ADRs: ADR-004, ADR-010, ADR-013, ADR-021
 ---
 
 # SPEC-039 — Local vision attachments
@@ -16,7 +16,7 @@ ADRs: ADR-004, ADR-010, ADR-013
 
 ### SPEC-039-AC1 — Opt-in images
 
-**Given** a pasted or selected screenshot or diagram
+**Given** a pasted, dropped or selected screenshot or diagram
 **When** the composer previews it
 **Then** allow removal before sending, cap dimensions and decoded bytes, strip metadata and reject unsupported data.
 
@@ -48,4 +48,4 @@ ADRs: ADR-004, ADR-010, ADR-013
 
 ## Out of scope
 
-Autonomous capture, computer control and cloud fallback.
+Unattended capture, computer control and cloud fallback. SPEC-043 supplies individually approved screenshots to the same local processor.
