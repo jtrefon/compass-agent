@@ -18,7 +18,7 @@
 
 ## Non-negotiable invariants
 
-1. **One composition root.** `AppContainer` is created once in `CompassAgentApp` and injected explicitly. It replaces the entire workspace session on explicit folder selection, retaining the provider. No folder means no tools. Each screenshot needs fresh sensitive approval and user target selection. Inputs are ephemeral and stay on-device through the same provider (ADR-021). **Zero `static shared` singletons, zero global `EventBus`, zero static weak references on `NSApp`/`AppDelegate`.** SwiftUI receives dependencies through `@Environment` or initializer injection.
+1. **One composition root.** `AppContainer` is created once in `CompassAgentApp` and injected explicitly. It replaces the entire workspace session on explicit folder selection, retaining the provider. No folder means no tools. Each screenshot needs fresh sensitive approval and user target selection. Inputs are ephemeral and stay on-device through the same provider (ADR-021). **Zero `static shared` singletons, zero global `EventBus`, zero static weak references on `NSApp`/`AppDelegate`.** Foreground speech belongs to the chat session and cannot approve tools (ADR-023). SwiftUI receives dependencies through `@Environment` or initializer injection.
 2. **One agent loop.** `AgentLoop` is a single `for iteration in 0..<maxIterations` loop. No phase state machine, no graph runner, no request classifier, no dual-recovery/stall heuristics, no plan-driven sub-loops. Exit on no tool calls, iteration cap, run budgets, duplicate calls, empty answers or cancellation (ADR-022).
 3. **One provider abstraction.** `ModelProvider` is the only interface `AgentLoop` knows. Local MLX is the first implementation; a remote OpenAI-compatible provider may be added later without touching the loop. Local and remote never become separate pipelines with divergent semantics.
 4. **Guided tool calls, not text parsing.** The local adapter applies schema-derived MLXGuidedGeneration masks and consumes only structured MLXLMCommon tool events. Do not add regex/tool-markup parsers, tool-name alias registries, or a commit-boundary markup stripper. If a model cannot emit structured calls, that model is unsupported.
@@ -510,6 +510,48 @@ File: `specs/SPEC-043-approved-screenshots.md`
 - SPEC-043-AC2 — Explicit scope
 - SPEC-043-AC3 — Ephemeral observation
 
+### SPEC-044 — Native dictation (`draft` · v0.5.0 · P0)
+File: `specs/SPEC-044-native-dictation.md`
+- SPEC-044-AC1 — Preview
+- SPEC-044-AC2 — Commit
+- SPEC-044-AC3 — Recovery
+
+### SPEC-045 — Native spoken replies (`draft` · v0.5.0 · P0)
+File: `specs/SPEC-045-native-spoken-replies.md`
+- SPEC-045-AC1 — Streaming
+- SPEC-045-AC2 — Stop
+- SPEC-045-AC3 — Opt in
+
+### SPEC-046 — Live voice sessions (`draft` · v0.5.1 · P0)
+File: `specs/SPEC-046-live-voice-sessions.md`
+- SPEC-046-AC1 — Start
+- SPEC-046-AC2 — Endpoint
+- SPEC-046-AC3 — Exit
+
+### SPEC-047 — Voice interruption and echo (`draft` · v0.5.1 · P0)
+File: `specs/SPEC-047-voice-interruption-and-echo.md`
+- SPEC-047-AC1 — Echo
+- SPEC-047-AC2 — Interrupt
+- SPEC-047-AC3 — Fallback
+
+### SPEC-048 — Live voice interface (`draft` · v0.5.1 · P1)
+File: `specs/SPEC-048-live-voice-interface.md`
+- SPEC-048-AC1 — Presence
+- SPEC-048-AC2 — Access
+- SPEC-048-AC3 — Review
+
+### SPEC-049 — Voice privacy (`draft` · v0.5.0 · P0)
+File: `specs/SPEC-049-voice-privacy.md`
+- SPEC-049-AC1 — Capture
+- SPEC-049-AC2 — Approval
+- SPEC-049-AC3 — Output
+
+### SPEC-050 — Conversation qualification (`draft` · v0.5.1 · P0)
+File: `specs/SPEC-050-conversation-qualification.md`
+- SPEC-050-AC1 — Input latency
+- SPEC-050-AC2 — Response
+- SPEC-050-AC3 — Safety
+
 ## 4. Architecture Decision Records
 
 - ADR-001 — Fresh repository, not a fork of Compass IDE
@@ -532,6 +574,7 @@ File: `specs/SPEC-043-approved-screenshots.md`
 - ADR-018 — Ad-hoc signing without hardened runtime for local builds
 - ADR-019 — Adopt Textual for assistant markdown rendering
 - ADR-020 — Bind read-only investigation to one selected folder
+- ADR-023 — Foreground speech belongs to chat
 
 ## 5. Toolchain and Dependencies
 

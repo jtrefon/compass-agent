@@ -146,3 +146,7 @@ Normalize local attachments and approved ScreenCaptureKit frames into bounded in
 ### ADR-022 — Bounded turns and workspace memory
 
 Restore conversations only for the explicitly selected folder. Read bounded regular files without following symlinks. Project guidance is ordered AGENTS.md, COMPASS.md, then locally pinned workspace rules. Later instructions take precedence within application policy. Reserve 8,192 context tokens for system guidance, tool schemas and output. Compact at complete user-turn boundaries and retain the original messages for history. Persist the context snapshot with the assistant turn. Read facts identify the selected UTF-8 bytes and line range. Revalidate the digest after approval on every read. A run stops at the third identical consecutive call, 32 calls, 256 KiB of results, 131,072 estimated tokens or five minutes.
+
+## ADR-023 — Foreground speech belongs to chat
+
+Use one main-actor voice session per chat. Apple SpeechAnalyzer and CaptureInputSequenceProvider adapt microphone audio locally to the installed transcriber. AVSpeechSynthesizer speaks selected visible prose. The composer owns submission and ToolExecutor retains approval authority. Cancel both audio paths on deactivation. Dictation never submits automatically. Live mode requires separate qualification.
