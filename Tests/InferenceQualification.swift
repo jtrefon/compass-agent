@@ -67,13 +67,15 @@ struct TrialOutcome: Codable {
     }
 }
 
-struct PrefixScope: Equatable {
+struct PrefixScope {
     var model: String
     var workspace: UUID
     var tools: [String]
     var prefix: String
 
     func permitsReuse(from previous: Self, cachedTokens: Int, peakMB: Double) -> Bool {
-        self == previous && cachedTokens > 0 && peakMB > 0 && peakMB <= 3002.34
+        guard workspace == previous.workspace, model == previous.model,
+              tools == previous.tools, prefix == previous.prefix else { return false }
+        return cachedTokens > 0 && peakMB > 0 && peakMB <= 3002.34
     }
 }

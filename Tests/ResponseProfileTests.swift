@@ -73,6 +73,7 @@ struct ResponseProfileTests {
         let reload = ContinuousClock.now
         let model = try await load()
         var report = RunProfile(revision: pin.revision, initialLoad: cold, warmReload: seconds(reload))
+        print("Profile revision", report.revision, "initial load", report.initialLoad, "warm reload", report.warmReload)
         let tool = ToolDefinition(
             name: "read",
             description: "Read a file.",

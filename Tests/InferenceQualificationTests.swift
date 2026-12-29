@@ -44,6 +44,9 @@ struct InferenceQualificationTests {
         candidate.tokensPerSecond = 40
         candidate.peakMB = 2950
         #expect(candidate.qualifies(against: baseline, mtp: true))
+        candidate.evidence.remove(.verifierRejection)
+        #expect(!candidate.qualifies(against: baseline, mtp: true))
+        candidate.evidence.insert(.verifierRejection)
         candidate.peakMB += 1
         #expect(!candidate.qualifies(against: baseline, mtp: true))
         candidate.peakMB = baseline.peakMB
