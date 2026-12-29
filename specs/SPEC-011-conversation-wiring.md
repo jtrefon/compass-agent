@@ -1,7 +1,7 @@
 ---
 ID: SPEC-011
 Title: Conversation auto-save and restore
-Status: draft
+Status: red
 Owner: "@jack"
 Created: 2026-12-25
 Verified: TBD

@@ -57,10 +57,10 @@
 | SPEC-010 | v0.3.0 · P0 | SPEC-010-AC2 — Only declared tools and valid arguments reach the executor | green | `Tests/GuidanceTests.swift::undeclaredCall` |
 | SPEC-010 | v0.3.0 · P0 | SPEC-010-AC3 — No free-text tool-call parser exists in the codebase | green | script `Scripts/guardrails.sh` |
 | SPEC-010 | v0.3.0 · P0 | SPEC-010-AC4 — Tool-call format is selected per model | green | `Tests/GuidanceTests.swift::format`<br>`Tests/GuidanceTests.swift::scriptedGuidance` |
-| SPEC-011 | v0.4.0 · P1 | SPEC-011-AC1 — First send creates a persisted conversation | draft | **MISSING** |
-| SPEC-011 | v0.4.0 · P1 | SPEC-011-AC2 — Every committed message is appended exactly once | draft | **MISSING** |
-| SPEC-011 | v0.4.0 · P1 | SPEC-011-AC3 — Relaunch restores the most recent conversation | draft | **MISSING** |
-| SPEC-011 | v0.4.0 · P1 | SPEC-011-AC4 — A corrupt trailing record does not lose prior history | draft | **MISSING** |
+| SPEC-011 | v0.4.0 · P1 | SPEC-011-AC1 — First send creates a persisted conversation | red | `Tests/HistoryTests.swift::resume` |
+| SPEC-011 | v0.4.0 · P1 | SPEC-011-AC2 — Every committed message is appended exactly once | red | `Tests/HistoryTests.swift::resume` |
+| SPEC-011 | v0.4.0 · P1 | SPEC-011-AC3 — Relaunch restores the most recent conversation | red | `Tests/HistoryTests.swift::resume` |
+| SPEC-011 | v0.4.0 · P1 | SPEC-011-AC4 — A corrupt trailing record does not lose prior history | red | `Tests/HistoryTests.swift::brokenTail` |
 | SPEC-012 | v0.7.0 · P0 | SPEC-012-AC1 — Shell invocations are classified before spawn and denials never execute | draft | **MISSING** |
 | SPEC-012 | v0.7.0 · P0 | SPEC-012-AC2 — Every shell command runs under a workspace-confined sandbox profile | draft | **MISSING** |
 | SPEC-012 | v0.7.0 · P0 | SPEC-012-AC3 — Host secrets are stripped from the child environment | draft | **MISSING** |
@@ -75,10 +75,10 @@
 | SPEC-014 | v0.3.0 · P0 | SPEC-014-AC1 — Choosing a folder sets the active workspace | green | `Tests/ChatViewRenderTests.swift::workspacePickerStates` — Choose folder state, missing folder error and recent menu render<br>`Tests/WorkspaceTests.swift::selection` |
 | SPEC-014 | v0.3.0 · P0 | SPEC-014-AC2 — Recent workspaces persist in Application Support | green | `Tests/WorkspaceTests.swift::recents` |
 | SPEC-014 | v0.3.0 · P0 | SPEC-014-AC3 — Switching workspace isolates conversations | green | `Tests/WorkspaceTests.swift::isolatedSwitch` |
-| SPEC-015 | v0.4.0 · P2 | SPEC-015-AC1 — Sidebar lists conversations newest first | draft | **MISSING** |
-| SPEC-015 | v0.4.0 · P2 | SPEC-015-AC2 — Selecting a conversation loads its transcript | draft | **MISSING** |
-| SPEC-015 | v0.4.0 · P2 | SPEC-015-AC3 — Deleting a conversation requires confirmation and removes its file | draft | **MISSING** |
-| SPEC-015 | v0.4.0 · P2 | SPEC-015-AC4 — Empty and error states are explicit | draft | **MISSING** |
+| SPEC-015 | v0.4.0 · P2 | SPEC-015-AC1 — Sidebar lists conversations newest first | red | `Tests/HistoryTests.swift::resume` |
+| SPEC-015 | v0.4.0 · P2 | SPEC-015-AC2 — Selecting a conversation loads its transcript | red | `Tests/HistoryTests.swift::resume` |
+| SPEC-015 | v0.4.0 · P2 | SPEC-015-AC3 — Deleting a conversation requires confirmation and removes its file | red | `Tests/HistoryTests.swift::brokenTail` |
+| SPEC-015 | v0.4.0 · P2 | SPEC-015-AC4 — Empty and error states are explicit | red | `Tests/HistoryTests.swift::brokenTail` |
 | SPEC-016 | v0.8.0 · P1 | SPEC-016-AC1 — Release archive is signed with hardened runtime | draft | script `Scripts/release_check.sh` |
 | SPEC-016 | v0.8.0 · P1 | SPEC-016-AC2 — Notarization and stapling succeed | draft | script `Scripts/release_check.sh` |
 | SPEC-016 | v0.8.0 · P1 | SPEC-016-AC3 — DMG and checksum match the release version | draft | script `Scripts/release_check.sh` |
@@ -186,4 +186,4 @@
 | SPEC-043 | v0.4.0 · P1 | SPEC-043-AC2 — Explicit scope | green | `Tests/VisionTests.swift::region`<br>`Tests/VisionTests.swift::chooseTarget` |
 | SPEC-043 | v0.4.0 · P1 | SPEC-043-AC3 — Ephemeral observation | green | `Tests/VisionTests.swift::ephemeral` |
 
-Specs: 43 · Acceptance criteria: 181 · Tagged tests: 102
+Specs: 43 · Acceptance criteria: 181 · Tagged tests: 110
