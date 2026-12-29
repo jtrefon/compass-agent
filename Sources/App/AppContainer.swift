@@ -83,7 +83,8 @@ final class AppContainer: ObservableObject {
         init(root: URL?, provider: any ModelProvider, diagnostics: Diagnostics) {
             self.root = root
             let tools: [any Tool] = root.map {
-                [ListFilesTool(workspaceRoot: $0), ReadFileTool(workspaceRoot: $0), SearchFilesTool(workspaceRoot: $0)]
+                [ListFilesTool(workspaceRoot: $0), ReadFileTool(workspaceRoot: $0), SearchFilesTool(workspaceRoot: $0),
+                 ScreenshotTool { try await ScreenSelection.capture() }]
             } ?? []
             registry = ToolRegistry(tools: tools)
             let presenter = Presenter()

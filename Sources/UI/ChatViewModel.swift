@@ -5,6 +5,7 @@ import SwiftUI
 final class ChatViewModel: ObservableObject {
     @Published private(set) var messages: [ChatMessage] = []
     @Published private(set) var isSending = false
+    @Published var attachment: VisualInput?
     @Published var errorMessage: String?
     @Published private(set) var pendingApproval: ApprovalRequest?
 
@@ -19,9 +20,13 @@ final class ChatViewModel: ObservableObject {
 
     func send(_ text: String) {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, !isSending else { return }
+        guard !trimmed.isEmpty || attachment != nil, !isSending else { return }
         errorMessage = nil
-        messages.append(ChatMessage(role: .user, content: trimmed))
+        for index in messages.indices { messages[index].visual = nil }
+        var input = ChatMessage(role: .user, content: trimmed.isEmpty ? "Describe this image." : trimmed)
+        input.visual = attachment
+        attachment = nil
+        messages.append(input)
         isSending = true
         let signal = AgentSignal()
         activeSignal = signal

@@ -18,7 +18,7 @@
 
 ## Non-negotiable invariants
 
-1. **One composition root.** `AppContainer` is created once in `CompassAgentApp` and injected explicitly. It replaces the entire workspace session on explicit folder selection, retaining the provider. No folder means no tools. **Zero `static shared` singletons, zero global `EventBus`, zero static weak references on `NSApp`/`AppDelegate`.** SwiftUI receives dependencies through `@Environment` or initializer injection.
+1. **One composition root.** `AppContainer` is created once in `CompassAgentApp` and injected explicitly. It replaces the entire workspace session on explicit folder selection, retaining the provider. No folder means no tools. Each screenshot needs fresh sensitive approval and user target selection. Inputs are ephemeral and stay on-device through the same provider (ADR-021). **Zero `static shared` singletons, zero global `EventBus`, zero static weak references on `NSApp`/`AppDelegate`.** SwiftUI receives dependencies through `@Environment` or initializer injection.
 2. **One agent loop.** `AgentLoop` is a single `for iteration in 0..<maxIterations` loop. No phase state machine, no graph runner, no request classifier, no dual-recovery/stall heuristics, no plan-driven sub-loops. Exit on no tool calls, iteration cap, token cap, or cancellation.
 3. **One provider abstraction.** `ModelProvider` is the only interface `AgentLoop` knows. Local MLX is the first implementation; a remote OpenAI-compatible provider may be added later without touching the loop. Local and remote never become separate pipelines with divergent semantics.
 4. **Guided tool calls, not text parsing.** The local adapter applies schema-derived MLXGuidedGeneration masks and consumes only structured MLXLMCommon tool events. Do not add regex/tool-markup parsers, tool-name alias registries, or a commit-boundary markup stripper. If a model cannot emit structured calls, that model is unsupported.
@@ -477,7 +477,7 @@ File: `specs/SPEC-038-inference-performance.md`
 - SPEC-038-AC3 — Measure warm reload separately
 - SPEC-038-AC4 — Compile the chat template during tokenizer loading
 
-### SPEC-039 — Local vision attachments (`red` · v0.4.0 · P1)
+### SPEC-039 — Local vision attachments (`green` · v0.4.0 · P1)
 File: `specs/SPEC-039-local-vision-attachments.md`
 - SPEC-039-AC1 — Opt-in images
 - SPEC-039-AC2 — Native inference
@@ -503,7 +503,7 @@ File: `specs/SPEC-042-runtime-packaging.md`
 - SPEC-042-AC2 — Single MLX runtime
 - SPEC-042-AC3 — Release performance
 
-### SPEC-043 — Agent-initiated screenshots (`red` · v0.4.0 · P1)
+### SPEC-043 — Agent-initiated screenshots (`green` · v0.4.0 · P1)
 File: `specs/SPEC-043-approved-screenshots.md`
 - SPEC-043-AC1 — One approval per frame
 - SPEC-043-AC2 — Explicit scope

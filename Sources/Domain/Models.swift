@@ -117,6 +117,8 @@ struct ToolResult: Codable, Sendable, Equatable {
     let toolName: String
     let content: String
     let isError: Bool
+    var visual: VisualInput?
+    enum CodingKeys: CodingKey { case toolCallID, toolName, content, isError }
 }
 
 struct ChatMessage: Identifiable, Codable, Sendable, Equatable {
@@ -125,6 +127,8 @@ struct ChatMessage: Identifiable, Codable, Sendable, Equatable {
     var content: String
     var toolCalls: [ToolCall]
     var toolResult: ToolResult?
+    var visual: VisualInput?
+    enum CodingKeys: CodingKey { case id, role, content, toolCalls, toolResult, reasoning, isIncomplete, createdAt }
     var reasoning: String?
     var isIncomplete: Bool?
     let createdAt: Date

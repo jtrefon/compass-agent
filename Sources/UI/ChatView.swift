@@ -192,6 +192,7 @@ private struct ChatSurface: View {
 
     private var composer: some View {
         HStack(alignment: .bottom, spacing: DesignTokens.Spacing.sm) {
+            AttachmentControl(model: viewModel)
             TextEditor(text: $draft)
                 .font(DesignTokens.Typography.body)
                 .scrollContentBackground(.hidden)
@@ -222,7 +223,7 @@ private struct ChatSurface: View {
             )
             .disabled(
                 !viewModel.isSending
-                    && draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                    && viewModel.attachment == nil && draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             )
             .keyboardShortcut(.return, modifiers: .command)
             .accessibilityLabel(viewModel.isSending ? "Stop generating" : "Send message")
@@ -232,6 +233,7 @@ private struct ChatSurface: View {
         .glassEffect(.regular, in: RoundedRectangle(cornerRadius: DesignTokens.Radius.lg, style: .continuous))
         .padding(.horizontal, DesignTokens.Spacing.lg)
         .padding(.bottom, DesignTokens.Spacing.lg)
+        .dropDestination(for: URL.self, action: viewModel.acceptDrop)
         .onPreferenceChange(ComposerHeightKey.self) { measured in
             composerHeight = ComposerHeight.clamp(measured: measured)
         }

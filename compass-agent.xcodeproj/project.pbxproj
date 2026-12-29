@@ -11,6 +11,7 @@
 		CA0000000000000000000031 /* MLXNN in Frameworks */ = {isa = PBXBuildFile; productRef = CA0000000000000000000013 /* MLXNN */; };
 		CA0000000000000000000032 /* MLXOptimizers in Frameworks */ = {isa = PBXBuildFile; productRef = CA0000000000000000000014 /* MLXOptimizers */; };
 		CA0000000000000000000034 /* MLXLLM in Frameworks */ = {isa = PBXBuildFile; productRef = CA0000000000000000000016 /* MLXLLM */; };
+		CA0000000000000000000084 /* MLXVLM in Frameworks */ = {isa = PBXBuildFile; productRef = CA0000000000000000000086 /* MLXVLM */; };
 		CA0000000000000000000035 /* MLXGuidedGeneration in Frameworks */ = {isa = PBXBuildFile; productRef = CA0000000000000000000017 /* MLXGuidedGeneration */; };
 		CA0000000000000000000039 /* MLXScriptedLM in Frameworks */ = {isa = PBXBuildFile; productRef = CA0000000000000000000019 /* MLXScriptedLM */; };
 		CA0000000000000000000044 /* Tokenizers in Frameworks */ = {isa = PBXBuildFile; productRef = CA0000000000000000000043 /* Tokenizers */; };
@@ -59,6 +60,7 @@
 				CA0000000000000000000032 /* MLXOptimizers in Frameworks */,
 				CA0000000000000000000044 /* Tokenizers in Frameworks */,
 				CA0000000000000000000034 /* MLXLLM in Frameworks */,
+				CA0000000000000000000084 /* MLXVLM in Frameworks */,
 				CA0000000000000000000035 /* MLXGuidedGeneration in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -115,6 +117,7 @@
 				CA0000000000000000000013 /* MLXNN */,
 				CA0000000000000000000014 /* MLXOptimizers */,
 				CA0000000000000000000016 /* MLXLLM */,
+				CA0000000000000000000086 /* MLXVLM */,
 				CA0000000000000000000017 /* MLXGuidedGeneration */,
 				CA0000000000000000000043 /* Tokenizers */,
 				CA0000000000000000000051 /* Textual */,
@@ -463,6 +466,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = CA0000000000000000000011 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
 			productName = MLXLLM;
+		};
+		CA0000000000000000000086 /* MLXVLM */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CA0000000000000000000011 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
+			productName = MLXVLM;
 		};
 		CA0000000000000000000017 /* MLXGuidedGeneration */ = {
 			isa = XCSwiftPackageProductDependency;

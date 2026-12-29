@@ -85,7 +85,7 @@ private actor FakeModelLoader: MLXModelLoading {
         self.loadError = loadError
     }
 
-    func loadModel(from directory: URL) async throws -> any MLXLoadedModel {
+    func loadModel(from directory: URL, vision: Bool) async throws -> any MLXLoadedModel {
         loadCount += 1
         if let loadError { throw loadError }
         return model
@@ -130,6 +130,18 @@ struct MLXChatEngineTests {
         } catch {
             return .failure(error)
         }
+    }
+
+    // spec: SPEC-039-AC2
+    @Test func switchingModalities() async throws {
+        let harness = makeEngine()
+        try await harness.engine.load()
+        try await harness.engine.load(vision: true)
+        try await harness.engine.load(vision: true)
+        #expect(await harness.loader.loadCount == 2)
+        #expect(await harness.loader.releaseCount == 1)
+        try await harness.engine.load()
+        #expect(await harness.loader.releaseCount == 2)
     }
 
     @Test("loads once, unloads through the loader, and reports loaded state")

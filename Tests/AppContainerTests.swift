@@ -2,7 +2,7 @@
 import Foundation
 import Testing
 
-private actor PassiveProvider: ModelProvider {
+actor PassiveProvider: ModelProvider {
     func stream(
         messages: [ChatMessage],
         tools: [ToolDefinition],
@@ -43,7 +43,7 @@ struct AppContainerTests {
         #expect(container.modelStore.spec == store.spec)
         #expect(container.workspaceName == workspace.lastPathComponent)
         let definitions = await container.registry.definitions
-        #expect(definitions.map(\.name) == ["list", "read", "search"])
+        #expect(definitions.map(\.name) == ["list", "read", "search", "take_screenshot"])
         #expect(container.chatViewModel.messages.isEmpty)
     }
 

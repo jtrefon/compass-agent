@@ -80,8 +80,7 @@ actor AgentLoop {
 
                 for call in state.draft.toolCalls {
                     if await signal.isCancelled || Task.isCancelled { throw ToolError.cancelled }
-                    let result = await executor.execute(call, signal: signal)
-                    transcript.append(ChatMessage(role: .tool, content: "", toolResult: result))
+                    await transcript.append(observation(for: call, signal: signal))
                     await onUpdate(transcript)
                 }
             }
@@ -97,6 +96,15 @@ actor AgentLoop {
             )
             throw error
         }
+    }
+
+    private func observation(for call: ToolCall, signal: AgentSignal) async -> ChatMessage {
+        var result = await executor.execute(call, signal: signal)
+        var message = ChatMessage(role: .tool)
+        message.visual = result.visual
+        result.visual = nil
+        message.toolResult = result
+        return message
     }
 
     static func isCancellation(_ error: Error) -> Bool {

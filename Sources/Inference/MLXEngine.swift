@@ -11,8 +11,7 @@ struct MLXRequest: Sendable, Equatable {
 
 /// Engine abstraction so provider behavior is tested weight-free with a scripted engine.
 protocol MLXEngine: Actor {
-    var isLoaded: Bool { get }
-    func load() async throws
+    func load(vision: Bool) async throws
     func unload() async
     func stream(request: MLXRequest, signal: AgentSignal) -> AsyncThrowingStream<ModelEvent, Error>
 }
@@ -32,6 +31,6 @@ protocol MLXLoadedModel: Actor {
 
 /// Loads model weights from disk. The live implementation uses `LLMModelFactory` + `swift-transformers`.
 protocol MLXModelLoading: Sendable {
-    func loadModel(from directory: URL) async throws -> any MLXLoadedModel
+    func loadModel(from directory: URL, vision: Bool) async throws -> any MLXLoadedModel
     func release() async
 }

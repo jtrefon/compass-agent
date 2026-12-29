@@ -1,10 +1,10 @@
 ---
 ID: SPEC-039
 Title: Local vision attachments
-Status: red
+Status: green
 Owner: "@jack"
 Created: 2026-12-27
-Verified: TBD
+Verified: 2026-12-29
 Target-Version: 0.4.0
 Priority: P1
 ADRs: ADR-004, ADR-010, ADR-013, ADR-021

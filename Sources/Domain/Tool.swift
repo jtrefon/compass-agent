@@ -15,6 +15,7 @@ protocol Tool: Sendable {
 struct ToolResultPayload: Sendable, Equatable {
     let content: String
     let isError: Bool
+    var visual: VisualInput?
 
     static func success(_ content: String) -> ToolResultPayload {
         ToolResultPayload(content: content, isError: false)
