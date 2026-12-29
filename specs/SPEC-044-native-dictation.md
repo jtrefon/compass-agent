@@ -1,10 +1,10 @@
 ---
 ID: SPEC-044
 Title: Native dictation
-Status: red
+Status: green
 Owner: "@jack"
 Created: 2026-12-29
-Verified: TBD
+Verified: 2026-12-29
 Target-Version: 0.5.0
 Priority: P0
 ADRs: ADR-023

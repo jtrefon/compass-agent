@@ -1,10 +1,10 @@
 ---
 ID: SPEC-041
 Title: Inference responsiveness
-Status: red
+Status: green
 Owner: "@jack"
 Created: 2026-12-27
-Verified: TBD
+Verified: 2026-12-29
 Target-Version: 0.5.0
 Priority: P1
 ADRs: ADR-004, ADR-010, ADR-013

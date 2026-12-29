@@ -33,6 +33,7 @@ final class VoiceSession: ObservableObject {
 
     private let audio: any VoiceIO
     private var capture: Task<Void, Never>?
+    private var captureStarted = false
     private var epoch = 0
     private var stable = ""
     private var reading = false
@@ -51,6 +52,7 @@ final class VoiceSession: ObservableObject {
         capture = Task { [weak self, audio, epoch] in
             do {
                 try Task.checkCancellation()
+                self?.captureStarted = true
                 try await audio.listen { [weak self] words, final in
                     guard let self, self.epoch == epoch else { return }
                     let preview = self.stable + words
@@ -60,6 +62,8 @@ final class VoiceSession: ObservableObject {
             } catch {
                 guard !Task.isCancelled else { return }
                 self?.error = ((error as? VoiceFailure) ?? .device).guidance
+                self?.reset()
+                return
             }
             guard !Task.isCancelled, let self else { return }
             dictated = stable.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -67,7 +71,14 @@ final class VoiceSession: ObservableObject {
         }
     }
 
-    func finish() { audio.finish() }
+    func finish() {
+        guard captureStarted else {
+            capture?.cancel()
+            reset()
+            return
+        }
+        audio.finish()
+    }
 
     func takeDraft(_ draft: String) -> String {
         defer { dictated = "" }
@@ -76,7 +87,7 @@ final class VoiceSession: ObservableObject {
 
     func cancel() {
         capture?.cancel()
-        if listening { finish() }
+        if captureStarted { audio.finish() }
         dictated = ""
         reset()
         interrupt()
@@ -85,6 +96,7 @@ final class VoiceSession: ObservableObject {
     private func reset() {
         epoch += 1
         capture = nil
+        captureStarted = false
         listening = false
         stable = ""
         caption = ""
