@@ -5,6 +5,7 @@ import SwiftUI
 final class ChatViewModel: ObservableObject {
     let voice = VoiceSession()
     let history: WorkspaceHistory?
+    @Published var modelStatus: String?
     @Published var loading = false
     @Published var rows: [ConversationStore.Row] = []
     @Published var messages: [ChatMessage] = []

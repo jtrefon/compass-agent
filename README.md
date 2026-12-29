@@ -8,6 +8,10 @@ A single-window, local-first agentic chat app for macOS 27+. No editor, no IDE, 
 
 Choose a folder to enable local list, search and read tools. Each folder has its own saved conversations. Selecting it restores the latest chat. Sensitive reads need approval each time.
 
+## Local model
+
+Choose **Verify or install local model** in the model menu to check the pinned files offline. Missing or damaged files download from the pinned Hugging Face revision (up to 3.1 GB). Compass checks SHA-256 digests before activating the staged directory and retains the prior directory with a .rollback suffix. Restart after repairing a loaded model to use the replacement.
+
 ## Dictation and spoken replies
 
 Use the microphone or Option-Command-D to start dictating and again to finish. Review the finalized text in the composer before sending. Dictation requires microphone permission and an installed Apple speech model matching the Mac’s language. Compass keeps audio in memory only. Submitted text follows the same history rules as typed chat.

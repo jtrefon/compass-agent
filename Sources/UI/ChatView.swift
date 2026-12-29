@@ -83,32 +83,11 @@ private struct ChatSurface: View {
                     .help(viewModel.isSending ? "Wait for this turn to finish." : "Conversation history")
             }
             WorkspacePicker(container: container, choosingFolder: $choosingFolder)
-                .disabled(viewModel.isSending)
-            headerPill(
-                icon: "cpu",
-                text: container.modelStore.spec.displayName,
-                badge: "Local"
-            )
+                .disabled(viewModel.isSending || viewModel.loading)
+            ModelMenu(chat: viewModel, store: container.modelStore)
         }
         .padding(.horizontal, DesignTokens.Spacing.lg)
         .padding(.vertical, DesignTokens.Spacing.md)
-    }
-
-    private func headerPill(icon: String, text: String, badge: String? = nil) -> some View {
-        HStack(spacing: DesignTokens.Spacing.xs) {
-            Image(systemName: icon)
-                .font(DesignTokens.Typography.caption)
-                .foregroundStyle(.secondary)
-            Text(text)
-                .font(DesignTokens.Typography.caption)
-                .lineLimit(1)
-            if let badge {
-                GlassBadge(text: badge)
-            }
-        }
-        .padding(.horizontal, DesignTokens.Spacing.sm)
-        .padding(.vertical, 6)
-        .glassEffect(.regular, in: Capsule())
     }
 
     private var transcript: some View {
