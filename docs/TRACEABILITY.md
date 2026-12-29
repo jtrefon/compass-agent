@@ -158,10 +158,10 @@
 | SPEC-035 | v0.3.0 · P0 | SPEC-035-AC1 — List | green | `Tests/WorkspaceTests.swift::pages` |
 | SPEC-035 | v0.3.0 · P0 | SPEC-035-AC2 — Capabilities | green | `Tests/WorkspaceTests.swift::guidance` |
 | SPEC-035 | v0.3.0 · P0 | SPEC-035-AC3 — Evidence | green | `Tests/WorkspaceTests.swift::investigation` |
-| SPEC-036 | v0.4.0 · P0 | SPEC-036-AC1 — Fixtures | red | `Tests/OutcomeTests.swift::scripted` |
-| SPEC-036 | v0.4.0 · P0 | SPEC-036-AC2 — Quality | red | `Tests/OutcomeTests.swift::local` |
-| SPEC-036 | v0.4.0 · P0 | SPEC-036-AC3 — Latency | red | `Tests/OutcomeTests.swift::distribution` |
-| SPEC-036 | v0.4.0 · P0 | SPEC-036-AC4 — Explicit user constraints | red | `Tests/OutcomeTests.swift::local` |
+| SPEC-036 | v0.4.0 · P0 | SPEC-036-AC1 — Fixtures | green | `Tests/OutcomeTests.swift::scripted` |
+| SPEC-036 | v0.4.0 · P0 | SPEC-036-AC2 — Quality | green | `Tests/OutcomeTests.swift::local` |
+| SPEC-036 | v0.4.0 · P0 | SPEC-036-AC3 — Latency | green | `Tests/OutcomeTests.swift::distribution` |
+| SPEC-036 | v0.4.0 · P0 | SPEC-036-AC4 — Explicit user constraints | green | `Tests/OutcomeTests.swift::local` |
 | SPEC-037 | v0.5.0 · P0 | SPEC-037-AC1 — Install | draft | **MISSING** |
 | SPEC-037 | v0.5.0 · P0 | SPEC-037-AC2 — Reuse | draft | **MISSING** |
 | SPEC-037 | v0.5.0 · P0 | SPEC-037-AC3 — Isolation | draft | **MISSING** |

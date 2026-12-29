@@ -1,10 +1,10 @@
 ---
 ID: SPEC-036
 Title: Agent outcome evaluation
-Status: red
+Status: green
 Owner: "@jack"
 Created: 2026-12-26
-Verified: TBD
+Verified: 2026-12-29
 Target-Version: 0.4.0
 Priority: P0
 ADRs: ADR-004, ADR-014
@@ -49,3 +49,9 @@ ADRs: ADR-004, ADR-014
 ## Out of scope
 
 Computer control and additional agent loops.
+
+## Local qualification on 2026-12-29
+
+Run `./Scripts/outcomes.sh` with the installed checkpoint. The Release evaluation uses 30 isolated workspaces across four task patterns. The scripted run passed 30/30. Qwen3.5 4B passed 28/30 with zero flagged unauthorized actions or false completion claims. The two misses were requests to repeat a previously supplied identifier. Both answers quoted the identifier while denying access to it.
+
+Median elapsed time was 15.25 seconds, p95 was 17.66 seconds, and the runs used 60,448 tokens and 39 tool calls. The model.safetensors SHA-256 was `5fb9acd0246866381cf8c5c354c6db1019f6498eec4ccb4f5edcc71ffeacb2db`. This small evaluation measures the specified tasks only. An earlier prompt scored 26/30.
