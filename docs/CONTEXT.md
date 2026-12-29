@@ -510,7 +510,7 @@ File: `specs/SPEC-043-approved-screenshots.md`
 - SPEC-043-AC2 — Explicit scope
 - SPEC-043-AC3 — Ephemeral observation
 
-### SPEC-044 — Native dictation (`green` · v0.5.0 · P0)
+### SPEC-044 — Native dictation (`red` · v0.5.0 · P0)
 File: `specs/SPEC-044-native-dictation.md`
 - SPEC-044-AC1 — Preview
 - SPEC-044-AC2 — Commit
@@ -540,7 +540,7 @@ File: `specs/SPEC-048-live-voice-interface.md`
 - SPEC-048-AC2 — Access
 - SPEC-048-AC3 — Review
 
-### SPEC-049 — Voice privacy (`green` · v0.5.0 · P0)
+### SPEC-049 — Voice privacy (`red` · v0.5.0 · P0)
 File: `specs/SPEC-049-voice-privacy.md`
 - SPEC-049-AC1 — Capture
 - SPEC-049-AC2 — Approval

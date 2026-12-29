@@ -1,10 +1,10 @@
 ---
 ID: SPEC-049
 Title: Voice privacy
-Status: green
+Status: red
 Owner: "@jack"
 Created: 2026-12-29
-Verified: 2026-12-29
+Verified: TBD
 Target-Version: 0.5.0
 Priority: P0
 ADRs: ADR-023
@@ -24,7 +24,7 @@ ADRs: ADR-023
 
 **Given** speech or recognition in progress
 **When** approval opens or the surface becomes inactive
-**Then** stop audio and discard late transcripts without granting permission.
+**Then** stop audio and discard late transcripts without granting permission. Finishing before startup must not start capture.
 
 **Verified-By:** test
 

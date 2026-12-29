@@ -1,10 +1,10 @@
 ---
 ID: SPEC-044
 Title: Native dictation
-Status: green
+Status: red
 Owner: "@jack"
 Created: 2026-12-29
-Verified: 2026-12-29
+Verified: TBD
 Target-Version: 0.5.0
 Priority: P0
 ADRs: ADR-023
@@ -32,7 +32,7 @@ ADRs: ADR-023
 
 **Given** a missing input, denied access or unavailable installed language
 **When** capture fails
-**Then** show an actionable failure and keep typing available.
+**Then** show an actionable failure, discard interrupted transcripts and keep typing available.
 
 **Verified-By:** test
 

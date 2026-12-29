@@ -274,3 +274,29 @@ extension VoiceTests {
         #expect(await fixture.closed)
     }
 }
+
+extension VoiceTests {
+    // spec: SPEC-049-AC2
+    @Test func earlyFinish() async {
+        let session = VoiceSession(audio: probe)
+        session.start()
+        session.finish()
+        await Task.yield()
+        #expect(!session.listening)
+        #expect(probe.updates.isEmpty)
+        session.cancel()
+    }
+
+    // spec: SPEC-044-AC3
+    @Test func interruptedTranscript() async {
+        let fixture = RecordingFixture()
+        let session = VoiceSession(audio: NativeVoice { fixture })
+        session.start()
+        #expect(await waitMain { session.caption == "Partial" })
+        fixture.events.continuation.yield(("Do not send", true))
+        #expect(await waitMain { session.caption == "Do not send" })
+        fixture.events.continuation.finish(throwing: VoiceFailure.device)
+        #expect(await waitMain { session.error != nil })
+        #expect(session.takeDraft("safe") == "safe")
+    }
+}
