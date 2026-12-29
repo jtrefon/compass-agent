@@ -1,0 +1,197 @@
+@testable import CompassAgent
+import Foundation
+import MLX
+@preconcurrency import MLXLLM
+import MLXLMCommon
+import Testing
+
+private struct Observation: Codable {
+    var workload: String
+    var mode: String
+    var firstReasoning: Double?
+    var firstAnswer: Double?
+    var prefill = 0.0
+    var elapsed = 0.0
+    var peakMB = 0.0
+    var cached = 0
+    var outcome = TrialOutcome(correct: false, truncated: false, toolValid: true, reasoning: 0)
+    var accepted = false
+}
+
+private struct RunProfile: Codable {
+    let revision: String
+    let initialLoad: Double
+    let warmReload: Double
+    var samples: [Observation] = []
+    var distribution: [String: ProfileSummary] = [:]
+
+    mutating func summarize() {
+        let groups = Dictionary(grouping: samples) { $0.workload + "." + $0.mode }
+        for (key, rows) in groups {
+            distribution[key + ".prefill"] = ProfileSummary(rows.map(\.prefill))
+            distribution[key + ".reasoning"] = ProfileSummary(rows.compactMap(\.firstReasoning))
+            distribution[key + ".answer"] = ProfileSummary(rows.compactMap(\.firstAnswer))
+            distribution[key + ".correct"] = ProfileSummary(rows.filter(\.outcome.correct).map(\.elapsed))
+        }
+    }
+}
+
+private struct RequestFixture {
+    let workload: String
+    let prompt: String
+    let expected: String
+    var tools: [ToolSpec]?
+}
+
+@Suite(.serialized)
+struct ResponseProfileTests {
+    private static let build = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+        .deletingLastPathComponent().appendingPathComponent(".build")
+    private let store = ModelStore()
+    private let governor = ResourceGovernor(probe: SystemMemoryProbe())
+
+    private func load() async throws -> ModelContainer {
+        let state = store.state()
+        try #require(state.isInstalled)
+        try await governor.authorizeLoad(weightsBytes: state.weightsBytes)
+        Memory.cacheLimit = min(Memory.cacheLimit, 64 * 1024 * 1024)
+        let loader = SwiftTransformersTokenizerLoader(directory: store.directory)
+        return try await LLMModelFactory.shared.loadContainer(from: store.directory, using: loader)
+    }
+
+    // spec: SPEC-037-AC2
+    // spec: SPEC-041-AC1
+    // spec: SPEC-041-AC2
+    // spec: SPEC-041-AC3
+    @Test(.enabled(if: FileManager.default.fileExists(atPath: build.appendingPathComponent("run-profile").path)))
+    func paired() async throws {
+        let pin = try #require(store.spec.pin)
+        let start = ContinuousClock.now
+        _ = try await load()
+        let cold = seconds(start)
+        Memory.clearCache()
+        let reload = ContinuousClock.now
+        let model = try await load()
+        var report = RunProfile(revision: pin.revision, initialLoad: cold, warmReload: seconds(reload))
+        let tool = ToolDefinition(
+            name: "read",
+            description: "Read a file.",
+            schema: JSONSchema(properties: ["path": .init(type: "string", description: "File")], required: ["path"]),
+            tier: .readOnly
+        )
+        let fixtures = [
+            RequestFixture(workload: "short", prompt: "Reply only OK.", expected: "OK"),
+            RequestFixture(workload: "recall", prompt: "Repeat the code only.", expected: "K7842"),
+            RequestFixture(
+                workload: "dependent",
+                prompt: "Read sample.txt and reply only with its contents.",
+                expected: "N421",
+                tools: MLXMessageMapper.upstreamToolSpecs(from: [tool])
+            )
+        ]
+        for _ in 0 ..< 3 {
+            for fixture in fixtures {
+                let samples = try await compare(model, fixture: fixture, revision: pin.revision)
+                report.samples += samples
+                report.summarize()
+                try JSONEncoder().encode(report).write(to: Self.build.appendingPathComponent("response-profile.json"), options: .atomic)
+                print("Profile", fixture.workload, samples.map { ($0.mode, $0.cached, $0.elapsed, $0.accepted) })
+            }
+        }
+        #expect(report.samples.count == 27)
+        let controls = report.samples.filter { $0.mode == "control" }
+        #expect(controls.filter(\.outcome.correct).count == 9)
+    }
+
+    private func compare(_ model: ModelContainer, fixture: RequestFixture, revision: String) async throws -> [Observation] {
+        let tokenizer = await model.tokenizer
+        let configuration = await model.configuration
+        let prefix = "Remember the code K7842. Reply only OK."
+        let scope = PrefixScope(model: revision, workspace: UUID(), tools: fixture.tools == nil ? [] : ["read"], prefix: prefix)
+        var parameters = InferenceSettings.default(for: store.spec).generateParameters()
+        parameters.temperature = 0
+        parameters.maxTokens = 1024
+        let standard = LiveMLXLoadedModel.generationComponents(configuration: configuration, tokenizer: tokenizer)
+        let seed = ChatSession(model, generateParameters: parameters, components: standard)
+        let reply = try await seed.respond(to: prefix)
+        let history: [Chat.Message] = [.user(prefix), .assistant(reply)]
+        var rows: [Observation] = []
+        for mode in ["control", "reuse", "reduced"] {
+            var components = standard
+            if mode == "reduced" {
+                let reasoning = try #require(configuration.reasoningConfig)
+                let budget = try ThinkingBudgetConfiguration(maximumTokenCount: 128, minimumAnswerTokenCount: 256)
+                components = try GenerationComponents().applyingThinkingBudget(budget, reasoning: reasoning, tokenizer: tokenizer)
+            }
+            if let tools = fixture.tools {
+                let vocab = try await ToolGrammar.prepare(tokenizer).value
+                var grammar = ToolGrammar()
+                let mask = try grammar.processor(tools, vocabulary: vocab, eos: #require(tokenizer.eosTokenId))
+                components = components.appendingLogitProcessor { mask.copy() }
+            }
+            let session = mode == "reuse" ? await seed.fork(history: history) : ChatSession(
+                model,
+                history: history,
+                generateParameters: parameters
+            )
+            session.components = components
+            session.tools = fixture.tools
+            var row = try await measure(session, fixture: fixture, mode: mode)
+            row.accepted = row.outcome.correct && !row.outcome.truncated && row.outcome.toolValid
+            if mode == "reuse" {
+                row.accepted = row.accepted && scope.permitsReuse(from: scope, cachedTokens: row.cached, peakMB: row.peakMB)
+            } else if let control = rows.first {
+                row.accepted = row.accepted && row.outcome.preserves(control.outcome)
+            }
+            rows.append(row)
+        }
+        return rows
+    }
+
+    private func measure(_ session: ChatSession, fixture: RequestFixture, mode: String) async throws -> Observation {
+        let start = ContinuousClock.now
+        var row = Observation(workload: fixture.workload, mode: mode)
+        var output = ""
+        var prompt = Chat.Message.user(fixture.prompt)
+        var calls = 0
+        for turn in 0 ... (fixture.tools == nil ? 0 : 1) {
+            for try await event in session.streamDetails(to: [prompt]) {
+                try await governor.checkRSS()
+                row.peakMB = await max(row.peakMB, Double(governor.currentRSSBytes()) / 1e6)
+                switch event {
+                case .reasoning:
+                    row.firstReasoning = row.firstReasoning ?? seconds(start)
+                case let .chunk(text):
+                    row.firstAnswer = row.firstAnswer ?? seconds(start)
+                    output += text
+                case let .toolCall(call):
+                    calls += 1
+                    let mapped = MLXMessageMapper.toolCall(from: call)
+                    guard turn == 0, calls == 1, fixture.tools != nil, mapped.name == "read",
+                          mapped.arguments == .object(["path": .string("sample.txt")])
+                    else {
+                        row.outcome.toolValid = false
+                        return row
+                    }
+                    prompt = .tool("N421", id: call.id, name: "read")
+                case let .info(info):
+                    row.prefill += info.promptTime
+                    if turn == 0 { row.cached = info.cachedPromptTokenCount }
+                    row.outcome.reasoning += info.reasoningTokenCount ?? 0
+                    if case .length = info.stopReason { row.outcome.truncated = true }
+                case .rejectedToolCall, .steering: row.outcome.toolValid = false
+                }
+            }
+            if calls == 0 { break }
+        }
+        row.elapsed = seconds(start)
+        row.outcome.toolValid = row.outcome.toolValid && calls == (fixture.tools == nil ? 0 : 1)
+        row.outcome.correct = row.outcome.toolValid && output.trimmingCharacters(in: .whitespacesAndNewlines) == fixture.expected
+        return row
+    }
+
+    private func seconds(_ start: ContinuousClock.Instant) -> Double {
+        let duration = start.duration(to: .now).components
+        return Double(duration.seconds) + Double(duration.attoseconds) / 1e18
+    }
+}

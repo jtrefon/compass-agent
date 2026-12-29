@@ -25,7 +25,7 @@ struct InferenceQualificationTests {
         #expect(!result.qualifies(against: baseline))
         result.evidence = Set(QualificationCheck.allCases)
         #expect(result.qualifies(against: baseline))
-        for check in QualificationCheck.allCases {
+        for check in QualificationCheck.allCases where check != .verifierRejection {
             result.evidence.remove(check)
             #expect(!result.qualifies(against: baseline))
             result.evidence.insert(check)

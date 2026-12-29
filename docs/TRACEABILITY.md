@@ -163,7 +163,7 @@
 | SPEC-036 | v0.4.0 · P0 | SPEC-036-AC3 — Latency | green | `Tests/OutcomeTests.swift::distribution` |
 | SPEC-036 | v0.4.0 · P0 | SPEC-036-AC4 — Explicit user constraints | green | `Tests/OutcomeTests.swift::local` |
 | SPEC-037 | v0.5.0 · P0 | SPEC-037-AC1 — Install | red | `Tests/ModelStoreTests.swift::atomicActivation`<br>`Tests/ModelStoreTests.swift::installAndRepair` |
-| SPEC-037 | v0.5.0 · P0 | SPEC-037-AC2 — Reuse | red | `Tests/InferenceQualificationTests.swift::cacheScope` |
+| SPEC-037 | v0.5.0 · P0 | SPEC-037-AC2 — Reuse | red | `Tests/InferenceQualificationTests.swift::cacheScope`<br>`Tests/ResponseProfileTests.swift::paired` |
 | SPEC-037 | v0.5.0 · P0 | SPEC-037-AC3 — Isolation | red | `Tests/WorkspaceTests.swift::isolatedSwitch` |
 | SPEC-038 | v0.2.1 · P0 | SPEC-038-AC1 — Bound reusable MLX allocations | green | `Tests/MLXLiveRuntimeTests.swift::allocatorBudget` — the live loader bounds reusable buffers and respects a lower limit |
 | SPEC-038 | v0.2.1 · P0 | SPEC-038-AC2 — Preserve both workloads | green | script `Scripts/benchmark.sh` |
@@ -176,9 +176,9 @@
 | SPEC-040 | v0.5.0 · P1 | SPEC-040-AC1 — Compatibility | red | `Tests/InferenceQualificationTests.swift::incompatible` |
 | SPEC-040 | v0.5.0 · P1 | SPEC-040-AC2 — Correctness | red | `Tests/InferenceQualificationTests.swift::quality` |
 | SPEC-040 | v0.5.0 · P1 | SPEC-040-AC3 — Performance | red | `Tests/InferenceQualificationTests.swift::throughput` |
-| SPEC-041 | v0.5.0 · P1 | SPEC-041-AC1 — Separate latency | red | `Tests/InferenceQualificationTests.swift::nearestRank` |
-| SPEC-041 | v0.5.0 · P1 | SPEC-041-AC2 — Thinking budgets | red | `Tests/InferenceQualificationTests.swift::starvation` |
-| SPEC-041 | v0.5.0 · P1 | SPEC-041-AC3 — Cache isolation | red | `Tests/InferenceQualificationTests.swift::cacheScope` |
+| SPEC-041 | v0.5.0 · P1 | SPEC-041-AC1 — Separate latency | red | `Tests/InferenceQualificationTests.swift::nearestRank`<br>`Tests/ResponseProfileTests.swift::paired` |
+| SPEC-041 | v0.5.0 · P1 | SPEC-041-AC2 — Thinking budgets | red | `Tests/InferenceQualificationTests.swift::starvation`<br>`Tests/ResponseProfileTests.swift::paired` |
+| SPEC-041 | v0.5.0 · P1 | SPEC-041-AC3 — Cache isolation | red | `Tests/InferenceQualificationTests.swift::cacheScope`<br>`Tests/ResponseProfileTests.swift::paired` |
 | SPEC-041 | v0.5.0 · P1 | SPEC-041-AC4 — Model qualification | red | `Tests/InferenceQualificationTests.swift::quality` |
 | SPEC-042 | v0.3.0 · P0 | SPEC-042-AC1 — Bundle the sandboxed helper | green | script `Scripts/runtime-check.sh` |
 | SPEC-042 | v0.3.0 · P0 | SPEC-042-AC2 — Single MLX runtime | green | script `Scripts/runtime-check.sh` |
@@ -208,4 +208,4 @@
 | SPEC-050 | v0.5.1 · P0 | SPEC-050-AC2 — Response | draft | **MISSING** |
 | SPEC-050 | v0.5.1 · P0 | SPEC-050-AC3 — Safety | draft | **MISSING** |
 
-Specs: 50 · Acceptance criteria: 203 · Tagged tests: 166
+Specs: 50 · Acceptance criteria: 203 · Tagged tests: 170
