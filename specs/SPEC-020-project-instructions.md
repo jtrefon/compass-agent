@@ -1,7 +1,7 @@
 ---
 ID: SPEC-020
 Title: Project instructions and context compaction
-Status: draft
+Status: red
 Owner: "@jack"
 Created: 2026-12-25
 Verified: TBD

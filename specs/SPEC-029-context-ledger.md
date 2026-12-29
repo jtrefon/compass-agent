@@ -1,7 +1,7 @@
 ---
 ID: SPEC-029
 Title: Context ledger and working set
-Status: draft
+Status: red
 Owner: "@jack"
 Created: 2026-12-25
 Verified: TBD

@@ -1,7 +1,7 @@
 ---
 ID: SPEC-027
 Title: Run budgets and loop circuit breaker
-Status: draft
+Status: red
 Owner: "@jack"
 Created: 2026-12-25
 Verified: TBD
