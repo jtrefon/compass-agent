@@ -12,7 +12,9 @@ struct ContextTests {
         try Data("general".utf8).write(to: root.appendingPathComponent("AGENTS.md"))
         try Data("specific".utf8).write(to: root.appendingPathComponent("COMPASS.md"))
         let rules = ProjectRules(root: root, directory: root.appendingPathComponent("support"))
+        #expect(try rules.pinned().isEmpty)
         try rules.pin("personal")
+        #expect(try rules.pinned() == "personal")
         let restored = try rules.read()
         #expect(restored == ["general", "specific", "personal"])
     }

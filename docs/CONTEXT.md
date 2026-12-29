@@ -19,7 +19,7 @@
 ## Non-negotiable invariants
 
 1. **One composition root.** `AppContainer` is created once in `CompassAgentApp` and injected explicitly. It replaces the entire workspace session on explicit folder selection, retaining the provider. No folder means no tools. Each screenshot needs fresh sensitive approval and user target selection. Inputs are ephemeral and stay on-device through the same provider (ADR-021). **Zero `static shared` singletons, zero global `EventBus`, zero static weak references on `NSApp`/`AppDelegate`.** SwiftUI receives dependencies through `@Environment` or initializer injection.
-2. **One agent loop.** `AgentLoop` is a single `for iteration in 0..<maxIterations` loop. No phase state machine, no graph runner, no request classifier, no dual-recovery/stall heuristics, no plan-driven sub-loops. Exit on no tool calls, iteration cap, token cap, or cancellation.
+2. **One agent loop.** `AgentLoop` is a single `for iteration in 0..<maxIterations` loop. No phase state machine, no graph runner, no request classifier, no dual-recovery/stall heuristics, no plan-driven sub-loops. Exit on no tool calls, iteration cap, run budgets, duplicate calls, empty answers or cancellation (ADR-022).
 3. **One provider abstraction.** `ModelProvider` is the only interface `AgentLoop` knows. Local MLX is the first implementation; a remote OpenAI-compatible provider may be added later without touching the loop. Local and remote never become separate pipelines with divergent semantics.
 4. **Guided tool calls, not text parsing.** The local adapter applies schema-derived MLXGuidedGeneration masks and consumes only structured MLXLMCommon tool events. Do not add regex/tool-markup parsers, tool-name alias registries, or a commit-boundary markup stripper. If a model cannot emit structured calls, that model is unsupported.
 5. **Tools declare their own contract.** Every tool conforms to `Tool` with a name, JSON Schema, permission tier, and timeout. `ToolExecutor` is the single choke point for schema validation, path containment, approval, execution, and result formatting. No tool executes anything directly from model text.
@@ -349,7 +349,7 @@ File: `specs/SPEC-019-remote-provider.md`
 - SPEC-019-AC3 — Provider choice is per conversation and offline-safe
 - SPEC-019-AC4 — Transport errors and cancellation are handled
 
-### SPEC-020 — Project instructions and context compaction (`red` · v0.4.0 · P0)
+### SPEC-020 — Project instructions and context compaction (`green` · v0.4.0 · P0)
 File: `specs/SPEC-020-project-instructions.md`
 - SPEC-020-AC1 — Workspace instruction files are discovered and injected deterministically
 - SPEC-020-AC2 — Pinned rules persist per workspace

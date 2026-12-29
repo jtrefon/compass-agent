@@ -1,13 +1,13 @@
 ---
 ID: SPEC-020
 Title: Project instructions and context compaction
-Status: red
+Status: green
 Owner: "@jack"
 Created: 2026-12-25
-Verified: TBD
+Verified: 2026-12-29
 Target-Version: 0.4.0
 Priority: P0
-ADRs: ADR-014
+ADRs: ADR-014, ADR-022
 ---
 
 # SPEC-020 — Project instructions and context compaction

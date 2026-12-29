@@ -38,12 +38,13 @@ final class ChatViewModel: ObservableObject {
         activeTask = Task {
             do {
                 try await history?.save(messages)
-                let final = try await loop.run(messages: messages, signal: signal) { [weak self] transcript in
-                    self?.messages = transcript
+                let final = try await loop.run(messages: messages, signal: signal) { transcript in
+                    self.messages = transcript
                 }
                 messages = final
             } catch {
-                if AgentLoop.isCancellation(error) {
+                if AgentLoop.isCancellation(error) || error is RunLimit {
+                    if error is RunLimit { errorMessage = error.localizedDescription }
                     if let last = messages.indices.last, messages[last].role == .assistant {
                         messages[last].isIncomplete = true
                     }
@@ -73,10 +74,12 @@ final class ChatViewModel: ObservableObject {
 
     func requestApproval(_ request: ApprovalRequest) async -> Bool {
         guard activeTask?.isCancelled != true, !Task.isCancelled else { return false }
-        return await withCheckedContinuation { continuation in
-            pendingApproval = request
-            approvalContinuation = continuation
-        }
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { continuation in
+                pendingApproval = request
+                approvalContinuation = continuation
+            }
+        } onCancel: { Task { @MainActor in self.resolveApproval(false) } }
     }
 
     func resolveApproval(_ granted: Bool) {

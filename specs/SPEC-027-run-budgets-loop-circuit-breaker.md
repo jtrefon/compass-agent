@@ -7,7 +7,7 @@ Created: 2026-12-25
 Verified: TBD
 Target-Version: 0.4.0
 Priority: P0
-ADRs: ADR-004
+ADRs: ADR-004, ADR-022
 ---
 
 # SPEC-027 — Run budgets and loop circuit breaker

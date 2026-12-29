@@ -142,3 +142,7 @@ The loaded model owns one background grammar vocabulary task shared across turns
 ### ADR-021 — Local visual observations
 
 Normalize local attachments and approved ScreenCaptureKit frames into bounded in-memory images. Keep image bytes out of Codable state. Use the same ModelProvider, guided generation and executor for multimodal requests. Switch model graphs on demand to avoid retaining two checkpoints. The user chooses each capture target after sensitive approval. No capture is available without a workspace.
+
+### ADR-022 — Bounded turns and workspace memory
+
+Restore conversations only for the explicitly selected folder. Read bounded regular files without following symlinks. Project guidance is ordered AGENTS.md, COMPASS.md, then locally pinned workspace rules. Later instructions take precedence within application policy. Reserve 8,192 context tokens for system guidance, tool schemas and output. Compact at complete user-turn boundaries and retain the original messages for history. Persist the context snapshot with the assistant turn. Read facts identify the selected UTF-8 bytes and line range. Revalidate the digest after approval on every read. A run stops at the third identical consecutive call, 32 calls, 256 KiB of results, 131,072 estimated tokens or five minutes.

@@ -61,7 +61,7 @@ private actor LoopingProvider: ModelProvider {
 struct AgentLoopTests {
     private func makeHarness(
         provider: any ModelProvider,
-        maxIterations: Int = AgentLoop.defaultMaxIterations
+        maxIterations: Int = AgentLoop.defaultMaxIterations, limits: RunLimits = RunLimits()
     ) async throws -> (AgentLoop, URL) {
         let root = FileManager.default.temporaryDirectory
             .appendingPathComponent("compass-agent-loop-\(UUID().uuidString)", isDirectory: true)
@@ -78,7 +78,7 @@ struct AgentLoopTests {
             provider: provider,
             registry: registry,
             executor: executor,
-            maxIterations: maxIterations
+            maxIterations: maxIterations, limits: limits
         )
         return (loop, root)
     }
@@ -150,7 +150,7 @@ struct AgentLoopTests {
     func clampsIterationsToHardMaximum() async throws {
         let call = ToolCall(id: "loop", name: "read", arguments: .object(["path": .string("sample.txt")]))
         let provider = LoopingProvider(call: call)
-        let (loop, _) = try await makeHarness(provider: provider, maxIterations: 10000)
+        let (loop, _) = try await makeHarness(provider: provider, maxIterations: 10000, limits: RunLimits(repetitions: 30))
 
         do {
             _ = try await loop.run(
@@ -163,5 +163,32 @@ struct AgentLoopTests {
         }
         let streams = await provider.streamCount
         #expect(streams == AgentLoop.hardMaxIterations)
+    }
+}
+
+extension AgentLoopTests {
+    // spec: SPEC-027-AC1
+    @Test func stopRepeating() async throws {
+        let call = ToolCall(id: "repeat", name: "read", arguments: .object(["path": .string("sample.txt")]))
+        let provider = LoopingProvider(call: call)
+        let (loop, _) = try await makeHarness(provider: provider)
+        await #expect(throws: RunLimit.duplicate("read")) {
+            try await loop.run(messages: [ChatMessage(role: .user, content: "read")], signal: AgentSignal())
+        }
+        #expect(await provider.streamCount == 3)
+        #expect(RunLimit.duplicate("read").localizedDescription.contains("read"))
+        #expect(RunLimit.empty.localizedDescription.contains("empty"))
+        #expect(RunLimit.tokens.localizedDescription.contains("tokens"))
+        #expect(RunLimit.tools.reason == "tools")
+    }
+
+    // spec: SPEC-027-AC3
+    @Test func expires() async throws {
+        let (loop, _) = try await makeHarness(provider: PassiveProvider(), limits: RunLimits(duration: .milliseconds(5)))
+        await #expect(throws: RunLimit.deadline) {
+            try await loop.run(messages: [], signal: AgentSignal()) { _ in
+                try? await Task.sleep(for: .seconds(1))
+            }
+        }
     }
 }

@@ -94,10 +94,10 @@
 | SPEC-019 | v1.1.0 · P2 | SPEC-019-AC2 — API keys live in Keychain only | draft | **MISSING** |
 | SPEC-019 | v1.1.0 · P2 | SPEC-019-AC3 — Provider choice is per conversation and offline-safe | draft | **MISSING** |
 | SPEC-019 | v1.1.0 · P2 | SPEC-019-AC4 — Transport errors and cancellation are handled | draft | **MISSING** |
-| SPEC-020 | v0.4.0 · P0 | SPEC-020-AC1 — Workspace instruction files are discovered and injected deterministically | red | `Tests/ContextTests.swift::precedence` |
-| SPEC-020 | v0.4.0 · P0 | SPEC-020-AC2 — Pinned rules persist per workspace | red | `Tests/ContextTests.swift::precedence` |
-| SPEC-020 | v0.4.0 · P0 | SPEC-020-AC3 — Long transcripts compact without breaking tool pairs | red | `Tests/ContextTests.swift::compact` |
-| SPEC-020 | v0.4.0 · P0 | SPEC-020-AC4 — Compaction records persist and replay | red | `Tests/ContextTests.swift::compact` |
+| SPEC-020 | v0.4.0 · P0 | SPEC-020-AC1 — Workspace instruction files are discovered and injected deterministically | green | `Tests/ContextTests.swift::precedence` |
+| SPEC-020 | v0.4.0 · P0 | SPEC-020-AC2 — Pinned rules persist per workspace | green | `Tests/ContextTests.swift::precedence` |
+| SPEC-020 | v0.4.0 · P0 | SPEC-020-AC3 — Long transcripts compact without breaking tool pairs | green | `Tests/ContextTests.swift::compact` |
+| SPEC-020 | v0.4.0 · P0 | SPEC-020-AC4 — Compaction records persist and replay | green | `Tests/ContextTests.swift::compact` |
 | SPEC-021 | v1.1.0 · P2 | SPEC-021-AC1 — Stdio MCP servers connect and expose tools | draft | **MISSING** |
 | SPEC-021 | v1.1.0 · P2 | SPEC-021-AC2 — MCP tool calls use the standard execution choke point | draft | **MISSING** |
 | SPEC-021 | v1.1.0 · P2 | SPEC-021-AC3 — Server failure is isolated and recoverable | draft | **MISSING** |
@@ -117,9 +117,9 @@
 | SPEC-026 | v1.1.0 · P2 | SPEC-026-AC1 — Users and the model can save a note explicitly | draft | **MISSING** |
 | SPEC-026 | v1.1.0 · P2 | SPEC-026-AC2 — Only selected notes enter the prompt | draft | **MISSING** |
 | SPEC-026 | v1.1.0 · P2 | SPEC-026-AC3 — Notes are editable, deletable, and local-only | draft | **MISSING** |
-| SPEC-027 | v0.4.0 · P0 | SPEC-027-AC1 — Duplicate tool calls trip a circuit breaker | red | `Tests/BudgetTests.swift::duplicate` |
+| SPEC-027 | v0.4.0 · P0 | SPEC-027-AC1 — Duplicate tool calls trip a circuit breaker | red | `Tests/AgentLoopTests.swift::stopRepeating`<br>`Tests/BudgetTests.swift::duplicate` |
 | SPEC-027 | v0.4.0 · P0 | SPEC-027-AC2 — No-progress turns stop the run | red | `Tests/BudgetTests.swift::caps` |
-| SPEC-027 | v0.4.0 · P0 | SPEC-027-AC3 — Hard per-run budgets are enforced | red | `Tests/BudgetTests.swift::caps` |
+| SPEC-027 | v0.4.0 · P0 | SPEC-027-AC3 — Hard per-run budgets are enforced | red | `Tests/AgentLoopTests.swift::expires`<br>`Tests/BudgetTests.swift::caps` |
 | SPEC-027 | v0.4.0 · P0 | SPEC-027-AC4 — Compaction cannot re-trigger in a loop | red | `Tests/BudgetTests.swift::repeatedCompaction` |
 | SPEC-027 | v0.4.0 · P0 | SPEC-027-AC5 — Every run emits a structured stop report | red | `Tests/BudgetTests.swift::duplicate` |
 | SPEC-028 | v0.3.0 · P0 | SPEC-028-AC1 — Sensitive-file policy is enforced consistently across all tools | green | `Tests/PathContainmentTests.swift::kernelPaths`<br>`Tests/WorkspaceTests.swift::secrets`<br>`Tests/WorkspaceTests.swift::redirectedApproval`<br>`Tests/WorkspaceTests.swift::approvalSheet` |
@@ -186,4 +186,4 @@
 | SPEC-043 | v0.4.0 · P1 | SPEC-043-AC2 — Explicit scope | green | `Tests/VisionTests.swift::region`<br>`Tests/VisionTests.swift::chooseTarget` |
 | SPEC-043 | v0.4.0 · P1 | SPEC-043-AC3 — Ephemeral observation | green | `Tests/VisionTests.swift::ephemeral` |
 
-Specs: 43 · Acceptance criteria: 181 · Tagged tests: 124
+Specs: 43 · Acceptance criteria: 181 · Tagged tests: 126

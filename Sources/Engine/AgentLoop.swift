@@ -11,14 +11,18 @@ actor AgentLoop {
     private let executor: ToolExecutor
     private let diagnostics: Diagnostics?
     private let maxIterations: Int
+    private let limits: RunLimits
+    private let rules: ProjectRules?
 
     init(
         provider: any ModelProvider,
         registry: ToolRegistry,
         executor: ToolExecutor,
         diagnostics: Diagnostics? = nil,
-        maxIterations: Int = AgentLoop.defaultMaxIterations
+        maxIterations: Int = AgentLoop.defaultMaxIterations, limits: RunLimits = RunLimits(), rules: ProjectRules? = nil
     ) {
+        self.limits = limits
+        self.rules = rules
         self.provider = provider
         self.registry = registry
         self.executor = executor
@@ -29,58 +33,62 @@ actor AgentLoop {
     func run(
         messages: [ChatMessage],
         signal: AgentSignal,
-        onUpdate: @MainActor @Sendable ([ChatMessage]) -> Void = { _ in }
+        onUpdate: @escaping @MainActor @Sendable ([ChatMessage]) async -> Void = { _ in }
+    ) async throws -> [ChatMessage] {
+        try await withThrowingTaskGroup(of: [ChatMessage].self) { group in
+            group.addTask { try await self.perform(messages: messages, signal: signal, onUpdate: onUpdate) }
+            group.addTask { [limits] in
+                try await Task.sleep(for: limits.duration)
+                throw RunLimit.deadline
+            }
+            defer { group.cancelAll() }
+            guard let result = try await group.next() else { throw CancellationError() }
+            return result
+        }
+    }
+
+    private func perform(
+        messages: [ChatMessage],
+        signal: AgentSignal,
+        onUpdate: @MainActor @Sendable ([ChatMessage]) async -> Void
     ) async throws -> [ChatMessage] {
         let started = Date()
+        var meter = RunMeter(limits: limits)
+        var context = messages.reversed().compactMap(\.context).first ?? TurnContext(rules: [])
         var iterations = 0
         var usage = TokenUsage(inputTokens: 0, outputTokens: 0)
         var transcript = messages
 
         do {
+            context.rules = try rules?.read() ?? []
             for _ in 0 ..< maxIterations {
                 if await signal.isCancelled || Task.isCancelled { throw ToolError.cancelled }
                 iterations += 1
 
-                let requestMessages = transcript
-                let draft = ChatMessage(role: .assistant, content: "")
-                let draftIndex = transcript.count
-                transcript.append(draft)
-                var state = DraftState(
-                    draft: draft,
-                    transcript: transcript,
-                    draftIndex: draftIndex,
-                    usage: usage,
-                    streamFirstDelta: nil,
-                    streamUsage: TokenUsage(inputTokens: 0, outputTokens: 0)
+                let requestMessages = try context.request(transcript, meter: &meter)
+                let state = try await generate(
+                    input: GenerationInput(messages: transcript, requestMessages: requestMessages, context: context, usage: usage),
+                    signal: signal,
+                    meter: &meter,
+                    onUpdate: onUpdate
                 )
-                await onUpdate(transcript)
-
-                let streamStarted = Date()
-                for try await event in await provider.stream(
-                    messages: requestMessages,
-                    tools: registry.definitions,
-                    signal: signal
-                ) {
-                    if await signal.isCancelled || Task.isCancelled { throw ToolError.cancelled }
-                    await apply(event, state: &state, onUpdate: onUpdate)
-                }
-                if await signal.isCancelled || Task.isCancelled { throw ToolError.cancelled }
-                usage = state.usage
                 transcript = state.transcript
-                await recordGeneration(
-                    firstDelta: state.streamFirstDelta,
-                    usage: state.streamUsage,
-                    started: streamStarted
-                )
-
+                usage = state.usage
+                try meter.finish(state.draft)
                 if state.draft.toolCalls.isEmpty {
-                    await recordRun(outcome: "completed", iterations: iterations, usage: usage, started: started)
+                    await recordRun(outcome: "completed " + meter.report, iterations: iterations, usage: usage, started: started)
                     return transcript
                 }
 
                 for call in state.draft.toolCalls {
                     if await signal.isCancelled || Task.isCancelled { throw ToolError.cancelled }
-                    await transcript.append(observation(for: call, signal: signal))
+                    try meter.begin(call)
+                    let result = await executor.execute(call, signal: signal)
+                    let item = observation(result)
+                    if let fact = item.toolResult?.fact, !context.facts.contains(fact) { context.facts.append(fact) }
+                    if item.toolResult?.cached == true { meter.cached += 1 }
+                    try meter.consume(result.content)
+                    transcript.append(item)
                     await onUpdate(transcript)
                 }
             }
@@ -89,7 +97,7 @@ actor AgentLoop {
         } catch {
             let cancelled = Self.isCancellation(error)
             await recordRun(
-                outcome: cancelled ? "cancelled" : "failed",
+                outcome: (cancelled ? "cancelled" : "failed") + " " + meter.report + " stop=" + ((error as? RunLimit)?.reason ?? "end"),
                 iterations: iterations,
                 usage: usage,
                 started: started
@@ -98,8 +106,59 @@ actor AgentLoop {
         }
     }
 
-    private func observation(for call: ToolCall, signal: AgentSignal) async -> ChatMessage {
-        var result = await executor.execute(call, signal: signal)
+    private struct GenerationInput {
+        let messages: [ChatMessage]
+        let requestMessages: [ChatMessage]
+        let context: TurnContext
+        let usage: TokenUsage
+    }
+
+    private func generate(
+        input: GenerationInput,
+        signal: AgentSignal,
+        meter: inout RunMeter,
+        onUpdate: @MainActor @Sendable ([ChatMessage]) async -> Void
+    ) async throws -> DraftState {
+        var transcript = input.messages
+        var draft = ChatMessage(role: .assistant, content: "")
+        draft.context = input.context
+        let draftIndex = transcript.count
+        transcript.append(draft)
+        var state = DraftState(
+            draft: draft,
+            transcript: transcript,
+            draftIndex: draftIndex,
+            usage: input.usage,
+            streamFirstDelta: nil,
+            streamUsage: TokenUsage(inputTokens: 0, outputTokens: 0)
+        )
+        await onUpdate(transcript)
+
+        let streamStarted = Date()
+        for try await event in await provider.stream(
+            messages: input.requestMessages,
+            tools: registry.definitions,
+            signal: signal
+        ) {
+            if await signal.isCancelled || Task.isCancelled { throw ToolError.cancelled }
+            switch event {
+            case let .textDelta(text), let .reasoningDelta(text): try meter.charge(tokens: max(1, text.utf8.count / 3))
+            default: break
+            }
+            await apply(event, state: &state, onUpdate: onUpdate)
+        }
+        if await signal.isCancelled || Task.isCancelled { throw ToolError.cancelled }
+        await recordGeneration(
+            firstDelta: state.streamFirstDelta,
+            usage: state.streamUsage,
+            started: streamStarted
+        )
+
+        return state
+    }
+
+    private func observation(_ payload: ToolResult) -> ChatMessage {
+        var result = payload
         var message = ChatMessage(role: .tool)
         message.visual = result.visual
         result.visual = nil
@@ -125,7 +184,7 @@ actor AgentLoop {
     private func apply(
         _ event: ModelEvent,
         state: inout DraftState,
-        onUpdate: @MainActor @Sendable ([ChatMessage]) -> Void
+        onUpdate: @MainActor @Sendable ([ChatMessage]) async -> Void
     ) async {
         switch event {
         case let .textDelta(delta):

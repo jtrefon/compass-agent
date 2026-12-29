@@ -16,6 +16,8 @@ struct ToolResultPayload: Sendable, Equatable {
     let content: String
     let isError: Bool
     var visual: VisualInput?
+    var fact: ReadFact?
+    var cached = false
 
     static func success(_ content: String) -> ToolResultPayload {
         ToolResultPayload(content: content, isError: false)

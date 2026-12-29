@@ -94,7 +94,13 @@ final class AppContainer: ObservableObject {
                 containment: PathContainment(workspaceRoot: root ?? AppSupport.directory()),
                 diagnostics: diagnostics
             )
-            loop = AgentLoop(provider: provider, registry: registry, executor: executor, diagnostics: diagnostics)
+            loop = AgentLoop(
+                provider: provider,
+                registry: registry,
+                executor: executor,
+                diagnostics: diagnostics,
+                rules: root.map { ProjectRules(root: $0) }
+            )
             let history = root.map { WorkspaceHistory(root: $0, model: model, store: ConversationStore(), diagnostics: diagnostics) }
             chat = ChatViewModel(loop: loop, history: history)
             presenter.chat = chat

@@ -7,7 +7,7 @@ Created: 2026-12-25
 Verified: TBD
 Target-Version: 0.4.0
 Priority: P0
-ADRs: ADR-017
+ADRs: ADR-017, ADR-022
 ---
 
 # SPEC-029 — Context ledger and working set

@@ -1,8 +1,10 @@
+import CryptoKit
 import Darwin
 import Foundation
+import Synchronization
 
 /// Reference implementation of the `Tool` contract: bounded, line-range file reads inside the workspace.
-struct ReadFileTool: Tool {
+final class ReadFileTool: Tool {
     static let name = "read"
     static let description = "Read a text file inside the workspace, optionally by line range."
     static let tier: PermissionTier = .readOnly
@@ -18,6 +20,7 @@ struct ReadFileTool: Tool {
         additionalProperties: false
     )
 
+    private let cache = Mutex<ToolResultPayload?>(nil)
     private let containment: PathContainment
 
     init(workspaceRoot: URL) {
@@ -41,14 +44,10 @@ struct ReadFileTool: Tool {
         let end = arguments["end_line"]?.intValue ?? Int.max
         guard start <= end else { return .failure("Invalid line range.") }
         guard await !signal.isCancelled, !Task.isCancelled else { throw ToolError.cancelled }
-        let descriptor = open(PathContainment.kernelPath(url), O_RDONLY | O_NONBLOCK | O_CLOEXEC | O_NOFOLLOW_ANY)
-        guard descriptor >= 0 else { return .failure("File not found or unreadable: \(rawPath)") }
-        let handle = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
-        defer { try? handle.close() }
-        var info = stat()
-        guard fstat(descriptor, &info) == 0, info.st_mode & S_IFMT == S_IFREG else {
-            return .failure("Expected a regular file.")
+        guard let handle = PathContainment.regularFile(url) else {
+            return .failure("File not found or unreadable: \(rawPath). Expected a regular file.")
         }
+        defer { try? handle.close() }
         let path = containment.relativePath(for: url)
         return try await read(handle, path: path, range: start ... end, signal: signal)
     }
@@ -83,7 +82,15 @@ struct ReadFileTool: Tool {
         guard start <= end else { return .failure("Invalid line range.") }
         let header = "\(path):\(start)-\(end)\n"
         guard header.utf8.count + data.count <= 65536 else { return .failure("Request a smaller range.") }
+        let hash = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+        let fact = ReadFact(path: path, hash: hash, lines: start ... end)
+        if var hit = cache.withLock({ $0 }), hit.fact == fact {
+            hit.cached = true
+            return hit
+        }
         guard let text = String(data: data, encoding: .utf8) else { return .failure("File is not UTF-8 text: \(path)") }
-        return .success(header + text)
+        let result = ToolResultPayload(content: header + text, isError: false, fact: fact)
+        cache.withLock { $0 = result }
+        return result
     }
 }

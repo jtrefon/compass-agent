@@ -14,6 +14,17 @@ struct PathContainment: Sendable {
         return path.hasPrefix("/var/") || path.hasPrefix("/tmp/") ? "/private" + path : path
     }
 
+    static func regularFile(_ url: URL) -> FileHandle? {
+        let descriptor = open(kernelPath(url), O_RDONLY | O_NONBLOCK | O_CLOEXEC | O_NOFOLLOW_ANY)
+        guard descriptor >= 0 else { return nil }
+        var info = stat()
+        guard fstat(descriptor, &info) == 0, info.st_mode & S_IFMT == S_IFREG else {
+            close(descriptor)
+            return nil
+        }
+        return FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
+    }
+
     func resolve(_ rawPath: String) throws -> URL {
         guard !rawPath.isEmpty, !rawPath.utf8.contains(0), !rawPath.hasPrefix("/") else {
             throw ToolError.pathEscapesWorkspace(rawPath)
