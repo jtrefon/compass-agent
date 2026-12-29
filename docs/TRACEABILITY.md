@@ -162,7 +162,7 @@
 | SPEC-036 | v0.4.0 · P0 | SPEC-036-AC2 — Quality | green | `Tests/OutcomeTests.swift::local` |
 | SPEC-036 | v0.4.0 · P0 | SPEC-036-AC3 — Latency | green | `Tests/OutcomeTests.swift::distribution` |
 | SPEC-036 | v0.4.0 · P0 | SPEC-036-AC4 — Explicit user constraints | green | `Tests/OutcomeTests.swift::local` |
-| SPEC-037 | v0.5.0 · P0 | SPEC-037-AC1 — Install | draft | **MISSING** |
+| SPEC-037 | v0.5.0 · P0 | SPEC-037-AC1 — Install | draft | `Tests/ModelStoreTests.swift::atomicActivation` |
 | SPEC-037 | v0.5.0 · P0 | SPEC-037-AC2 — Reuse | draft | **MISSING** |
 | SPEC-037 | v0.5.0 · P0 | SPEC-037-AC3 — Isolation | draft | **MISSING** |
 | SPEC-038 | v0.2.1 · P0 | SPEC-038-AC1 — Bound reusable MLX allocations | green | `Tests/MLXLiveRuntimeTests.swift::allocatorBudget` — the live loader bounds reusable buffers and respects a lower limit |
@@ -208,4 +208,4 @@
 | SPEC-050 | v0.5.1 · P0 | SPEC-050-AC2 — Response | draft | **MISSING** |
 | SPEC-050 | v0.5.1 · P0 | SPEC-050-AC3 — Safety | draft | **MISSING** |
 
-Specs: 50 · Acceptance criteria: 203 · Tagged tests: 155
+Specs: 50 · Acceptance criteria: 203 · Tagged tests: 156

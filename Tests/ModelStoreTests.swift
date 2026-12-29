@@ -199,3 +199,43 @@ private extension URL {
         FileManager.default.fileExists(atPath: path)
     }
 }
+
+extension ModelStoreTests {
+    // spec: SPEC-037-AC1
+    @Test func atomicActivation() async throws {
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: base) }
+        let revision = String(repeating: "a", count: 40)
+        let digest = "88d4266fd4e6338d13b845fcf289579d209c897823b9217da3e161936f031589"
+        let spec = ModelSpec(
+            id: "org/test",
+            storageName: "test",
+            displayName: "Pin",
+            contextLength: 64,
+            toolCallFormat: .qwen35,
+            requiredFiles: [.init(name: "config.json", minimumBytes: 4)],
+            pin: ModelPin(revision: revision, digests: ["config.json": digest])
+        )
+        let old = base.appendingPathComponent("test")
+        try FileManager.default.createDirectory(at: old, withIntermediateDirectories: true)
+        let file = old.appendingPathComponent("config.json")
+        try Data("prev".utf8).write(to: file)
+        let bad = FakeFileDownloader(payloads: ["config.json": Data("abcd!".utf8)])
+        let rejected = ModelStore(spec: spec, baseDirectory: base, downloader: bad)
+        await #expect(throws: ModelDownloadError.self) { try await rejected.ensureAvailable() }
+        #expect(try String(contentsOf: file, encoding: .utf8) == "prev")
+        let good = FakeFileDownloader(payloads: ["config.json": Data("abcd".utf8)])
+        let store = ModelStore(spec: spec, baseDirectory: base, downloader: good)
+        #expect(try await store.ensureAvailable().isInstalled)
+        #expect(try String(contentsOf: file, encoding: .utf8) == "abcd")
+        #expect(try String(contentsOf: base.appendingPathComponent("test.rollback/config.json"), encoding: .utf8) == "prev")
+        #expect(try await store.ensureAvailable().isInstalled)
+        let requests = await good.requests
+        #expect(requests.count == 1)
+        #expect(requests.first?.url.path.contains(revision) == true)
+        let catalog = ModelCatalog.default
+        let pin = try #require(catalog.pin)
+        #expect(pin.revision.count == 40)
+        #expect(Set(pin.digests.keys) == Set(catalog.requiredFiles.map(\.name)))
+    }
+}
