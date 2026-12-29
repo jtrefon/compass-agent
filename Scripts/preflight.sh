@@ -30,6 +30,7 @@ fi
 
 echo "== benchmark gate fixtures =="
 python3 Tests/benchmark_gate_test.py
+python3 Tests/mtp_gate_test.py
 echo "== build =="
 ./Scripts/build.sh
 
