@@ -1,3 +1,4 @@
+import CryptoKit
 import Darwin
 import Foundation
 
@@ -33,7 +34,7 @@ struct SearchFilesTool: Tool {
         process.standardError = FileHandle.nullDevice
         var flags = ["-p", ProcessSandbox.searchProfile(root: root, executable: helper), helper.path,
                      "--no-config", "--no-ignore", "--hidden", "--no-follow", "--no-mmap", "--color=never",
-                     "--sort=path", "-nH", "--max-count=50", "--max-columns=320", "--max-columns-preview"]
+                     "--sort=path", "-nH", "--null", "--max-count=50", "--max-columns=320", "--max-columns-preview"]
         for item in WorkspacePolicy.ignored + WorkspacePolicy.sensitive { flags += ["--iglob", "!\(item)"] }
         if !regex { flags.append("-F") }
         process.arguments = flags + ["--", pattern, "."]
@@ -72,9 +73,22 @@ struct SearchFilesTool: Tool {
             process.waitUntilExit()
             return process.terminationStatus == 1 ? .success("No matches.") : .failure("Search failed. Check the pattern and folder.")
         }
-        let matches = (String(data: bytes, encoding: .utf8) ?? "").split(separator: "\n").prefix(50).map {
-            String(($0.hasPrefix("./") ? $0.dropFirst(2) : $0).prefix(320))
+        return Self.matches(bytes)
+    }
+
+    static func matches(_ bytes: Data) -> ToolResultPayload {
+        var facts: [ReadFact] = []
+        let lines = (String(data: bytes, encoding: .utf8) ?? "").split(separator: "\n").prefix(50)
+        let rendered = lines.compactMap { line -> String? in
+            let parts = line.split(separator: "\0", maxSplits: 1)
+            guard parts.count == 2 else { return nil }
+            let match = parts[1].split(separator: ":", maxSplits: 1, omittingEmptySubsequences: false)
+            guard match.count == 2, let number = Int(match[0]) else { return nil }
+            let path = String(parts[0].hasPrefix("./") ? parts[0].dropFirst(2) : parts[0])
+            let hash = SHA256.hash(data: Data(match[1].utf8)).map { String(format: "%02x", $0) }.joined()
+            facts.append(ReadFact(path: path, hash: hash, lines: number ... number))
+            return String("\(path):\(parts[1])".prefix(320))
         }
-        return .success(matches.joined(separator: "\n"))
+        return ToolResultPayload(content: rendered.joined(separator: "\n"), isError: false, matches: facts)
     }
 }

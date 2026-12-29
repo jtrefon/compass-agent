@@ -115,6 +115,7 @@ extension VisionTests {
         try Data(#"{"weight_map":{}}"#.utf8).write(to: file)
         #expect(throws: Error.self) { try VisualInput.validateWeights(in: folder) }
         try Data(#"{"weight_map":{"vision_tower.layer":"model.safetensors"}}"#.utf8).write(to: file)
+        try Data([1]).write(to: folder.appendingPathComponent("model.safetensors"))
         try VisualInput.validateWeights(in: folder)
     }
 }

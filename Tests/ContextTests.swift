@@ -82,7 +82,7 @@ extension ContextTests {
 
     // spec: SPEC-029-AC1
     @Test func searchEvidence() {
-        let result = SearchFilesTool.matches(Data("./a:b.swift:21:needle\n./b:33:needle\n".utf8))
+        let result = SearchFilesTool.matches(Data("./a:b.swift\021:needle\n./b\033:needle\n".utf8))
         #expect(result.matches.map(\.path) == ["a:b.swift", "b"])
         #expect(result.matches.first?.lines == 21 ... 21)
     }

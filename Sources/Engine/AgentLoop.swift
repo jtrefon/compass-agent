@@ -84,10 +84,11 @@ actor AgentLoop {
                     if await signal.isCancelled || Task.isCancelled { throw ToolError.cancelled }
                     try meter.begin(call)
                     let result = await executor.execute(call, signal: signal)
-                    let item = observation(result)
-                    if let fact = item.toolResult?.fact, !context.facts.contains(fact) { context.facts.append(fact) }
-                    if item.toolResult?.cached == true { meter.cached += 1 }
+                    context.observe(result.matches + [result.fact].compactMap(\.self))
+                    if result.cached { meter.cached += 1 }
                     try meter.consume(result.content)
+                    var item = observation(result)
+                    item.context = context
                     transcript.append(item)
                     await onUpdate(transcript)
                 }

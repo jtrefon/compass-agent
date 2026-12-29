@@ -119,6 +119,7 @@ struct ToolResult: Codable, Sendable, Equatable {
     let isError: Bool
     var visual: VisualInput?
     var fact: ReadFact?
+    var matches: [ReadFact] = []
     var cached = false
     enum CodingKeys: CodingKey { case toolCallID, toolName, content, isError, fact }
 }

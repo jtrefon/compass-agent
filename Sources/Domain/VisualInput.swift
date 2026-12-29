@@ -51,7 +51,10 @@ struct VisualInput: Sendable, Equatable {
     static func validateWeights(in directory: URL) throws {
         let index = try Data(contentsOf: directory.appendingPathComponent("model.safetensors.index.json"))
         let files = try JSONDecoder().decode(Index.self, from: index)
-        guard files.weightMap.keys.contains(where: { $0.hasPrefix("vision_tower.") }) else {
+        let shards = Set(files.weightMap.filter { $0.key.hasPrefix("vision_tower.") }.values)
+        guard !shards.isEmpty, shards.allSatisfy({ name in
+            name == "model.safetensors" && FileManager.default.isReadableFile(atPath: directory.appendingPathComponent(name).path)
+        }) else {
             throw ToolError.executionFailed("Vision weights are missing.")
         }
     }

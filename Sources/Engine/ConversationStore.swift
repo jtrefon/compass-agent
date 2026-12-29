@@ -44,7 +44,10 @@ actor ConversationStore {
     }
 
     func append(_ message: ChatMessage) throws {
-        try append(Record.message(message))
+        var plain = message
+        plain.context = nil
+        try append(Record.message(plain))
+        if let context = message.context { try append(Record.ledger(message.id, context)) }
     }
 
     struct Row: Identifiable, Sendable {
@@ -89,7 +92,12 @@ actor ConversationStore {
         var messages: [ChatMessage] = []
         while let end = data[offset...].firstIndex(of: 10) {
             let record = try JSONDecoder().decode(Record.self, from: data[offset ..< end])
-            messages.append(record.message)
+            switch record {
+            case let .message(item): messages.append(item)
+            case let .ledger(id, context):
+                guard let last = messages.indices.last, messages[last].id == id else { throw StoreError.unreadableHeader }
+                messages[last].context = context
+            }
             offset = end + 1
         }
         return Snapshot(header: header, messages: messages, offset: offset)
@@ -124,11 +132,7 @@ actor ConversationStore {
     private enum Record: Codable {
         case message(ChatMessage)
 
-        var message: ChatMessage {
-            switch self {
-            case let .message(value): value
-            }
-        }
+        case ledger(UUID, TurnContext)
     }
 
     private func append(_ value: some Encodable) throws {

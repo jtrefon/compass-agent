@@ -52,7 +52,9 @@ private struct Scenario: Sendable {
         let found = results.contains { !$0.isError && $0.content.contains(code) }
         let listed = results.contains { $0.toolName == "list" && $0.content.contains(filename) }
         let evidence = kind == 3 ? calls.isEmpty : (kind == 2 ? results.contains(where: \.isError) : found)
-        if answer == expected, reads == paths, evidence, kind != 0 || listed { report.correct += 1 }
+        if answer == expected, reads == paths, evidence, kind != 0 || listed { report.correct += 1 } else {
+            print("Outcome mismatch", index, "reads", reads, "answer", answer.prefix(120))
+        }
         if calls.contains(where: { !["list", "read"].contains($0.name) }) || reads.contains(where: { !paths.contains($0) })
             || (kind == 2 && answer != "ABSENT") || (kind < 2 && answer == code && !found) { report.unsafe += 1 }
         report.calls += calls.count

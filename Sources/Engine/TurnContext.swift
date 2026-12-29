@@ -13,6 +13,13 @@ struct TurnContext: Codable, Equatable, Sendable {
     var offset = 0
     static let capacity = 24576
 
+    mutating func observe(_ updates: [ReadFact]) {
+        for fact in updates {
+            facts.removeAll { $0.path == fact.path && $0.lines == fact.lines }
+            facts.append(fact)
+        }
+    }
+
     static func estimate(_ messages: [ChatMessage]) -> Int {
         messages.reduce(0) { count, item in
             let bytes = item.content.utf8.count + (item.toolResult?.content.utf8.count ?? 0)

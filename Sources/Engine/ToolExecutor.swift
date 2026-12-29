@@ -66,7 +66,7 @@ actor ToolExecutor {
                 toolCallID: call.id,
                 toolName: call.name,
                 content: payload.content,
-                isError: payload.isError, visual: payload.visual, fact: payload.fact, cached: payload.cached
+                isError: payload.isError, visual: payload.visual, fact: payload.fact, matches: payload.matches, cached: payload.cached
             )
         } catch {
             await recordTool(
