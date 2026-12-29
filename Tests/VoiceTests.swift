@@ -1,3 +1,4 @@
+import AVFoundation
 @testable import CompassAgent
 import Foundation
 import Testing
@@ -196,5 +197,41 @@ extension VoiceTests {
         fixture.events.continuation.finish(throwing: VoiceFailure.device)
         #expect(await waitMain { session.error != nil })
         #expect(await fixture.closed)
+    }
+}
+
+@MainActor
+private final class SilentSpeaker: SpeechOutput {
+    var phrases: [String] = []
+    func speak(_ utterance: AVSpeechUtterance) { phrases.append(utterance.speechString) }
+    func stopSpeaking(at boundary: AVSpeechBoundary) -> Bool {
+        if boundary == .immediate { phrases.removeAll() }
+        return true
+    }
+}
+
+extension VoiceTests {
+    // spec: SPEC-045-AC2
+    @Test func systemOutput() {
+        let speaker = SilentSpeaker()
+        let audio = NativeVoice(speaker: speaker)
+        audio.speak("Preview")
+        #expect(speaker.phrases == ["Preview"])
+        audio.silence()
+        #expect(speaker.phrases.isEmpty)
+    }
+
+    // spec: SPEC-049-AC1
+    @Test func rejectedAccess() async {
+        let access = SpeechAccess(permission: { false }, locale: { Issue.record("unexpected asset lookup"); return nil })
+        await #expect(throws: VoiceFailure.permission) { try await access.authorize() }
+    }
+
+    // spec: SPEC-044-AC3
+    @Test func installedLanguage() async throws {
+        let missing = SpeechAccess(permission: { true }, locale: { nil })
+        await #expect(throws: VoiceFailure.language) { try await missing.authorize() }
+        let installed = SpeechAccess(permission: { true }, locale: { .current })
+        #expect(try await installed.authorize() == .current)
     }
 }

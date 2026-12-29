@@ -188,9 +188,9 @@
 | SPEC-043 | v0.4.0 · P1 | SPEC-043-AC3 — Ephemeral observation | green | `Tests/MLXProviderIntegrationTests.swift::screenshotObservation`<br>`Tests/VisionTests.swift::ephemeral` |
 | SPEC-044 | v0.5.0 · P0 | SPEC-044-AC1 — Preview | red | `Tests/VoiceTests.swift::revisions` |
 | SPEC-044 | v0.5.0 · P0 | SPEC-044-AC2 — Commit | red | `Tests/VoiceTests.swift::finalWords`<br>`Tests/VoiceTests.swift::nativeDrain` |
-| SPEC-044 | v0.5.0 · P0 | SPEC-044-AC3 — Recovery | red | `Tests/VoiceTests.swift::unavailable`<br>`Tests/VoiceTests.swift::nativeDeviceError` |
+| SPEC-044 | v0.5.0 · P0 | SPEC-044-AC3 — Recovery | red | `Tests/VoiceTests.swift::unavailable`<br>`Tests/VoiceTests.swift::nativeDeviceError`<br>`Tests/VoiceTests.swift::installedLanguage` |
 | SPEC-045 | v0.5.0 · P0 | SPEC-045-AC1 — Streaming | red | `Tests/VoiceTests.swift::sentences` |
-| SPEC-045 | v0.5.0 · P0 | SPEC-045-AC2 — Stop | red | `Tests/VoiceTests.swift::interrupt` |
+| SPEC-045 | v0.5.0 · P0 | SPEC-045-AC2 — Stop | red | `Tests/VoiceTests.swift::interrupt`<br>`Tests/VoiceTests.swift::systemOutput` |
 | SPEC-045 | v0.5.0 · P0 | SPEC-045-AC3 — Opt in | red | `Tests/VoiceTests.swift::silent` |
 | SPEC-046 | v0.5.1 · P0 | SPEC-046-AC1 — Start | draft | **MISSING** |
 | SPEC-046 | v0.5.1 · P0 | SPEC-046-AC2 — Endpoint | draft | **MISSING** |
@@ -201,11 +201,11 @@
 | SPEC-048 | v0.5.1 · P1 | SPEC-048-AC1 — Presence | draft | **MISSING** |
 | SPEC-048 | v0.5.1 · P1 | SPEC-048-AC2 — Access | draft | **MISSING** |
 | SPEC-048 | v0.5.1 · P1 | SPEC-048-AC3 — Review | draft | **MISSING** |
-| SPEC-049 | v0.5.0 · P0 | SPEC-049-AC1 — Capture | red | `Tests/VoiceTests.swift::explicitStart` |
+| SPEC-049 | v0.5.0 · P0 | SPEC-049-AC1 — Capture | red | `Tests/VoiceTests.swift::explicitStart`<br>`Tests/VoiceTests.swift::rejectedAccess` |
 | SPEC-049 | v0.5.0 · P0 | SPEC-049-AC2 — Approval | red | `Tests/VoiceTests.swift::lateEvents`<br>`Tests/VoiceTests.swift::nativeAbort` |
 | SPEC-049 | v0.5.0 · P0 | SPEC-049-AC3 — Output | red | `Tests/VoiceTests.swift::sensitiveOutput` |
 | SPEC-050 | v0.5.1 · P0 | SPEC-050-AC1 — Input latency | draft | **MISSING** |
 | SPEC-050 | v0.5.1 · P0 | SPEC-050-AC2 — Response | draft | **MISSING** |
 | SPEC-050 | v0.5.1 · P0 | SPEC-050-AC3 — Safety | draft | **MISSING** |
 
-Specs: 50 · Acceptance criteria: 203 · Tagged tests: 150
+Specs: 50 · Acceptance criteria: 203 · Tagged tests: 153
