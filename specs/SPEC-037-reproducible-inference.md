@@ -1,7 +1,7 @@
 ---
 ID: SPEC-037
 Title: Reproducible inference
-Status: draft
+Status: red
 Owner: "@jack"
 Created: 2026-12-26
 Verified: TBD

@@ -162,9 +162,9 @@
 | SPEC-036 | v0.4.0 · P0 | SPEC-036-AC2 — Quality | green | `Tests/OutcomeTests.swift::local` |
 | SPEC-036 | v0.4.0 · P0 | SPEC-036-AC3 — Latency | green | `Tests/OutcomeTests.swift::distribution` |
 | SPEC-036 | v0.4.0 · P0 | SPEC-036-AC4 — Explicit user constraints | green | `Tests/OutcomeTests.swift::local` |
-| SPEC-037 | v0.5.0 · P0 | SPEC-037-AC1 — Install | draft | `Tests/ModelStoreTests.swift::atomicActivation`<br>`Tests/ModelStoreTests.swift::installAndRepair` |
-| SPEC-037 | v0.5.0 · P0 | SPEC-037-AC2 — Reuse | draft | **MISSING** |
-| SPEC-037 | v0.5.0 · P0 | SPEC-037-AC3 — Isolation | draft | `Tests/WorkspaceTests.swift::isolatedSwitch` |
+| SPEC-037 | v0.5.0 · P0 | SPEC-037-AC1 — Install | red | `Tests/ModelStoreTests.swift::atomicActivation`<br>`Tests/ModelStoreTests.swift::installAndRepair` |
+| SPEC-037 | v0.5.0 · P0 | SPEC-037-AC2 — Reuse | red | `Tests/InferenceQualificationTests.swift::cacheScope` |
+| SPEC-037 | v0.5.0 · P0 | SPEC-037-AC3 — Isolation | red | `Tests/WorkspaceTests.swift::isolatedSwitch` |
 | SPEC-038 | v0.2.1 · P0 | SPEC-038-AC1 — Bound reusable MLX allocations | green | `Tests/MLXLiveRuntimeTests.swift::allocatorBudget` — the live loader bounds reusable buffers and respects a lower limit |
 | SPEC-038 | v0.2.1 · P0 | SPEC-038-AC2 — Preserve both workloads | green | script `Scripts/benchmark.sh` |
 | SPEC-038 | v0.2.1 · P0 | SPEC-038-AC3 — Measure warm reload separately | green | script `Scripts/benchmark.sh` |
@@ -173,13 +173,13 @@
 | SPEC-039 | v0.4.0 · P1 | SPEC-039-AC2 — Native inference | green | `Tests/MLXChatEngineTests.swift::switchingModalities`<br>`Tests/VisionTests.swift::typedInput`<br>`Tests/VisionTests.swift::validVisionGraphRequired` |
 | SPEC-039 | v0.4.0 · P1 | SPEC-039-AC3 — Isolation | green | `Tests/VisionTests.swift::authorizeEachCapture` |
 | SPEC-039 | v0.4.0 · P1 | SPEC-039-AC4 — Qualification | green | `Tests/MLXProviderIntegrationTests.swift::realVision`<br>`Tests/VisionTests.swift::missingVision`<br>`Tests/VisionTests.swift::weightsIndex` |
-| SPEC-040 | v0.5.0 · P1 | SPEC-040-AC1 — Compatibility | draft | **MISSING** |
-| SPEC-040 | v0.5.0 · P1 | SPEC-040-AC2 — Correctness | draft | **MISSING** |
-| SPEC-040 | v0.5.0 · P1 | SPEC-040-AC3 — Performance | draft | **MISSING** |
-| SPEC-041 | v0.5.0 · P1 | SPEC-041-AC1 — Separate latency | draft | **MISSING** |
-| SPEC-041 | v0.5.0 · P1 | SPEC-041-AC2 — Thinking budgets | draft | **MISSING** |
-| SPEC-041 | v0.5.0 · P1 | SPEC-041-AC3 — Cache isolation | draft | **MISSING** |
-| SPEC-041 | v0.5.0 · P1 | SPEC-041-AC4 — Model qualification | draft | **MISSING** |
+| SPEC-040 | v0.5.0 · P1 | SPEC-040-AC1 — Compatibility | red | `Tests/InferenceQualificationTests.swift::incompatible` |
+| SPEC-040 | v0.5.0 · P1 | SPEC-040-AC2 — Correctness | red | `Tests/InferenceQualificationTests.swift::quality` |
+| SPEC-040 | v0.5.0 · P1 | SPEC-040-AC3 — Performance | red | `Tests/InferenceQualificationTests.swift::throughput` |
+| SPEC-041 | v0.5.0 · P1 | SPEC-041-AC1 — Separate latency | red | `Tests/InferenceQualificationTests.swift::nearestRank` |
+| SPEC-041 | v0.5.0 · P1 | SPEC-041-AC2 — Thinking budgets | red | `Tests/InferenceQualificationTests.swift::starvation` |
+| SPEC-041 | v0.5.0 · P1 | SPEC-041-AC3 — Cache isolation | red | `Tests/InferenceQualificationTests.swift::cacheScope` |
+| SPEC-041 | v0.5.0 · P1 | SPEC-041-AC4 — Model qualification | red | `Tests/InferenceQualificationTests.swift::quality` |
 | SPEC-042 | v0.3.0 · P0 | SPEC-042-AC1 — Bundle the sandboxed helper | green | script `Scripts/runtime-check.sh` |
 | SPEC-042 | v0.3.0 · P0 | SPEC-042-AC2 — Single MLX runtime | green | script `Scripts/runtime-check.sh` |
 | SPEC-042 | v0.3.0 · P0 | SPEC-042-AC3 — Release performance | green | script `Scripts/benchmark.sh` |
@@ -208,4 +208,4 @@
 | SPEC-050 | v0.5.1 · P0 | SPEC-050-AC2 — Response | draft | **MISSING** |
 | SPEC-050 | v0.5.1 · P0 | SPEC-050-AC3 — Safety | draft | **MISSING** |
 
-Specs: 50 · Acceptance criteria: 203 · Tagged tests: 158
+Specs: 50 · Acceptance criteria: 203 · Tagged tests: 166

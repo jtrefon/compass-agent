@@ -465,7 +465,7 @@ File: `specs/SPEC-036-agent-outcome-evaluation.md`
 - SPEC-036-AC3 — Latency
 - SPEC-036-AC4 — Explicit user constraints
 
-### SPEC-037 — Reproducible inference (`draft` · v0.5.0 · P0)
+### SPEC-037 — Reproducible inference (`red` · v0.5.0 · P0)
 File: `specs/SPEC-037-reproducible-inference.md`
 - SPEC-037-AC1 — Install
 - SPEC-037-AC2 — Reuse
@@ -485,13 +485,13 @@ File: `specs/SPEC-039-local-vision-attachments.md`
 - SPEC-039-AC3 — Isolation
 - SPEC-039-AC4 — Qualification
 
-### SPEC-040 — Multi-token prediction qualification (`draft` · v0.5.0 · P1)
+### SPEC-040 — Multi-token prediction qualification (`red` · v0.5.0 · P1)
 File: `specs/SPEC-040-multi-token-prediction-qualification.md`
 - SPEC-040-AC1 — Compatibility
 - SPEC-040-AC2 — Correctness
 - SPEC-040-AC3 — Performance
 
-### SPEC-041 — Inference responsiveness (`draft` · v0.5.0 · P1)
+### SPEC-041 — Inference responsiveness (`red` · v0.5.0 · P1)
 File: `specs/SPEC-041-inference-responsiveness.md`
 - SPEC-041-AC1 — Separate latency
 - SPEC-041-AC2 — Thinking budgets

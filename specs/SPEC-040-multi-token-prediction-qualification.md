@@ -1,7 +1,7 @@
 ---
 ID: SPEC-040
 Title: Multi-token prediction qualification
-Status: draft
+Status: red
 Owner: "@jack"
 Created: 2026-12-27
 Verified: TBD

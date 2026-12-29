@@ -1,7 +1,7 @@
 ---
 ID: SPEC-041
 Title: Inference responsiveness
-Status: draft
+Status: red
 Owner: "@jack"
 Created: 2026-12-27
 Verified: TBD
