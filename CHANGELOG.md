@@ -15,6 +15,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 - Limit repeated calls, elapsed time, token estimates, tool counts and result bytes. Retain read and search evidence across compaction.
 - Evaluate 30 offline scenarios using scripted providers in preflight and installed weights with `./Scripts/outcomes.sh`.
 
+### Changed
+
+- Skip vision tensors when loading the local model for text-only conversations.
+
 ## [0.3.0] - 2026-12-28
 
 ### Added
