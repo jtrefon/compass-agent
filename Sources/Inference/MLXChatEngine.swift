@@ -146,19 +146,26 @@ struct LiveMLXModelLoader: MLXModelLoading {
     var format: ModelToolFormat = .qwen35
     var diagnostics: Diagnostics?
 
+    func configuration(from directory: URL, vision: Bool) -> ResolvedModelConfiguration {
+        var config = ResolvedModelConfiguration(directory: directory)
+        // Skip vision tensors before checkpoint I/O instead of dropping them after loading.
+        if !vision { config.excludedComponents = [.vision] }
+        return config
+    }
+
     func loadModel(from directory: URL, vision: Bool = false) async throws -> any MLXLoadedModel {
         // SPEC-038: bound reusable allocations independently of the active KV cache.
         Memory.cacheLimit = min(Memory.cacheLimit, 64 * 1024 * 1024)
         // Start fresh tokenizer work before the factory constructs the model graph.
         let loader = SwiftTransformersTokenizerLoader(directory: directory)
         defer { loader.preparation.cancel() }
-        let container: ModelContainer
-        if vision {
-            try VisualInput.validateWeights(in: directory)
-            container = try await VLMModelFactory.shared.loadContainer(from: directory, using: loader)
-        } else {
-            container = try await LLMModelFactory.shared.loadContainer(from: directory, using: loader)
-        }
+        if vision { try VisualInput.validateWeights(in: directory) }
+        let factory: any ModelFactory = vision ? VLMModelFactory.shared : LLMModelFactory.shared
+        let context = try await factory._load(
+            configuration: configuration(from: directory, vision: vision),
+            tokenizerLoader: loader
+        )
+        let container = ModelContainer(context: context)
         return LiveMLXLoadedModel(container: container, format: format, diagnostics: diagnostics)
     }
 

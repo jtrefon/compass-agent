@@ -46,6 +46,14 @@ ADRs: ADR-004, ADR-010, ADR-013, ADR-021
 
 **Verified-By:** test
 
+### SPEC-039-AC5 — Select checkpoint components before reading weights
+
+**Given** a local checkpoint containing language and vision tensors
+**When** loading a text session or an image session
+**Then** exclude the vision component before text weight reads and retain the complete checkpoint for image sessions, with both tokenizers resolved locally.
+
+**Verified-By:** test
+
 ## Out of scope
 
 Unattended capture, computer control and cloud fallback. SPEC-043 supplies individually approved screenshots to the same local processor.

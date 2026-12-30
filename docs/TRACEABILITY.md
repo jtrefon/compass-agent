@@ -173,6 +173,7 @@
 | SPEC-039 | v0.4.0 · P1 | SPEC-039-AC2 — Native inference | green | `Tests/MLXChatEngineTests.swift::switchingModalities`<br>`Tests/VisionTests.swift::typedInput`<br>`Tests/VisionTests.swift::validVisionGraphRequired` |
 | SPEC-039 | v0.4.0 · P1 | SPEC-039-AC3 — Isolation | green | `Tests/VisionTests.swift::authorizeEachCapture` |
 | SPEC-039 | v0.4.0 · P1 | SPEC-039-AC4 — Qualification | green | `Tests/MLXProviderIntegrationTests.swift::realVision`<br>`Tests/VisionTests.swift::missingVision`<br>`Tests/VisionTests.swift::weightsIndex` |
+| SPEC-039 | v0.4.0 · P1 | SPEC-039-AC5 — Select checkpoint components before reading weights | green | `Tests/MLXChatEngineTests.swift::checkpointComponents` — Only text sessions exclude vision tensors before checkpoint reads |
 | SPEC-040 | v0.5.0 · P1 | SPEC-040-AC1 — Compatibility | draft | **MISSING** |
 | SPEC-040 | v0.5.0 · P1 | SPEC-040-AC2 — Correctness | draft | **MISSING** |
 | SPEC-040 | v0.5.0 · P1 | SPEC-040-AC3 — Performance | draft | **MISSING** |
@@ -187,4 +188,4 @@
 | SPEC-043 | v0.4.0 · P1 | SPEC-043-AC2 — Explicit scope | green | `Tests/VisionTests.swift::region`<br>`Tests/VisionTests.swift::chooseTarget` |
 | SPEC-043 | v0.4.0 · P1 | SPEC-043-AC3 — Ephemeral observation | green | `Tests/MLXProviderIntegrationTests.swift::screenshotObservation`<br>`Tests/VisionTests.swift::ephemeral` |
 
-Specs: 43 · Acceptance criteria: 182 · Tagged tests: 138
+Specs: 43 · Acceptance criteria: 183 · Tagged tests: 139
