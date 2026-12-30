@@ -35,9 +35,6 @@ def check():
         review(1)
 
 
-if __name__ == "__main__":
-    check()
-
 
 def rejection_checks():
     import runpy
@@ -55,9 +52,6 @@ def rejection_checks():
                    dict(first=0.23), dict(peakMB=2901), dict(decode=8.1), dict(decode=float("nan"))):
         assert not gate(pairs[:-1] + [dict(pairs[-1], **change)]), change
 
-
-if __name__ == "__main__":
-    rejection_checks()
 
 
 def norm_convention():
@@ -78,5 +72,8 @@ def norm_convention():
         assert json.loads(staged[8:8 + length])["__metadata__"]["mlx_swift_lm.qwen_mtp.norm_convention"] == "offset"
 
 
+
 if __name__ == "__main__":
+    check()
+    rejection_checks()
     norm_convention()

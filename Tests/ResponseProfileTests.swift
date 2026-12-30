@@ -5,6 +5,14 @@ import MLX
 import MLXLMCommon
 import Testing
 
+private struct TargetTokenizer: TokenizerLoader {
+    let tokenizer: any MLXLMCommon.Tokenizer
+
+    func load(from directory: URL) async throws -> any MLXLMCommon.Tokenizer {
+        tokenizer
+    }
+}
+
 private struct Observation: Codable {
     var workload: String
     var mode: String
@@ -13,9 +21,28 @@ private struct Observation: Codable {
     var prefill = 0.0
     var elapsed = 0.0
     var peakMB = 0.0
+    var first = 0.0
+    var tokens = 0
+    var decode = 0.0
+    var proposed = 0
+    var verified = 0
+    var fallback = false
     var cached = 0
     var outcome = TrialOutcome(correct: false, truncated: false, toolValid: true, reasoning: 0)
     var accepted = false
+
+    mutating func record(_ info: GenerateCompletionInfo, turn: Int) {
+        prefill += info.promptTime
+        if turn == 0 { cached = info.cachedPromptTokenCount }
+        outcome.reasoning += info.reasoningTokenCount ?? 0
+        if case .length = info.stopReason { outcome.truncated = true }
+        tokens += info.generationTokenCount
+        decode += info.generateTime
+        proposed += info.proposedDraftTokens ?? 0
+        verified += info.acceptedDraftTokens ?? 0
+        if info.speculativeDecodingFallbackReason != nil || info.passthroughReason != nil ||
+            (mode == "mtp" && info.proposedDraftTokens == nil) { fallback = true }
+    }
 }
 
 private struct RunProfile: Codable {
@@ -41,6 +68,7 @@ private struct RequestFixture {
     let prompt: String
     let expected: String
     var tools: [ToolSpec]?
+    var constraint: ToolMask?
 }
 
 @Suite(.serialized)
@@ -74,13 +102,39 @@ struct ResponseProfileTests {
         let model = try await load()
         var report = RunProfile(revision: pin.revision, initialLoad: cold, warmReload: seconds(reload))
         print("Profile revision", report.revision, "initial load", report.initialLoad, "warm reload", report.warmReload)
+        let path = try String(contentsOf: Self.build.appendingPathComponent("run-profile"), encoding: .utf8)
+        let output = Self.build.appendingPathComponent(path.isEmpty ? "response-profile.json" : "mtp-profile.json")
+        if !path.isEmpty { Memory.cacheLimit = min(Memory.cacheLimit, 16 * 1024 * 1024) }
+        var fixtures = requests()
+        let tokenizer = await model.tokenizer
+        var grammar = ToolGrammar()
+        for _ in 0 ..< 3 {
+            for index in fixtures.indices {
+                if let tools = fixtures[index].tools, fixtures[index].constraint == nil {
+                    let vocabulary = try await ToolGrammar.prepare(tokenizer).value
+                    fixtures[index].constraint = try grammar.processor(tools, vocabulary: vocabulary, eos: #require(tokenizer.eosTokenId))
+                }
+                let fixture = fixtures[index]
+                let samples = try await compare(model, fixture: fixture, revision: pin.revision, path: path)
+                report.samples += samples
+                report.summarize()
+                try JSONEncoder().encode(report).write(to: output, options: .atomic)
+                print("Profile", fixture.workload, samples.map { ($0.mode, $0.cached, $0.elapsed, $0.accepted) })
+            }
+        }
+        #expect(report.samples.count == (path.isEmpty ? 27 : 18))
+        let controls = report.samples.filter { $0.mode == "control" }
+        #expect(controls.filter(\.outcome.correct).count == 9)
+    }
+
+    private func requests() -> [RequestFixture] {
         let tool = ToolDefinition(
             name: "read",
             description: "Read a file.",
             schema: JSONSchema(properties: ["path": .init(type: "string", description: "File")], required: ["path"]),
             tier: .readOnly
         )
-        let fixtures = [
+        return [
             RequestFixture(workload: "short", prompt: "Reply only OK.", expected: "OK"),
             RequestFixture(workload: "recall", prompt: "Repeat the code only.", expected: "K7842"),
             RequestFixture(
@@ -90,21 +144,20 @@ struct ResponseProfileTests {
                 tools: MLXMessageMapper.upstreamToolSpecs(from: [tool])
             )
         ]
-        for _ in 0 ..< 3 {
-            for fixture in fixtures {
-                let samples = try await compare(model, fixture: fixture, revision: pin.revision)
-                report.samples += samples
-                report.summarize()
-                try JSONEncoder().encode(report).write(to: Self.build.appendingPathComponent("response-profile.json"), options: .atomic)
-                print("Profile", fixture.workload, samples.map { ($0.mode, $0.cached, $0.elapsed, $0.accepted) })
-            }
-        }
-        #expect(report.samples.count == 27)
-        let controls = report.samples.filter { $0.mode == "control" }
-        #expect(controls.filter(\.outcome.correct).count == 9)
     }
 
-    private func compare(_ model: ModelContainer, fixture: RequestFixture, revision: String) async throws -> [Observation] {
+    private func speculation(_ path: String, tokenizer: any MLXLMCommon.Tokenizer) async throws -> SpeculativeDecodingConfig {
+        let directory = Self.build.deletingLastPathComponent().appendingPathComponent(path)
+        let probe = SystemMemoryProbe().snapshot()
+        try #require(probe.availableBytes > 500_000_000)
+        try await governor.authorizeLoad(weightsBytes: store.state().weightsBytes + 86_701_040)
+        await Qwen35TextMTPRegistration.register()
+        let loader = TargetTokenizer(tokenizer: tokenizer)
+        let draft = try await MTPDrafterModelFactory.shared.loadContainer(from: directory, using: loader)
+        return try SpeculativeDecodingConfig(mtpDrafter: draft, blockSize: 2)
+    }
+
+    private func compare(_ model: ModelContainer, fixture: RequestFixture, revision: String, path: String) async throws -> [Observation] {
         let tokenizer = await model.tokenizer
         let configuration = await model.configuration
         let prefix = "Remember the code K7842. Reply only OK."
@@ -115,24 +168,24 @@ struct ResponseProfileTests {
         let standard = LiveMLXLoadedModel.generationComponents(configuration: configuration, tokenizer: tokenizer)
         let seed = ChatSession(model, generateParameters: parameters, components: standard)
         let reply = try await seed.respond(to: prefix)
+        if !path.isEmpty { await seed.clear() }
         let history: [Chat.Message] = [.user(prefix), .assistant(reply)]
         var rows: [Observation] = []
-        for mode in ["control", "reuse", "reduced"] {
+        for mode in path.isEmpty ? ["control", "reuse", "reduced"] : ["control", "mtp"] {
             var components = standard
             if mode == "reduced" {
                 let reasoning = try #require(configuration.reasoningConfig)
                 let budget = try ThinkingBudgetConfiguration(maximumTokenCount: 128, minimumAnswerTokenCount: 256)
                 components = try GenerationComponents().applyingThinkingBudget(budget, reasoning: reasoning, tokenizer: tokenizer)
             }
-            if let tools = fixture.tools {
-                let vocab = try await ToolGrammar.prepare(tokenizer).value
-                var grammar = ToolGrammar()
-                let mask = try grammar.processor(tools, vocabulary: vocab, eos: #require(tokenizer.eosTokenId))
+            if let mask = fixture.constraint {
                 components = components.appendingLogitProcessor { mask.copy() }
             }
+            let draft = mode == "mtp" ? try await speculation(path, tokenizer: tokenizer) : nil
             let session = mode == "reuse" ? await seed.fork(history: history) : ChatSession(
                 model,
                 history: history,
+                speculativeDecoding: draft,
                 generateParameters: parameters
             )
             session.components = components
@@ -141,7 +194,7 @@ struct ResponseProfileTests {
             row.accepted = row.outcome.correct && !row.outcome.truncated && row.outcome.toolValid
             if mode == "reuse" {
                 row.accepted = row.accepted && scope.permitsReuse(from: scope, cachedTokens: row.cached, peakMB: row.peakMB)
-            } else if let control = rows.first {
+            } else if mode == "reduced", let control = rows.first {
                 row.accepted = row.accepted && row.outcome.preserves(control.outcome)
             }
             rows.append(row)
@@ -157,6 +210,7 @@ struct ResponseProfileTests {
         var calls = 0
         for turn in 0 ... (fixture.tools == nil ? 0 : 1) {
             for try await event in session.streamDetails(to: [prompt]) {
+                if row.first == 0 { row.first = seconds(start) }
                 try await governor.checkRSS()
                 row.peakMB = await max(row.peakMB, Double(governor.currentRSSBytes()) / 1e6)
                 switch event {
@@ -176,10 +230,7 @@ struct ResponseProfileTests {
                     }
                     prompt = .tool("N421", id: call.id, name: "read")
                 case let .info(info):
-                    row.prefill += info.promptTime
-                    if turn == 0 { row.cached = info.cachedPromptTokenCount }
-                    row.outcome.reasoning += info.reasoningTokenCount ?? 0
-                    if case .length = info.stopReason { row.outcome.truncated = true }
+                    row.record(info, turn: turn)
                 case .rejectedToolCall, .steering: row.outcome.toolValid = false
                 }
             }

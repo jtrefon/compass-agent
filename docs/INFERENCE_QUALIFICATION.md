@@ -46,3 +46,23 @@ Retain 512 reasoning tokens. On recall, reducing the budget cut reasoning from 2
 Run `python3 Scripts/mtp_check.py TARGET_DIRECTORY DRAFT_DIRECTORY` on local config.json and tokenizer.json files before downloading weights. A metadata match only admits further review.
 
 The [4-bit drafter](https://huggingface.co/mlx-community/Qwen3.5-4B-MTP-4bit/tree/ab6f59bc6627196c611ab8851638651078170485) matched the text configuration, base vocabulary and normalized BPE merges. Its tokenizer omitted seven added token IDs (248070–248076) present in the pinned target. The [5-bit](https://huggingface.co/mlx-community/Qwen3.5-4B-MTP-5bit/tree/aee6a907373f1b758cc8c406da663cf85eb01ed3) and [BF16](https://huggingface.co/mlx-community/Qwen3.5-4B-MTP-bf16/tree/c05eea475606a952730182a0308d05c7cf7ccd77) manifests pointed to the same tokenizer SHA-256 as the 4-bit variant. All three fail the matching-tokenizer requirement in SPEC-040-AC1. This is a conservative eligibility decision. It does not establish that the models would generate incorrect text. No drafter weights were loaded and no MTP speedup was measured.
+
+## Matched 4-bit MTP head, 2026-12-30
+
+**Decision: hold 0.5.0.** SPEC-040 remains red. Production still uses standard decoding. Do not enable MTP from these results.
+
+Use the [separate MTP head at revision 90267a2](https://huggingface.co/Youssofal/Qwen3.5-4B-Optimized-MTPLX/tree/90267a28dc61b831b41e0d668179ef9717466b18). Place only config.json, tokenizer.json, tokenizer_config.json and mtp.safetensors together outside the workspace. Run `./Scripts/profile.sh /path/to/that/directory`. This is an offline Release experiment on the existing Compass target. The source repository also contains an 8-bit trunk which is neither downloaded nor used by this experiment. Keep the candidate directory local. The script checks the pinned SHA-256 digests and text architecture before staging a temporary head. It writes measurements under .build/mtp-profile.json and exits unsuccessfully on gate failures.
+
+The head has 29 tensors. Its metadata says format=mlx, so MLX initially treated RMSNorm parameters as multiplicative scales. The verifier accepted zero proposals. Range reads from the [original Qwen checkpoint](https://huggingface.co/Qwen/Qwen3.5-4B/tree/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a) confirmed all seven BF16 normalization tensors were byte-identical to Qwen offsets. The importer adds the MLX offset declaration to the temporary copy of this pinned head. It preserves the tensor payload. Never infer this convention for a different checkpoint.
+
+Three paired passes used greedy decoding, block size two, identical prompts and fresh guided matchers. A first corrected run peaked at 3,375.6 MB. The subsequent experiment used a 16 MiB allocator cache in both modes, released seed context and reused compiled grammar. All nine pairs returned the expected answers, including the guided read, without reported passthrough. The verifier accepted 795 of 900 proposals. Production sampling, sustained outcome evaluation, forced rejection recovery, cancellation and cross-workspace isolation still need qualification.
+
+| Workload | Standard tokens/s | MTP tokens/s | MTP peak MB |
+| --- | --- | --- | ---: |
+| Short | 33.48 / 32.68 / 31.91 | 45.93 / 48.64 / 41.75 | 2,915 |
+| Recall | 32.65 / 32.61 / 32.66 | 42.13 / 41.35 / 40.09 | 2,928 |
+| Guided read | 33.43 / 31.36 / 32.85 | 44.73 / 46.14 / 44.05 | 3,195 |
+
+Aggregate decode rose from 32.62 to 42.31 tokens/s. One recall pair gained only 22.8%, below 25%. All guided pairs exceeded the absolute 3,002.34 MB ceiling, even though incremental memory stayed below 500 MB. The extra generated reasoning on recall also meant faster decode did not consistently produce a faster answer. Keep the existing gates.
+
+In mlx-swift-lm 3.33.0, MTPSpeculativeTokenIterator.prepare requests unchunked prefill for a stateful head. The Qwen target projects every prompt position when emitting drafter state. This is a plausible contributor to the guided peak. A future candidate must preserve bounded 512-token prefill and return only necessary logits while retaining the drafter's hidden rows. Recheck actual peak memory, long prompts and output equivalence before considering promotion.
