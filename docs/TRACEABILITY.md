@@ -173,6 +173,7 @@
 | SPEC-039 | v0.4.0 · P1 | SPEC-039-AC2 — Native inference | green | `Tests/MLXChatEngineTests.swift::switchingModalities`<br>`Tests/VisionTests.swift::typedInput`<br>`Tests/VisionTests.swift::validVisionGraphRequired` |
 | SPEC-039 | v0.4.0 · P1 | SPEC-039-AC3 — Isolation | green | `Tests/VisionTests.swift::authorizeEachCapture` |
 | SPEC-039 | v0.4.0 · P1 | SPEC-039-AC4 — Qualification | green | `Tests/MLXProviderIntegrationTests.swift::realVision`<br>`Tests/VisionTests.swift::missingVision`<br>`Tests/VisionTests.swift::weightsIndex` |
+| SPEC-039 | v0.4.0 · P1 | SPEC-039-AC5 — Select checkpoint components before reading weights | green | `Tests/MLXChatEngineTests.swift::checkpointComponents` — Only text sessions exclude vision tensors before checkpoint reads |
 | SPEC-040 | v0.5.0 · P1 | SPEC-040-AC1 — Compatibility | red | `Tests/InferenceQualificationTests.swift::incompatible` |
 | SPEC-040 | v0.5.0 · P1 | SPEC-040-AC2 — Correctness | red | `Tests/InferenceQualificationTests.swift::quality` |
 | SPEC-040 | v0.5.0 · P1 | SPEC-040-AC3 — Performance | red | `Tests/InferenceQualificationTests.swift::throughput` |
@@ -208,4 +209,4 @@
 | SPEC-050 | v0.5.1 · P0 | SPEC-050-AC2 — Response | draft | **MISSING** |
 | SPEC-050 | v0.5.1 · P0 | SPEC-050-AC3 — Safety | draft | **MISSING** |
 
-Specs: 50 · Acceptance criteria: 203 · Tagged tests: 172
+Specs: 50 · Acceptance criteria: 204 · Tagged tests: 173

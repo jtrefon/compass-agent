@@ -98,6 +98,21 @@ private actor FakeModelLoader: MLXModelLoading {
 
 @Suite("MLXChatEngine")
 struct MLXChatEngineTests {
+    // spec: SPEC-039-AC5
+    @Test("Only text sessions exclude vision tensors before checkpoint reads")
+    func checkpointComponents() {
+        let directory = URL(filePath: "/models/local")
+        let loader = LiveMLXModelLoader()
+        let text = loader.configuration(from: directory, vision: false)
+        let image = loader.configuration(from: directory, vision: true)
+        #expect(text.excludedComponents == [.vision])
+        #expect(image.excludedComponents.isEmpty)
+        for config in [text, image] {
+            #expect(config.modelDirectory == directory)
+            #expect(config.tokenizerDirectory == directory)
+        }
+    }
+
     private struct Harness {
         let engine: MLXChatEngine
         let model: FakeLoadedModel
