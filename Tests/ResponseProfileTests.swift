@@ -123,6 +123,7 @@ struct ResponseProfileTests {
             }
         }
         #expect(report.samples.count == (path.isEmpty ? 27 : 18))
+        #expect(!report.samples.contains { $0.mode == "mtp" && $0.fallback })
         let controls = report.samples.filter { $0.mode == "control" }
         #expect(controls.filter(\.outcome.correct).count == 9)
     }
