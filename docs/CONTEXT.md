@@ -484,6 +484,7 @@ File: `specs/SPEC-039-local-vision-attachments.md`
 - SPEC-039-AC2 — Native inference
 - SPEC-039-AC3 — Isolation
 - SPEC-039-AC4 — Qualification
+- SPEC-039-AC5 — Select checkpoint components before reading weights
 
 ### SPEC-040 — Multi-token prediction qualification (`draft` · v0.5.0 · P1)
 File: `specs/SPEC-040-multi-token-prediction-qualification.md`
