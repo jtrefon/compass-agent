@@ -37,3 +37,21 @@ def check():
 
 if __name__ == "__main__":
     check()
+
+
+def rejection_checks():
+    import runpy
+    gate = runpy.run_path("Scripts/mtp_review.py")["qualify"]
+    control = dict(mode="control", tokens=320, decode=10, first=0.2, peakMB=2400, accepted=True)
+    draft = dict(control, mode="mtp", tokens=320, decode=8, proposed=200, verified=140, fallback=False)
+    pairs = [dict(row, workload=work) for _ in range(3)
+             for work in ("short", "recall", "dependent") for row in (control, draft)]
+    assert gate(pairs)
+    assert not gate(pairs[:-2])
+    for change in (dict(verified=201), dict(proposed=0), dict(fallback=True), dict(accepted=False),
+                   dict(first=0.23), dict(peakMB=2901), dict(decode=8.1), dict(decode=float("nan"))):
+        assert not gate(pairs[:-1] + [dict(pairs[-1], **change)]), change
+
+
+if __name__ == "__main__":
+    rejection_checks()

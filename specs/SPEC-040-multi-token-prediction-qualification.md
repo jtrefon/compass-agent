@@ -41,3 +41,7 @@ ADRs: ADR-004, ADR-010, ADR-013
 ## Out of scope
 
 Autonomous capture, computer control and cloud fallback.
+
+## Paired qualification procedure
+
+The opt-in Release profiler may load a separately published MTP head after verifying the source revision, target and drafter digests, exact tokenizer, text architecture and available memory. Use the target's tokenizer and the head's declared quantization. Compare the same guided and plain requests with and without speculation. Count actual proposed and accepted tokens and reject passthrough, missing telemetry, regressions or incomplete pairs. A profiler pass still requires the live outcome, isolation, cancellation and release gates before enabling MTP in the app.
