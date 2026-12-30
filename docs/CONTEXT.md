@@ -578,7 +578,7 @@ File: `specs/SPEC-050-conversation-qualification.md`
 
 ## 5. Toolchain and Dependencies
 
-- project version: `0.3.0`
+- project version: `0.4.0`
 - macOS 27.0+, Xcode 27.3+, Swift 6.4, Apple Silicon only
 - First-time setup: `xcodebuild -downloadComponent MetalToolchain`
 
