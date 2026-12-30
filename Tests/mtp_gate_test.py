@@ -55,3 +55,25 @@ def rejection_checks():
 
 if __name__ == "__main__":
     rejection_checks()
+
+
+def norm_convention():
+    import runpy
+    write = runpy.run_path("Scripts/mtp_review.py")["stage_head"]
+    with tempfile.TemporaryDirectory() as root:
+        path = Path(root) / "mtp.safetensors"
+        output = Path(root) / "model.safetensors"
+        data = b"\x00\x00"
+        header = json.dumps({"__metadata__": {"format": "mlx"}, "mtp.norm.weight": {
+            "dtype": "BF16", "shape": [1], "data_offsets": [0, 2]}}).encode()
+        path.write_bytes(len(header).to_bytes(8, "little") + header + data)
+        write(path, output)
+        staged = output.read_bytes()
+        length = int.from_bytes(staged[:8], "little")
+        assert length % 8 == 0
+        assert staged[8 + length:] == data
+        assert json.loads(staged[8:8 + length])["__metadata__"]["mlx_swift_lm.qwen_mtp.norm_convention"] == "offset"
+
+
+if __name__ == "__main__":
+    norm_convention()
