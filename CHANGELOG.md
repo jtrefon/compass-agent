@@ -6,6 +6,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-30
+
 ### Added
 
 - Interpret local image attachments and individually approved screenshots with Qwen vision. Capture a selected window, display or region through ScreenCaptureKit.

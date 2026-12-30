@@ -267,7 +267,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.3.0;
+				MARKETING_VERSION = 0.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = tdc.compass-agent;
 				PRODUCT_MODULE_NAME = CompassAgent;
 				PRODUCT_NAME = "Compass Agent";
@@ -288,7 +288,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.3.0;
+				MARKETING_VERSION = 0.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = tdc.compass-agent;
 				PRODUCT_MODULE_NAME = CompassAgent;
 				PRODUCT_NAME = "Compass Agent";
