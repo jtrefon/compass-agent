@@ -66,7 +66,7 @@ actor ToolExecutor {
                 toolCallID: call.id,
                 toolName: call.name,
                 content: payload.content,
-                isError: payload.isError
+                isError: payload.isError, visual: payload.visual, fact: payload.fact, matches: payload.matches, cached: payload.cached
             )
         } catch {
             await recordTool(
@@ -98,6 +98,14 @@ actor ToolExecutor {
     }
 
     private func approvalRequest(_ type: any Tool.Type, arguments: [String: JSONValue], pinned: [String: JSONValue]) -> ApprovalRequest {
+        if type.name == ScreenshotTool.name {
+            return ApprovalRequest(
+                toolName: type.name,
+                tier: type.tier,
+                summary: "Choose a window, display or region for one screenshot to analyze locally?",
+                sensitive: true
+            )
+        }
         var request = ApprovalRequest(toolName: type.name, tier: type.tier, summary: "\(type.name)(\(arguments))")
         if let path = arguments["path"]?.stringValue, let target = pinned["path"]?.stringValue {
             let url = containment.workspaceRoot.appendingPathComponent(target)

@@ -3,6 +3,7 @@ import MLX
 import MLXGuidedGeneration
 @preconcurrency import MLXLLM
 import MLXLMCommon
+@preconcurrency import MLXVLM
 import Tokenizers
 
 /// In-process MLX engine: owns the loaded model handle and streams generation events.
@@ -37,9 +38,15 @@ actor MLXChatEngine: MLXEngine {
         loadedModel != nil
     }
 
-    func load() async throws {
-        guard loadedModel == nil else { return }
-        loadedModel = try await loader.loadModel(from: modelDirectory)
+    private var usesVision = false
+
+    func load(vision: Bool = false) async throws {
+        if isLoaded {
+            if vision == usesVision { return }
+            await unload()
+        }
+        usesVision = vision
+        loadedModel = try await loader.loadModel(from: modelDirectory, vision: vision)
     }
 
     func unload() async {
@@ -139,16 +146,19 @@ struct LiveMLXModelLoader: MLXModelLoading {
     var format: ModelToolFormat = .qwen35
     var diagnostics: Diagnostics?
 
-    func loadModel(from directory: URL) async throws -> any MLXLoadedModel {
+    func loadModel(from directory: URL, vision: Bool = false) async throws -> any MLXLoadedModel {
         // SPEC-038: bound reusable allocations independently of the active KV cache.
         Memory.cacheLimit = min(Memory.cacheLimit, 64 * 1024 * 1024)
         // Start fresh tokenizer work before the factory constructs the model graph.
         let loader = SwiftTransformersTokenizerLoader(directory: directory)
         defer { loader.preparation.cancel() }
-        let container = try await LLMModelFactory.shared.loadContainer(
-            from: directory,
-            using: loader
-        )
+        let container: ModelContainer
+        if vision {
+            try VisualInput.validateWeights(in: directory)
+            container = try await VLMModelFactory.shared.loadContainer(from: directory, using: loader)
+        } else {
+            container = try await LLMModelFactory.shared.loadContainer(from: directory, using: loader)
+        }
         return LiveMLXLoadedModel(container: container, format: format, diagnostics: diagnostics)
     }
 

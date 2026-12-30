@@ -1,13 +1,13 @@
 ---
 ID: SPEC-027
 Title: Run budgets and loop circuit breaker
-Status: draft
+Status: green
 Owner: "@jack"
 Created: 2026-12-25
-Verified: TBD
+Verified: 2026-12-29
 Target-Version: 0.4.0
 Priority: P0
-ADRs: ADR-004
+ADRs: ADR-004, ADR-022
 ---
 
 # SPEC-027 — Run budgets and loop circuit breaker

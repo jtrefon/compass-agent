@@ -24,10 +24,9 @@ actor ConversationStore {
     private let directory: URL
     private var handle: FileHandle?
 
-    init(directory: URL? = nil) {
-        let base = directory ?? AppSupport.directory("conversations")
-        self.directory = base
-        try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+    init(directory: URL) {
+        self.directory = directory
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     }
 
     func createConversation(workspaceRoot: URL, modelID: String) throws -> UUID {
@@ -44,21 +43,82 @@ actor ConversationStore {
     }
 
     func append(_ message: ChatMessage) throws {
-        try append(Record.message(message))
+        var plain = message
+        plain.context = nil
+        try append(Record.message(plain))
+        if let context = message.context { try append(Record.ledger(message.id, context)) }
+    }
+
+    struct Row: Identifiable, Sendable {
+        let id: UUID
+        let title: String
+        let updated: Date
+    }
+
+    private func file(_ id: UUID) -> URL {
+        directory.appendingPathComponent(id.uuidString + ".jsonl")
+    }
+
+    func list(workspace: URL) throws -> [Row] {
+        let files = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.contentModificationDateKey])
+        return try files.filter { $0.pathExtension == "jsonl" }.compactMap { url -> Row? in
+            guard let id = UUID(uuidString: url.deletingPathExtension().lastPathComponent) else { return nil }
+            let snapshot = try read(id)
+            let header = snapshot.header
+            guard header.workspaceRoot == workspace.path else { return nil }
+            let title = snapshot.messages.first { $0.role == .user }?.content.prefix(70) ?? "New chat"
+            let updated = try url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+            return Row(id: id, title: String(title), updated: updated ?? header.createdAt)
+        }.sorted { $0.updated > $1.updated }
     }
 
     func load(_ id: UUID) throws -> [ChatMessage] {
-        let url = directory.appendingPathComponent("\(id.uuidString).jsonl")
-        let data = try Data(contentsOf: url)
-        guard let firstNewline = data.firstIndex(of: 0x0A),
-              (try? JSONDecoder().decode(Header.self, from: data[..<firstNewline])) != nil
-        else {
-            throw StoreError.unreadableHeader
+        try read(id).messages
+    }
+
+    private struct Snapshot {
+        let header: Header
+        let messages: [ChatMessage]
+        let offset: Int
+    }
+
+    private func read(_ id: UUID) throws -> Snapshot {
+        let data = try Data(contentsOf: file(id))
+        guard let newline = data.firstIndex(of: 10),
+              let header = try? JSONDecoder().decode(Header.self, from: data[..<newline]), header.id == id
+        else { throw StoreError.unreadableHeader }
+        var offset = newline + 1
+        var messages: [ChatMessage] = []
+        while let end = data[offset...].firstIndex(of: 10) {
+            let record = try JSONDecoder().decode(Record.self, from: data[offset ..< end])
+            switch record {
+            case let .message(item): messages.append(item)
+            case let .ledger(id, context):
+                guard let last = messages.indices.last, messages[last].id == id else { throw StoreError.unreadableHeader }
+                messages[last].context = context
+            }
+            offset = end + 1
         }
-        let rest = data[(firstNewline + 1)...]
-        return rest.split(separator: 0x0A).compactMap { line in
-            try? JSONDecoder().decode(Record.self, from: Data(line)).message
-        }
+        return Snapshot(header: header, messages: messages, offset: offset)
+    }
+
+    func resume(_ id: UUID, workspace: URL) throws -> ([ChatMessage], Bool) {
+        let snapshot = try read(id)
+        let offset = snapshot.offset
+        guard snapshot.header.workspaceRoot == workspace.path else { throw StoreError.unreadableHeader }
+        close()
+        let descriptor = open(file(id).path, O_WRONLY | O_APPEND | O_DSYNC | O_CLOEXEC | O_NOFOLLOW)
+        guard descriptor >= 0 else { throw StoreError.unreadableHeader }
+        let output = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
+        let damaged = try output.seekToEnd() > offset
+        if damaged { try output.truncate(atOffset: UInt64(offset)) }
+        handle = output
+        return (snapshot.messages, damaged)
+    }
+
+    func remove(_ id: UUID, workspace: URL) throws {
+        guard try read(id).header.workspaceRoot == workspace.path else { throw StoreError.unreadableHeader }
+        try FileManager.default.removeItem(at: file(id))
     }
 
     func close() {
@@ -71,10 +131,7 @@ actor ConversationStore {
     private enum Record: Codable {
         case message(ChatMessage)
 
-        var message: ChatMessage? {
-            if case let .message(value) = self { return value }
-            return nil
-        }
+        case ledger(UUID, TurnContext)
     }
 
     private func append(_ value: some Encodable) throws {

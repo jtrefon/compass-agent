@@ -57,10 +57,10 @@
 | SPEC-010 | v0.3.0 · P0 | SPEC-010-AC2 — Only declared tools and valid arguments reach the executor | green | `Tests/GuidanceTests.swift::undeclaredCall` |
 | SPEC-010 | v0.3.0 · P0 | SPEC-010-AC3 — No free-text tool-call parser exists in the codebase | green | script `Scripts/guardrails.sh` |
 | SPEC-010 | v0.3.0 · P0 | SPEC-010-AC4 — Tool-call format is selected per model | green | `Tests/GuidanceTests.swift::format`<br>`Tests/GuidanceTests.swift::scriptedGuidance` |
-| SPEC-011 | v0.4.0 · P1 | SPEC-011-AC1 — First send creates a persisted conversation | draft | **MISSING** |
-| SPEC-011 | v0.4.0 · P1 | SPEC-011-AC2 — Every committed message is appended exactly once | draft | **MISSING** |
-| SPEC-011 | v0.4.0 · P1 | SPEC-011-AC3 — Relaunch restores the most recent conversation | draft | **MISSING** |
-| SPEC-011 | v0.4.0 · P1 | SPEC-011-AC4 — A corrupt trailing record does not lose prior history | draft | **MISSING** |
+| SPEC-011 | v0.4.0 · P1 | SPEC-011-AC1 — First send creates a persisted conversation | green | `Tests/HistoryTests.swift::resume` |
+| SPEC-011 | v0.4.0 · P1 | SPEC-011-AC2 — Every committed message is appended exactly once | green | `Tests/HistoryTests.swift::resume` |
+| SPEC-011 | v0.4.0 · P1 | SPEC-011-AC3 — Relaunch restores the most recent conversation | green | `Tests/HistoryTests.swift::resume` |
+| SPEC-011 | v0.4.0 · P1 | SPEC-011-AC4 — A corrupt trailing record does not lose prior history | green | `Tests/HistoryTests.swift::brokenTail` |
 | SPEC-012 | v0.7.0 · P0 | SPEC-012-AC1 — Shell invocations are classified before spawn and denials never execute | draft | **MISSING** |
 | SPEC-012 | v0.7.0 · P0 | SPEC-012-AC2 — Every shell command runs under a workspace-confined sandbox profile | draft | **MISSING** |
 | SPEC-012 | v0.7.0 · P0 | SPEC-012-AC3 — Host secrets are stripped from the child environment | draft | **MISSING** |
@@ -75,10 +75,10 @@
 | SPEC-014 | v0.3.0 · P0 | SPEC-014-AC1 — Choosing a folder sets the active workspace | green | `Tests/ChatViewRenderTests.swift::workspacePickerStates` — Choose folder state, missing folder error and recent menu render<br>`Tests/WorkspaceTests.swift::selection` |
 | SPEC-014 | v0.3.0 · P0 | SPEC-014-AC2 — Recent workspaces persist in Application Support | green | `Tests/WorkspaceTests.swift::recents` |
 | SPEC-014 | v0.3.0 · P0 | SPEC-014-AC3 — Switching workspace isolates conversations | green | `Tests/WorkspaceTests.swift::isolatedSwitch` |
-| SPEC-015 | v0.4.0 · P2 | SPEC-015-AC1 — Sidebar lists conversations newest first | draft | **MISSING** |
-| SPEC-015 | v0.4.0 · P2 | SPEC-015-AC2 — Selecting a conversation loads its transcript | draft | **MISSING** |
-| SPEC-015 | v0.4.0 · P2 | SPEC-015-AC3 — Deleting a conversation requires confirmation and removes its file | draft | **MISSING** |
-| SPEC-015 | v0.4.0 · P2 | SPEC-015-AC4 — Empty and error states are explicit | draft | **MISSING** |
+| SPEC-015 | v0.4.0 · P2 | SPEC-015-AC1 — Sidebar lists conversations newest first | green | `Tests/HistoryTests.swift::resume` |
+| SPEC-015 | v0.4.0 · P2 | SPEC-015-AC2 — Selecting a conversation loads its transcript | green | `Tests/HistoryTests.swift::resume` |
+| SPEC-015 | v0.4.0 · P2 | SPEC-015-AC3 — Deleting a conversation requires confirmation and removes its file | green | `Tests/HistoryTests.swift::brokenTail` |
+| SPEC-015 | v0.4.0 · P2 | SPEC-015-AC4 — Empty and error states are explicit | green | `Tests/HistoryTests.swift::brokenTail` |
 | SPEC-016 | v0.8.0 · P1 | SPEC-016-AC1 — Release archive is signed with hardened runtime | draft | script `Scripts/release_check.sh` |
 | SPEC-016 | v0.8.0 · P1 | SPEC-016-AC2 — Notarization and stapling succeed | draft | script `Scripts/release_check.sh` |
 | SPEC-016 | v0.8.0 · P1 | SPEC-016-AC3 — DMG and checksum match the release version | draft | script `Scripts/release_check.sh` |
@@ -94,10 +94,10 @@
 | SPEC-019 | v1.1.0 · P2 | SPEC-019-AC2 — API keys live in Keychain only | draft | **MISSING** |
 | SPEC-019 | v1.1.0 · P2 | SPEC-019-AC3 — Provider choice is per conversation and offline-safe | draft | **MISSING** |
 | SPEC-019 | v1.1.0 · P2 | SPEC-019-AC4 — Transport errors and cancellation are handled | draft | **MISSING** |
-| SPEC-020 | v0.4.0 · P0 | SPEC-020-AC1 — Workspace instruction files are discovered and injected deterministically | draft | **MISSING** |
-| SPEC-020 | v0.4.0 · P0 | SPEC-020-AC2 — Pinned rules persist per workspace | draft | **MISSING** |
-| SPEC-020 | v0.4.0 · P0 | SPEC-020-AC3 — Long transcripts compact without breaking tool pairs | draft | **MISSING** |
-| SPEC-020 | v0.4.0 · P0 | SPEC-020-AC4 — Compaction records persist and replay | draft | **MISSING** |
+| SPEC-020 | v0.4.0 · P0 | SPEC-020-AC1 — Workspace instruction files are discovered and injected deterministically | green | `Tests/ContextTests.swift::precedence` |
+| SPEC-020 | v0.4.0 · P0 | SPEC-020-AC2 — Pinned rules persist per workspace | green | `Tests/ContextTests.swift::precedence` |
+| SPEC-020 | v0.4.0 · P0 | SPEC-020-AC3 — Long transcripts compact without breaking tool pairs | green | `Tests/ContextTests.swift::compact` |
+| SPEC-020 | v0.4.0 · P0 | SPEC-020-AC4 — Compaction records persist and replay | green | `Tests/ContextTests.swift::compact` |
 | SPEC-021 | v1.1.0 · P2 | SPEC-021-AC1 — Stdio MCP servers connect and expose tools | draft | **MISSING** |
 | SPEC-021 | v1.1.0 · P2 | SPEC-021-AC2 — MCP tool calls use the standard execution choke point | draft | **MISSING** |
 | SPEC-021 | v1.1.0 · P2 | SPEC-021-AC3 — Server failure is isolated and recoverable | draft | **MISSING** |
@@ -117,21 +117,21 @@
 | SPEC-026 | v1.1.0 · P2 | SPEC-026-AC1 — Users and the model can save a note explicitly | draft | **MISSING** |
 | SPEC-026 | v1.1.0 · P2 | SPEC-026-AC2 — Only selected notes enter the prompt | draft | **MISSING** |
 | SPEC-026 | v1.1.0 · P2 | SPEC-026-AC3 — Notes are editable, deletable, and local-only | draft | **MISSING** |
-| SPEC-027 | v0.4.0 · P0 | SPEC-027-AC1 — Duplicate tool calls trip a circuit breaker | draft | **MISSING** |
-| SPEC-027 | v0.4.0 · P0 | SPEC-027-AC2 — No-progress turns stop the run | draft | **MISSING** |
-| SPEC-027 | v0.4.0 · P0 | SPEC-027-AC3 — Hard per-run budgets are enforced | draft | **MISSING** |
-| SPEC-027 | v0.4.0 · P0 | SPEC-027-AC4 — Compaction cannot re-trigger in a loop | draft | **MISSING** |
-| SPEC-027 | v0.4.0 · P0 | SPEC-027-AC5 — Every run emits a structured stop report | draft | **MISSING** |
+| SPEC-027 | v0.4.0 · P0 | SPEC-027-AC1 — Duplicate tool calls trip a circuit breaker | green | `Tests/AgentLoopTests.swift::stopRepeating`<br>`Tests/BudgetTests.swift::duplicate` |
+| SPEC-027 | v0.4.0 · P0 | SPEC-027-AC2 — No-progress turns stop the run | green | `Tests/BudgetTests.swift::caps` |
+| SPEC-027 | v0.4.0 · P0 | SPEC-027-AC3 — Hard per-run budgets are enforced | green | `Tests/AgentLoopTests.swift::expires`<br>`Tests/BudgetTests.swift::caps` |
+| SPEC-027 | v0.4.0 · P0 | SPEC-027-AC4 — Compaction cannot re-trigger in a loop | green | `Tests/BudgetTests.swift::repeatedCompaction` |
+| SPEC-027 | v0.4.0 · P0 | SPEC-027-AC5 — Every run emits a structured stop report | green | `Tests/BudgetTests.swift::duplicate`<br>`Tests/BudgetTests.swift::timeoutTrace` |
 | SPEC-028 | v0.3.0 · P0 | SPEC-028-AC1 — Sensitive-file policy is enforced consistently across all tools | green | `Tests/PathContainmentTests.swift::kernelPaths`<br>`Tests/WorkspaceTests.swift::secrets`<br>`Tests/WorkspaceTests.swift::redirectedApproval`<br>`Tests/WorkspaceTests.swift::approvalSheet` |
 | SPEC-028 | v0.3.0 · P0 | SPEC-028-AC2 — Enforce the sandbox on the read-only search helper | green | `Tests/WorkspaceTests.swift::hiddenMatches` |
 | SPEC-028 | v0.3.0 · P0 | SPEC-028-AC3 — Zero outbound network with the local provider | green | `Tests/WorkspaceTests.swift::localSession` |
 | SPEC-028 | v0.3.0 · P0 | SPEC-028-AC4 — No silent cloud fallback | green | `Tests/MLXModelProviderTests.swift::refusesMissingModel` — refuses to stream when the model is not installed |
 | SPEC-028 | v0.3.0 · P0 | SPEC-028-AC5 — No leftover background processes | green | `Tests/WorkspaceTests.swift::childExit`<br>`Tests/WorkspaceTests.swift::cancelStartedSearch` |
-| SPEC-029 | v0.4.0 · P0 | SPEC-029-AC1 — The ledger tracks the working set explicitly | draft | **MISSING** |
-| SPEC-029 | v0.4.0 · P0 | SPEC-029-AC2 — Redundant re-reads are detected and short-circuited | draft | **MISSING** |
-| SPEC-029 | v0.4.0 · P0 | SPEC-029-AC3 — Compaction preserves rules and ledger facts | draft | **MISSING** |
-| SPEC-029 | v0.4.0 · P0 | SPEC-029-AC4 — The ledger persists and replays deterministically | draft | **MISSING** |
-| SPEC-029 | v0.4.0 · P0 | SPEC-029-AC5 — Context budget is visible and enforced | draft | **MISSING** |
+| SPEC-029 | v0.4.0 · P0 | SPEC-029-AC1 — The ledger tracks the working set explicitly | green | `Tests/ContextTests.swift::cachedReads`<br>`Tests/ContextTests.swift::evidenceJournal`<br>`Tests/ContextTests.swift::searchEvidence` |
+| SPEC-029 | v0.4.0 · P0 | SPEC-029-AC2 — Redundant re-reads are detected and short-circuited | green | `Tests/ContextTests.swift::cachedReads` |
+| SPEC-029 | v0.4.0 · P0 | SPEC-029-AC3 — Compaction preserves rules and ledger facts | green | `Tests/ContextTests.swift::compact` |
+| SPEC-029 | v0.4.0 · P0 | SPEC-029-AC4 — The ledger persists and replays deterministically | green | `Tests/ContextTests.swift::compact`<br>`Tests/ContextTests.swift::evidenceJournal` |
+| SPEC-029 | v0.4.0 · P0 | SPEC-029-AC5 — Context budget is visible and enforced | green | `Tests/ContextTests.swift::compact` |
 | SPEC-030 | v0.2.0 · P0 | SPEC-030-AC1 — Model load requires a verified memory budget | green | `Tests/MLXModelProviderTests.swift::governorRefusesHeadroom` — refuses to load when the governor rejects headroom<br>`Tests/ResourceGovernorTests.swift::authorizesLoadWithinBudget` — authorizes a load only when projected peak fits the budget<br>`Tests/ResourceGovernorTests.swift::systemProbeReportsValues` — system memory probe reports plausible values |
 | SPEC-030 | v0.2.0 · P0 | SPEC-030-AC2 — KV and prompt caches are bounded | green | `Tests/ResourceGovernorTests.swift::settingsBoundCaches` — generation settings bound caches from the model spec |
 | SPEC-030 | v0.2.0 · P0 | SPEC-030-AC3 — Peak process memory is capped and surfaced | green | `Tests/MLXModelProviderTests.swift::rssCeilingAbortsStream` — aborts generation when RSS crosses the ceiling<br>`Tests/ResourceGovernorTests.swift::rssCeilingEnforced` — aborts when process RSS exceeds the ceiling |
@@ -158,9 +158,10 @@
 | SPEC-035 | v0.3.0 · P0 | SPEC-035-AC1 — List | green | `Tests/WorkspaceTests.swift::pages` |
 | SPEC-035 | v0.3.0 · P0 | SPEC-035-AC2 — Capabilities | green | `Tests/WorkspaceTests.swift::guidance` |
 | SPEC-035 | v0.3.0 · P0 | SPEC-035-AC3 — Evidence | green | `Tests/WorkspaceTests.swift::investigation` |
-| SPEC-036 | v0.4.0 · P0 | SPEC-036-AC1 — Fixtures | draft | **MISSING** |
-| SPEC-036 | v0.4.0 · P0 | SPEC-036-AC2 — Quality | draft | **MISSING** |
-| SPEC-036 | v0.4.0 · P0 | SPEC-036-AC3 — Latency | draft | **MISSING** |
+| SPEC-036 | v0.4.0 · P0 | SPEC-036-AC1 — Fixtures | green | `Tests/OutcomeTests.swift::scripted` |
+| SPEC-036 | v0.4.0 · P0 | SPEC-036-AC2 — Quality | green | `Tests/OutcomeTests.swift::local` |
+| SPEC-036 | v0.4.0 · P0 | SPEC-036-AC3 — Latency | green | `Tests/OutcomeTests.swift::distribution` |
+| SPEC-036 | v0.4.0 · P0 | SPEC-036-AC4 — Explicit user constraints | green | `Tests/OutcomeTests.swift::local` |
 | SPEC-037 | v0.5.0 · P0 | SPEC-037-AC1 — Install | draft | **MISSING** |
 | SPEC-037 | v0.5.0 · P0 | SPEC-037-AC2 — Reuse | draft | **MISSING** |
 | SPEC-037 | v0.5.0 · P0 | SPEC-037-AC3 — Isolation | draft | **MISSING** |
@@ -168,10 +169,10 @@
 | SPEC-038 | v0.2.1 · P0 | SPEC-038-AC2 — Preserve both workloads | green | script `Scripts/benchmark.sh` |
 | SPEC-038 | v0.2.1 · P0 | SPEC-038-AC3 — Measure warm reload separately | green | script `Scripts/benchmark.sh` |
 | SPEC-038 | v0.2.1 · P0 | SPEC-038-AC4 — Compile the chat template during tokenizer loading | green | `Tests/MLXLiveRuntimeTests.swift::missingChatTemplate` — missing chat templates fail during tokenizer loading |
-| SPEC-039 | v0.4.0 · P1 | SPEC-039-AC1 — Opt-in images | draft | **MISSING** |
-| SPEC-039 | v0.4.0 · P1 | SPEC-039-AC2 — Native inference | draft | **MISSING** |
-| SPEC-039 | v0.4.0 · P1 | SPEC-039-AC3 — Isolation | draft | **MISSING** |
-| SPEC-039 | v0.4.0 · P1 | SPEC-039-AC4 — Qualification | draft | **MISSING** |
+| SPEC-039 | v0.4.0 · P1 | SPEC-039-AC1 — Opt-in images | green | `Tests/VisionTests.swift::normalize`<br>`Tests/VisionTests.swift::attachAndRemove` |
+| SPEC-039 | v0.4.0 · P1 | SPEC-039-AC2 — Native inference | green | `Tests/MLXChatEngineTests.swift::switchingModalities`<br>`Tests/VisionTests.swift::typedInput`<br>`Tests/VisionTests.swift::validVisionGraphRequired` |
+| SPEC-039 | v0.4.0 · P1 | SPEC-039-AC3 — Isolation | green | `Tests/VisionTests.swift::authorizeEachCapture` |
+| SPEC-039 | v0.4.0 · P1 | SPEC-039-AC4 — Qualification | green | `Tests/MLXProviderIntegrationTests.swift::realVision`<br>`Tests/VisionTests.swift::missingVision`<br>`Tests/VisionTests.swift::weightsIndex` |
 | SPEC-040 | v0.5.0 · P1 | SPEC-040-AC1 — Compatibility | draft | **MISSING** |
 | SPEC-040 | v0.5.0 · P1 | SPEC-040-AC2 — Correctness | draft | **MISSING** |
 | SPEC-040 | v0.5.0 · P1 | SPEC-040-AC3 — Performance | draft | **MISSING** |
@@ -182,5 +183,8 @@
 | SPEC-042 | v0.3.0 · P0 | SPEC-042-AC1 — Bundle the sandboxed helper | green | script `Scripts/runtime-check.sh` |
 | SPEC-042 | v0.3.0 · P0 | SPEC-042-AC2 — Single MLX runtime | green | script `Scripts/runtime-check.sh` |
 | SPEC-042 | v0.3.0 · P0 | SPEC-042-AC3 — Release performance | green | script `Scripts/benchmark.sh` |
+| SPEC-043 | v0.4.0 · P1 | SPEC-043-AC1 — One approval per frame | green | `Tests/GuidanceTests.swift::noArgumentScreenshot`<br>`Tests/VisionTests.swift::authorizeEachCapture`<br>`Tests/VisionTests.swift::targetCannotBeSuppliedByModel` |
+| SPEC-043 | v0.4.0 · P1 | SPEC-043-AC2 — Explicit scope | green | `Tests/VisionTests.swift::region`<br>`Tests/VisionTests.swift::chooseTarget` |
+| SPEC-043 | v0.4.0 · P1 | SPEC-043-AC3 — Ephemeral observation | green | `Tests/MLXProviderIntegrationTests.swift::screenshotObservation`<br>`Tests/VisionTests.swift::ephemeral` |
 
-Specs: 42 · Acceptance criteria: 178 · Tagged tests: 90
+Specs: 43 · Acceptance criteria: 182 · Tagged tests: 138

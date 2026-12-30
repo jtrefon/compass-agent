@@ -76,7 +76,12 @@ private func makeContainer(mode: RichProvider.Mode) throws -> (AppContainer, URL
     let base = FileManager.default.temporaryDirectory
         .appendingPathComponent("compass-agent-models-\(UUID().uuidString)", isDirectory: true)
     let store = ModelStore(spec: makeTinyModelSpec(), baseDirectory: base, downloader: NoopModelFileDownloader())
-    let container = AppContainer(workspaceRoot: workspace, provider: RichProvider(mode: mode), modelStore: store)
+    let container = AppContainer(
+        workspaceRoot: workspace,
+        provider: RichProvider(mode: mode),
+        modelStore: store,
+        historyDirectory: base.appendingPathComponent("history")
+    )
     return (container, workspace)
 }
 

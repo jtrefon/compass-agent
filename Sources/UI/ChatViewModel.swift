@@ -3,8 +3,12 @@ import SwiftUI
 
 @MainActor
 final class ChatViewModel: ObservableObject {
-    @Published private(set) var messages: [ChatMessage] = []
+    let history: WorkspaceHistory?
+    @Published var loading = false
+    @Published var rows: [ConversationStore.Row] = []
+    @Published var messages: [ChatMessage] = []
     @Published private(set) var isSending = false
+    @Published var attachment: VisualInput?
     @Published var errorMessage: String?
     @Published private(set) var pendingApproval: ApprovalRequest?
 
@@ -13,27 +17,34 @@ final class ChatViewModel: ObservableObject {
     private var activeSignal: AgentSignal?
     private var approvalContinuation: CheckedContinuation<Bool, Never>?
 
-    init(loop: AgentLoop) {
+    init(loop: AgentLoop, history: WorkspaceHistory? = nil) {
+        self.history = history
         self.loop = loop
     }
 
     func send(_ text: String) {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, !isSending else { return }
+        guard !trimmed.isEmpty || attachment != nil, !loading, !isSending else { return }
         errorMessage = nil
-        messages.append(ChatMessage(role: .user, content: trimmed))
+        for index in messages.indices { messages[index].visual = nil }
+        var input = ChatMessage(role: .user, content: trimmed.isEmpty ? "Describe this image." : trimmed)
+        input.visual = attachment
+        attachment = nil
+        messages.append(input)
         isSending = true
         let signal = AgentSignal()
         activeSignal = signal
 
         activeTask = Task {
             do {
-                let final = try await loop.run(messages: messages, signal: signal) { [weak self] transcript in
-                    self?.messages = transcript
+                try await history?.save(messages)
+                let final = try await loop.run(messages: messages, signal: signal) { transcript in
+                    self.messages = transcript
                 }
                 messages = final
             } catch {
-                if AgentLoop.isCancellation(error) {
+                if AgentLoop.isCancellation(error) || error is RunLimit {
+                    if error is RunLimit { errorMessage = error.localizedDescription }
                     if let last = messages.indices.last, messages[last].role == .assistant {
                         messages[last].isIncomplete = true
                     }
@@ -44,6 +55,10 @@ final class ChatViewModel: ObservableObject {
                     errorMessage = error.localizedDescription
                 }
             }
+            do {
+                try await history?.save(messages)
+                rows = try await history?.rows() ?? []
+            } catch { errorMessage = error.localizedDescription }
             isSending = false
             activeTask = nil
             activeSignal = nil
@@ -59,10 +74,12 @@ final class ChatViewModel: ObservableObject {
 
     func requestApproval(_ request: ApprovalRequest) async -> Bool {
         guard activeTask?.isCancelled != true, !Task.isCancelled else { return false }
-        return await withCheckedContinuation { continuation in
-            pendingApproval = request
-            approvalContinuation = continuation
-        }
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { continuation in
+                pendingApproval = request
+                approvalContinuation = continuation
+            }
+        } onCancel: { Task { @MainActor in self.resolveApproval(false) } }
     }
 
     func resolveApproval(_ granted: Bool) {

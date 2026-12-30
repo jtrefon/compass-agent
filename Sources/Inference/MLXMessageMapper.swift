@@ -1,23 +1,26 @@
+import CoreImage
 import Foundation
 import MLXLMCommon
 
 /// Pure conversions between Compass Agent domain types and upstream `MLXLMCommon` types.
 enum MLXMessageMapper {
     static func upstreamMessages(from messages: [ChatMessage]) -> [Chat.Message] {
-        messages.map { message in
+        messages.flatMap { message -> [Chat.Message] in
+            let images: [UserInput.Image] = message.visual.flatMap { CIImage(data: $0.png) }.map { [.ciImage($0)] } ?? []
             switch message.role {
             case .user:
-                return .user(message.content)
+                return [.user(message.content, images: images)]
             case .assistant:
                 let calls = message.toolCalls.map(upstreamToolCall(from:))
-                return .assistant(message.content, toolCalls: calls.isEmpty ? nil : calls)
+                return [.assistant(message.content, toolCalls: calls.isEmpty ? nil : calls)]
             case .tool:
                 let result = message.toolResult
-                return .tool(
+                let tool = Chat.Message.tool(
                     result?.content ?? message.content,
                     id: result?.toolCallID,
                     name: result?.toolName
                 )
+                return images.isEmpty ? [tool] : [tool, .user("Screenshot observation", images: images)]
             }
         }
     }

@@ -59,9 +59,7 @@ actor MLXModelProvider: ModelProvider {
                 throw ModelProviderError.modelNotInstalled(modelStore.directory.path)
             }
             try await governor.authorizeLoad(weightsBytes: state.weightsBytes)
-            if await !(engine.isLoaded) {
-                try await engine.load()
-            }
+            try await engine.load(vision: messages.contains { $0.visual != nil })
 
             let request = MLXRequest(messages: messages, tools: tools, instructions: instructions)
             let events = await engine.stream(request: request, signal: signal)

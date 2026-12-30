@@ -23,7 +23,8 @@ actor ScriptedMLXEngine: MLXEngine {
         self.scripts = scripts
     }
 
-    func load() async throws {
+    func load(vision: Bool) async throws {
+        guard !isLoaded else { return }
         loadCount += 1
         if let loadError { throw loadError }
         isLoaded = true

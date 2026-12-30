@@ -6,11 +6,19 @@
 
 A single-window, local-first agentic chat app for macOS 27+. No editor, no IDE, no RAG, no legacy compatibility.
 
-Choose a folder to enable local list, search and read tools. Switching folders starts a fresh conversation. Sensitive reads need approval each time.
+Choose a folder to enable local list, search and read tools. Each folder has its own saved conversations. Selecting it restores the latest chat. Sensitive reads need approval each time.
+
+## Images and screenshots
+
+Attach one image with the paperclip menu, drag a local file onto the composer, or use Paste Image (Shift-Command-V). Preview or remove it before sending. PNG, JPEG, HEIC and TIFF inputs are limited to 16 MiB and 32 megapixels. The app redraws them at up to 1,280 pixels on the longest edge and uses local Qwen vision. A text-only follow-up can refer to the prior answer. Attach the image again to inspect the pixels again.
+
+With a folder selected, ask Compass to take a screenshot. Each request requires approval, macOS capture access and a target you select. Choose a window or display. For part of a display, enter x, y, width and height in points from its top left. Declining shares no image. A capture gives the agent no keyboard or pointer access.
+
+Image bytes stay out of JSONL and diagnostics. Saved conversation text can include descriptions and text read from the image. Use History to start, reopen or delete a chat and manage pinned instructions. The app reads up to 8 KiB per root instruction file in AGENTS.md then COMPASS.md order. Pinned instructions take precedence within app policy.
 
 ## Shape of the product
 
-- One window, one conversation, one tool loop.
+- One window, one active conversation, one tool loop.
 - Built-in inference via upstream `mlx-swift` / `mlx-swift-lm` (in-process MLX, Apple Silicon).
 - Tool-calling via `MLXGuidedGeneration` (grammar-constrained) — no custom tool-markup parsers.
 - Read-only workspace tools with sandboxed search. Shell execution is deferred.

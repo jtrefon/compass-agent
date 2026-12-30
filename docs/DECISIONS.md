@@ -138,3 +138,11 @@ The local adapter derives Qwen structural constraints from registered schemas an
 The build stages ripgrep and PCRE2 with notices, rewrites the helper dependency to the adjacent app Frameworks directory and signs both outputs. Search grants read access to that library and no Homebrew tree. MLXLMCommon comes through the upstream model and scripted products. Explicit additional product links duplicated runtime classes in both binaries. Coverage and benchmark runs check the hosted process logs.
 
 The loaded model owns one background grammar vocabulary task shared across turns and cancelled on teardown. Only the tokenizer data is prepared ahead of use. Schemas still compile on demand and matchers stay per request.
+
+### ADR-021 — Local visual observations
+
+Normalize local attachments and approved ScreenCaptureKit frames into bounded in-memory images. Keep image bytes out of Codable state. Use the same ModelProvider, guided generation and executor for multimodal requests. Switch model graphs on demand to avoid retaining two checkpoints. The user chooses each capture target after sensitive approval. No capture is available without a workspace.
+
+### ADR-022 — Bounded turns and workspace memory
+
+Restore conversations only for the explicitly selected folder. Read bounded regular files without following symlinks. Project guidance is ordered AGENTS.md, COMPASS.md, then locally pinned workspace rules. Later instructions take precedence within application policy. Reserve 8,192 context tokens for system guidance, tool schemas and output. Compact at complete user-turn boundaries and retain the original messages for history. Persist the context snapshot with the assistant turn. Read facts identify the selected UTF-8 bytes and line range. Revalidate the digest after approval on every read. A run stops at the third identical consecutive call, 32 calls, 256 KiB of results, 131,072 estimated tokens or five minutes.
