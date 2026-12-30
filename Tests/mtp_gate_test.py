@@ -48,6 +48,9 @@ def rejection_checks():
              for work in ("short", "recall", "dependent") for row in (control, draft)]
     assert gate(pairs)
     assert not gate(pairs[:-2])
+    # A perfect guided pair is valid when the suite also exercised rejection.
+    assert gate(pairs[:-1] + [dict(pairs[-1], verified=200)])
+    assert not gate([dict(row, verified=200) if row["mode"] == "mtp" else row for row in pairs])
     for change in (dict(verified=201), dict(proposed=0), dict(fallback=True), dict(accepted=False),
                    dict(first=0.23), dict(peakMB=2901), dict(decode=8.1), dict(decode=float("nan"))):
         assert not gate(pairs[:-1] + [dict(pairs[-1], **change)]), change
