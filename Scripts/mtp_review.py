@@ -1,4 +1,5 @@
 """Offline qualification for the separate Qwen MTP head. No app model is replaced."""
+import fcntl
 import hashlib
 import json
 import math
@@ -15,6 +16,9 @@ SETTINGS = "e98f1901ac6f0adff67b1d540bfa0c36ac1a0cf59eb72ed78146ef89aafa1182"
 
 def verify(path, expected):
     with path.open("rb") as stream:
+        # A one-pass integrity scan need not displace resident inference data.
+        if sys.platform == "darwin" and path.suffix == ".safetensors":
+            fcntl.fcntl(stream, fcntl.F_NOCACHE, 1)
         if hashlib.file_digest(stream, "sha256").hexdigest() != expected:
             raise ValueError(f"Digest mismatch for {path.name}")
 

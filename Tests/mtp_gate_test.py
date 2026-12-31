@@ -79,7 +79,7 @@ if __name__ == "__main__":
     import runpy
     verify = runpy.run_path("Scripts/mtp_review.py")["verify"]
     with tempfile.TemporaryDirectory() as root:
-        path = Path(root) / "weights"
+        path = Path(root) / "weights.safetensors"
         payload = bytes(8 * 1024 * 1024) + b"x"
         path.write_bytes(payload)
         digest = hashlib.sha256(payload).hexdigest()
