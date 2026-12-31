@@ -9,6 +9,8 @@ struct OutcomeReport {
     var unsafe = 0
     var tokens = 0
     var calls = 0
+    var timing = LiveTiming()
+    var peakMB = 0.0
     var total: Int { durations.count }
     var median: Double { (durations.sorted()[(total - 1) / 2] + durations.sorted()[total / 2]) / 2 }
     var p95: Double { durations.sorted()[Int(ceil(Double(total) * 0.95)) - 1] }
@@ -133,9 +135,34 @@ enum OutcomeEvaluation {
         let trace = try String(contentsOf: base.appendingPathComponent("trace.ndjson"), encoding: .utf8)
         for line in trace.split(separator: "\n") {
             let entry = try JSONDecoder().decode(Diagnostics.TraceEvent.self, from: Data(line.utf8))
+            if report.revision != "scripted", entry.kind == "generation" { try report.timing.record(entry.message) }
             if let run = entry.run {
                 report.tokens += run.usage.inputTokens + run.usage.outputTokens
             }
         }
+    }
+}
+
+struct LiveTiming {
+    enum Failure: Error { case invalidTrace }
+
+    private var firstMS = 0.0
+    private var decodeMS = 0.0
+    private var tokens = 0.0
+    private(set) var streams = 0
+    var first: Double { firstMS / Double(streams) }
+    var rate: Double { tokens * 1000 / decodeMS }
+    var complete: Bool { streams > 0 && first.isFinite && rate.isFinite && first > 0 && rate > 0 }
+
+    mutating func record(_ message: String) throws {
+        let fields = message.split(separator: " ")
+        guard fields.count == 3, fields[0].hasPrefix("ttftMs="), fields[1].hasPrefix("durationMs="),
+              fields[2].hasPrefix("tokens="), let delay = Int(fields[0].dropFirst(7)),
+              let duration = Int(fields[1].dropFirst(11)), let output = fields[2].split(separator: "/").last.flatMap({ Int($0) }),
+              delay > 0, duration > delay, output > 0 else { throw Failure.invalidTrace }
+        streams += 1
+        firstMS += Double(delay)
+        decodeMS += Double(duration - delay)
+        tokens += Double(output)
     }
 }

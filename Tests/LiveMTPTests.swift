@@ -93,16 +93,22 @@ struct LiveMTPTests {
         evidence.verify()
         let control = try await run(TrialEvidence(), speculative: false)
         #expect(candidate.correct >= control.correct)
+        #expect(candidate.peakMB <= control.peakMB + 500)
+        #expect(candidate.timing.rate >= max(40, control.timing.rate * 1.25))
+        #expect(candidate.timing.first <= control.timing.first * 1.1)
     }
 
     private func run(_ evidence: TrialEvidence, speculative: Bool) async throws -> OutcomeReport {
         let local = try provider(evidence, speculative: speculative)
         let monitor = ProfilePeak.monitor()
         defer { monitor.cancel() }
-        let report = try await OutcomeEvaluation.run(live: true, injected: local)
+        var report = try await OutcomeEvaluation.run(live: true, injected: local)
         monitor.cancel()
         let peak = try await monitor.value.including(eventMB: 0)
-        print("Live outcome speculative", speculative, "peak MB", peak)
+        report.peakMB = peak
+        print("Live outcome speculative", speculative, "peak MB", peak, "first ms", report.timing.first, "rate", report.timing.rate)
+        #expect(report.timing.complete)
+        #expect(report.timing.streams >= report.total)
         if speculative { #expect(peak <= 3002.34) }
         #expect(report.total == 30)
         #expect(report.correct >= 27)
