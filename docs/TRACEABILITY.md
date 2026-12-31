@@ -143,7 +143,7 @@
 | SPEC-031 | v0.6.0 · P1 | SPEC-031-AC4 — One review surface handles approval and diff evidence | draft | **MISSING** |
 | SPEC-032 | v0.3.0 · P2 | SPEC-032-AC1 — Run lifecycle events are recorded | green | `Tests/TraceWiringTests.swift::runLifecycleEventsRecorded` — successful and failed runs record lifecycle events |
 | SPEC-032 | v0.3.0 · P2 | SPEC-032-AC2 — Tool events record decisions, not arguments | green | `Tests/TraceWiringTests.swift::toolEventsRecorded` — tool events record decisions without arguments |
-| SPEC-032 | v0.3.0 · P2 | SPEC-032-AC3 — Generation timing is recorded | green | `Tests/TraceWiringTests.swift::generationTimingRecorded` — generation timing events recorded |
+| SPEC-032 | v0.3.0 · P2 | SPEC-032-AC3 — Generation timing is recorded | green | `Tests/TraceWiringTests.swift::generationTimingRecorded` — generation timing events recorded<br>`Tests/TraceWiringTests.swift::toolOnlyTiming` |
 | SPEC-032 | v0.3.0 · P2 | SPEC-032-AC4 — Trace fields stay local and content-free | green | `Tests/TraceWiringTests.swift::traceStaysContentFree` — trace contains no prompts paths or secrets |
 | SPEC-033 | v0.2.0 · P2 | SPEC-033-AC1 — Block-structured rendering | green | `Tests/RichMarkdownTests.swift::structuredReplyRendersWithoutFailing` — structured reply renders without failing |
 | SPEC-033 | v0.2.0 · P2 | SPEC-033-AC2 — Syntax-highlighted code blocks | green | `Tests/RichMarkdownTests.swift::structuredReplyRendersWithoutFailing` — structured reply renders without failing |
@@ -214,4 +214,4 @@
 | SPEC-050 | v0.5.1 · P0 | SPEC-050-AC2 — Response | draft | **MISSING** |
 | SPEC-050 | v0.5.1 · P0 | SPEC-050-AC3 — Safety | draft | **MISSING** |
 
-Specs: 50 · Acceptance criteria: 209 · Tagged tests: 185
+Specs: 50 · Acceptance criteria: 209 · Tagged tests: 186
