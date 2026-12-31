@@ -4,7 +4,12 @@ import MLXLMCommon
 import MLXNN
 
 enum ProfilePrefill: Error {
-    case unsupportedLength, incompatibleModel
+    case unsupportedLength, incompatibleModel, invalidContinuation
+
+    static func chunks(_ tokens: [Int]) throws -> [[Int]] {
+        guard !tokens.isEmpty else { throw unsupportedLength }
+        return stride(from: 0, to: tokens.count, by: 512).map { Array(tokens[$0 ..< min($0 + 512, tokens.count)]) }
+    }
 
     static func validate(_ count: Int) throws {
         try Task.checkCancellation()
@@ -22,6 +27,10 @@ struct ProfileProcessor: UserInputProcessor {
     let base: any UserInputProcessor
 
     func prepare(input: UserInput) async throws -> LMInput {
+        if let tokens = input.additionalContext?["profileChunk"] as? [Int] {
+            try ProfilePrefill.validate(tokens.count)
+            return LMInput(tokens: MLXArray(tokens))
+        }
         let prompt = try await base.prepare(input: input)
         try ProfilePrefill.validate(prompt.text.tokens.size)
         return prompt
@@ -31,6 +40,7 @@ struct ProfileProcessor: UserInputProcessor {
 /// Only installed for a serialized speculative trial. The original tied embedding
 /// stays intact and both modules reference the exact same quantized arrays.
 private final class ProfileEmbedding: QuantizedEmbedding {
+    var continuation: ChatSession?
     let original: QuantizedEmbedding
 
     init(_ source: QuantizedEmbedding) {
@@ -193,5 +203,107 @@ struct ProfileSession: Sendable {
             session.tools = tools
             return session.streamDetails(to: input)
         }
+    }
+}
+
+extension ProfileSession {
+    /// Render once, then advance both caches without emitting or appending a sampled token.
+    func live(
+        _ request: sending MLXGenerationRequest,
+        components: GenerationComponents
+    ) async throws -> AsyncThrowingStream<Generation, Error> {
+        let tools = request.tools
+        let messages = request.history + [request.last]
+        let tokens = try await model.perform(nonSendable: messages) { context, chat in
+            guard let processor = context.processor as? ProfileProcessor else { throw ProfilePrefill.incompatibleModel }
+            let prompt = try await processor.base.prepare(input: UserInput(chat: chat, tools: tools))
+            guard prompt.text.mask == nil, prompt.image == nil, prompt.video == nil, prompt.audio == nil else {
+                throw ProfilePrefill.incompatibleModel
+            }
+            return prompt.text.tokens.asArray(Int.self)
+        }
+        let chunks = try ProfilePrefill.chunks(tokens)
+        var elapsed = 0.0
+        do {
+            for (index, chunk) in chunks.enumerated() {
+                try Task.checkCancellation()
+                let last = index == chunks.count - 1
+                let stream = try await part(chunk, first: index == 0, last: last, components: components, tools: request.tools)
+                if last {
+                    return accounted(stream, prefix: tokens.count - chunk.count, seconds: elapsed, finalCount: chunk.count)
+                }
+                var seen = false
+                for try await event in stream {
+                    guard case let .info(info) = event, !seen, info.generationTokenCount == 0, info.promptTokenCount == chunk.count,
+                          info.passthroughReason == nil, info.speculativeDecodingFallbackReason == nil, info.evictedTokenCount == 0
+                    else { throw ProfilePrefill.invalidContinuation }
+                    seen = true
+                    elapsed += info.promptTime
+                }
+                guard seen else { throw ProfilePrefill.invalidContinuation }
+            }
+            throw ProfilePrefill.unsupportedLength
+        } catch {
+            await model.update { context in
+                for case let embedding as ProfileEmbedding in context.model.modules() { embedding.continuation = nil }
+            }
+            throw error
+        }
+    }
+
+    private func part(
+        _ tokens: [Int], first: Bool, last: Bool, components: GenerationComponents, tools: [ToolSpec]?
+    ) async throws -> AsyncThrowingStream<Generation, Error> {
+        try await model.perform { context in
+            guard let embedding = context.model.modules().compactMap({ $0 as? ProfileEmbedding }).first,
+                  first == (embedding.continuation == nil)
+            else { throw ProfilePrefill.invalidContinuation }
+            let session = try embedding.continuation ?? makeSession(target: context.model)
+            embedding.continuation = last ? nil : session
+            session.additionalContext = ["profileChunk": tokens]
+            session.components = last ? components : GenerationComponents()
+            session.tools = tools
+            session.generateParameters.maxTokens = last ? parameters.maxTokens : 0
+            return session.streamDetails(to: [Chat.Message.user("")])
+        }
+    }
+
+    private func accounted(
+        _ stream: AsyncThrowingStream<Generation, Error>, prefix: Int, seconds: Double, finalCount: Int
+    ) -> AsyncThrowingStream<Generation, Error> {
+        AsyncThrowingStream { continuation in
+            let task = Task {
+                do {
+                    for try await event in stream {
+                        try Task.checkCancellation()
+                        guard case let .info(info) = event else {
+                            continuation.yield(event)
+                            continue
+                        }
+                        guard info.promptTokenCount == finalCount, info.evictedTokenCount == 0 else {
+                            throw ProfilePrefill.invalidContinuation
+                        }
+                        continuation.yield(.info(info.including(prefix: prefix, seconds: seconds)))
+                    }
+                    continuation.finish()
+                } catch { continuation.finish(throwing: error) }
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
+    }
+}
+
+private extension GenerateCompletionInfo {
+    func including(prefix: Int, seconds: Double) -> GenerateCompletionInfo {
+        GenerateCompletionInfo(
+            promptTokenCount: promptTokenCount + prefix, cachedPromptTokenCount: cachedPromptTokenCount,
+            generationTokenCount: generationTokenCount, evictedTokenCount: evictedTokenCount,
+            reasoningTokenCount: reasoningTokenCount, answerTokenCount: answerTokenCount,
+            promptTime: promptTime + seconds, generationTime: generateTime, stopReason: stopReason,
+            proposedDraftTokens: proposedDraftTokens, acceptedDraftTokens: acceptedDraftTokens,
+            passthroughReason: passthroughReason, speculativeDecodingTelemetry: speculativeDecodingTelemetry,
+            rejectedToolCallCount: rejectedToolCallCount, recoveredToolCallCount: recoveredToolCallCount,
+            speculativeDecodingFallbackReason: speculativeDecodingFallbackReason
+        )
     }
 }

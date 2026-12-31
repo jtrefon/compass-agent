@@ -121,7 +121,7 @@ struct ResponseProfileTests {
         }
     }
 
-    private func load(speculative: Bool) async throws -> ModelContainer {
+    func load(speculative: Bool) async throws -> ModelContainer {
         let state = store.state()
         try #require(state.isInstalled)
         try await governor.authorizeLoad(weightsBytes: state.weightsBytes)
@@ -195,7 +195,7 @@ struct ResponseProfileTests {
         ]
     }
 
-    private func speculation(_ path: String, tokenizer: any MLXLMCommon.Tokenizer) async throws -> SpeculativeDecodingConfig {
+    func speculation(_ path: String, tokenizer: any MLXLMCommon.Tokenizer) async throws -> SpeculativeDecodingConfig {
         let directory = Self.build.deletingLastPathComponent().appendingPathComponent(path)
         let probe = SystemMemoryProbe().snapshot()
         try #require(probe.availableBytes > 500_000_000)

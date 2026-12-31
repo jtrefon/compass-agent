@@ -110,3 +110,34 @@ extension MLXLiveRuntimeTests {
         #expect(try grammar.commitToken(0).isTerminated)
     }
 }
+
+private struct RejectedTrial: MLXSessionGenerating {
+    func events(
+        _ request: sending MLXGenerationRequest, components: GenerationComponents
+    ) async throws -> AsyncThrowingStream<Generation, Error> {
+        throw ProfilePrefill.invalidContinuation
+    }
+
+    func completed(_ info: GenerateCompletionInfo) {
+        Issue.record("A rejected trial reported completion")
+    }
+}
+
+extension MLXLiveRuntimeTests {
+    // spec: SPEC-040-AC8
+    @Test func rejectedSessionCannotFallBack() async throws {
+        try await Device.withDefaultDevice(.cpu) {
+            let fixture = try ScriptedScenario(
+                transcript: Transcript([.user("test"), .assistant("fallback")]), configuration: ModelConfiguration(id: "test")
+            ) { size in Gemma3TextModel(.smallConfiguration(vocabularySize: size)) }
+            let model = LiveMLXLoadedModel(
+                container: ModelContainer(context: fixture.context), format: .qwen35, diagnostics: nil, session: RejectedTrial()
+            )
+            let request = MLXGenerationRequest(history: [], last: .user("test"), tools: nil, parameters: .init(maxTokens: 10))
+            let events = await model.stream(request, signal: AgentSignal())
+            await #expect(throws: ProfilePrefill.invalidContinuation) {
+                for try await _ in events { Issue.record("A failed trial emitted output") }
+            }
+        }
+    }
+}

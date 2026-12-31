@@ -35,12 +35,12 @@ private struct TrialSession: MLXSessionGenerating {
     let draft: SpeculativeDecodingConfig
     let evidence: TrialEvidence
 
-    nonisolated(nonsending) func events(
-        _ request: MLXGenerationRequest, components: GenerationComponents
+    func events(
+        _ request: sending MLXGenerationRequest, components: GenerationComponents
     ) async throws -> AsyncThrowingStream<Generation, Error> {
         evidence.start()
         let candidate = ProfileSession(model: model, parameters: request.parameters, draft: draft)
-        return try await candidate.stream(request.history + [request.last], components: components, tools: request.tools)
+        return try await candidate.live(request, components: components)
     }
 
     func completed(_ info: GenerateCompletionInfo) { evidence.record(info) }

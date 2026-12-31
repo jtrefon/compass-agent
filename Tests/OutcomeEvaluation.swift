@@ -88,14 +88,14 @@ private actor FixtureProvider: ModelProvider {
 }
 
 enum OutcomeEvaluation {
-    static func run(live: Bool) async throws -> OutcomeReport {
+    static func run(live: Bool, injected: MLXModelProvider? = nil) async throws -> OutcomeReport {
         let store = ModelStore()
         var revision = "scripted"
         var local: MLXModelProvider?
         if live {
             let data = try Data(contentsOf: store.directory.appendingPathComponent("model.safetensors"), options: .mappedIfSafe)
             revision = SHA256.hash(data: data).description
-            local = try MLXModelProvider(
+            local = try injected ?? MLXModelProvider(
                 engine: MLXChatEngine(modelDirectory: store.directory, spec: store.spec),
                 governor: ResourceGovernor(probe: SystemMemoryProbe()),
                 modelStore: store,

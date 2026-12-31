@@ -177,6 +177,7 @@ struct LiveMLXModelLoader: MLXModelLoading {
 /// Owns the loaded `ModelContainer`; builds a local `ChatSession` per request so no non-Sendable
 /// session state crosses actor boundaries.
 actor LiveMLXLoadedModel: MLXLoadedModel {
+    private let session: any MLXSessionGenerating?
     private let container: ModelContainer
 
     private let format: ModelToolFormat
@@ -186,7 +187,8 @@ actor LiveMLXLoadedModel: MLXLoadedModel {
 
     deinit { vocabulary?.cancel() }
 
-    init(container: ModelContainer, format: ModelToolFormat, diagnostics: Diagnostics?) {
+    init(container: ModelContainer, format: ModelToolFormat, diagnostics: Diagnostics?, session: any MLXSessionGenerating? = nil) {
+        self.session = session
         self.format = format
         self.diagnostics = diagnostics
         self.container = container
@@ -215,14 +217,13 @@ actor LiveMLXLoadedModel: MLXLoadedModel {
             continuation.finish(throwing: ModelProviderError.invalidToolCall(error.localizedDescription))
             return stream
         }
-        let session = ChatSession(
-            container,
-            history: request.history,
-            generateParameters: request.parameters,
-            components: components,
-            tools: request.tools
-        )
-        let generations = session.streamDetails(to: [request.last])
+        let generations: AsyncThrowingStream<Generation, Error>
+        do {
+            generations = try await events(request, components: components)
+        } catch {
+            continuation.finish(throwing: error)
+            return stream
+        }
         let task = Task {
             do {
                 for try await generation in generations {
@@ -233,6 +234,7 @@ actor LiveMLXLoadedModel: MLXLoadedModel {
                         return
                     }
                     if mask?.failed == true { throw ModelProviderError.invalidToolCall("Grammar rejected a token.") }
+                    if case let .info(info) = generation { session?.completed(info) }
                     continuation.yield(generation)
                     if vocabulary == nil { vocabulary = ToolGrammar.prepare(tokenizer) }
                 }
@@ -245,6 +247,17 @@ actor LiveMLXLoadedModel: MLXLoadedModel {
         }
         continuation.onTermination = { _ in task.cancel() }
         return stream
+    }
+
+    private func events(
+        _ request: sending MLXGenerationRequest, components: GenerationComponents
+    ) async throws -> AsyncThrowingStream<Generation, Error> {
+        if let session { return try await session.events(request, components: components) }
+        let standard = ChatSession(
+            container, history: request.history, generateParameters: request.parameters,
+            components: components, tools: request.tools
+        )
+        return standard.streamDetails(to: [request.last])
     }
 
     static func generationComponents(
