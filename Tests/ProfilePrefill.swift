@@ -135,20 +135,22 @@ final class ProfileDownProjection: QuantizedLinear {
         let output = super.callAsFunction(input)
         // Release intermediates layer by layer instead of queuing the entire prefill graph.
         if input.ndim == 3, input.dim(1) > 2 {
-            eval(output)
-            if let history { ProfilePrefill.compact(history) }
+            ProfilePrefill.finish(output, history: history)
         }
         return output
     }
 }
 
 extension ProfilePrefill {
-    static func compact(_ cache: MambaCache) {
-        guard let tail = cache[0], tail.ndim == 3, tail.dim(1) > 0 else { return }
+    static func finish(_ output: MLXArray, history: MambaCache?) {
+        guard let cache = history, let tail = cache[0], tail.ndim == 3, tail.dim(1) > 0 else {
+            eval(output)
+            return
+        }
         // A contiguous slice can still own the full convolution input. Gather the
         // live rows into fresh storage without converting their dtype.
         let copy = tail.take(MLXArray(0 ..< tail.dim(1)), axis: 1)
-        eval(copy)
+        eval(output, copy)
         cache[0] = copy
     }
 }
