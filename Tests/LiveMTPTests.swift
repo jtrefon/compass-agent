@@ -228,3 +228,30 @@ extension LiveMTPTests {
         #expect(answer.trimmingCharacters(in: .whitespacesAndNewlines) == "OK")
     }
 }
+
+/// Only the verifier sees this prefix. The head proposes freely against the pinned target.
+private struct ForcedPrefix: LogitProcessor {
+    let tokens: [Int]
+    private var index = 0
+
+    init(tokens: [Int]) { self.tokens = tokens }
+    mutating func prompt(_ prompt: MLXArray) { index = 0 }
+    func process(logits: MLXArray) -> MLXArray {
+        guard tokens.indices.contains(index) else { return logits }
+        let ids = MLXArray(0 ..< logits.dim(-1))
+        return MLX.where(ids .== tokens[index], Float(0), -Float.infinity)
+    }
+
+    mutating func didSample(token: MLXArray) { index += 1 }
+}
+
+extension TrialLoader {
+    func benchmarkEngine(_ store: ModelStore) -> MLXChatEngine {
+        let defaults = InferenceSettings.default(for: store.spec)
+        let settings = InferenceSettings(
+            maxTokens: defaults.maxTokens, maxKVSize: defaults.maxKVSize,
+            prefillStepSize: defaults.prefillStepSize, temperature: 0, topP: defaults.topP
+        )
+        return MLXChatEngine(modelDirectory: store.directory, spec: store.spec, settings: settings, loader: self)
+    }
+}

@@ -176,7 +176,7 @@ struct LocalBenchmarkTests {
         let engine: MLXChatEngine
         if let trial {
             let path = try String(contentsOf: Self.trialMarker, encoding: .utf8)
-            engine = try TrialLoader(path: path, evidence: trial).benchmarkEngine(store)
+            engine = TrialLoader(path: path, evidence: trial).benchmarkEngine(store)
         } else {
             engine = MLXChatEngine(modelDirectory: store.directory, spec: ModelCatalog.default)
         }
