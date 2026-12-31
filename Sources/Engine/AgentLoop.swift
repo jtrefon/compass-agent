@@ -195,6 +195,7 @@ actor AgentLoop {
             state.transcript[state.draftIndex] = state.draft
             await onUpdate(state.transcript)
         case let .toolCalls(calls):
+            if !calls.isEmpty, state.streamFirstDelta == nil { state.streamFirstDelta = Date() }
             state.draft.toolCalls.append(contentsOf: calls)
             state.transcript[state.draftIndex] = state.draft
             await onUpdate(state.transcript)
