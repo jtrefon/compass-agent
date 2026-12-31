@@ -1,10 +1,10 @@
 ---
 ID: SPEC-040
 Title: Multi-token prediction qualification
-Status: red
+Status: green
 Owner: "@jack"
 Created: 2026-12-27
-Verified: TBD
+Verified: 2026-12-31
 Target-Version: 0.5.0
 Priority: P1
 ADRs: ADR-004, ADR-010, ADR-013

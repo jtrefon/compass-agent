@@ -486,7 +486,7 @@ File: `specs/SPEC-039-local-vision-attachments.md`
 - SPEC-039-AC4 — Qualification
 - SPEC-039-AC5 — Select checkpoint components before reading weights
 
-### SPEC-040 — Multi-token prediction qualification (`red` · v0.5.0 · P1)
+### SPEC-040 — Multi-token prediction qualification (`green` · v0.5.0 · P1)
 File: `specs/SPEC-040-multi-token-prediction-qualification.md`
 - SPEC-040-AC1 — Compatibility
 - SPEC-040-AC2 — Correctness

@@ -37,7 +37,7 @@ ADRs: ADR-014
 ### SPEC-032-AC3 — Generation timing is recorded
 
 **Given** a streamed generation  
-**When** the provider emits its first text, reasoning or nonempty structured tool delta and when it completes  
+**When** the provider emits its first text, reasoning or nonempty structured tool delta and when it completes
 **Then** a trace event records time-to-first-token and total duration with the token counts.
 
 **Verified-By:** test

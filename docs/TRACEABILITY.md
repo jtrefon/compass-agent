@@ -174,14 +174,14 @@
 | SPEC-039 | v0.4.0 · P1 | SPEC-039-AC3 — Isolation | green | `Tests/VisionTests.swift::authorizeEachCapture` |
 | SPEC-039 | v0.4.0 · P1 | SPEC-039-AC4 — Qualification | green | `Tests/MLXProviderIntegrationTests.swift::realVision`<br>`Tests/VisionTests.swift::missingVision`<br>`Tests/VisionTests.swift::weightsIndex` |
 | SPEC-039 | v0.4.0 · P1 | SPEC-039-AC5 — Select checkpoint components before reading weights | green | `Tests/MLXChatEngineTests.swift::checkpointComponents` — Only text sessions exclude vision tensors before checkpoint reads |
-| SPEC-040 | v0.5.0 · P1 | SPEC-040-AC1 — Compatibility | red | `Tests/InferenceQualificationTests.swift::incompatible` |
-| SPEC-040 | v0.5.0 · P1 | SPEC-040-AC2 — Correctness | red | `Tests/InferenceQualificationTests.swift::quality`<br>`Tests/LiveMTPTests.swift::safety`<br>`Tests/LiveMTPTests.swift::forcedRejection` |
-| SPEC-040 | v0.5.0 · P1 | SPEC-040-AC3 — Performance | red | `Tests/InferenceQualificationTests.swift::throughput` |
-| SPEC-040 | v0.5.0 · P1 | SPEC-040-AC4 — Bounded speculative prefill | red | `Tests/ResponseProfileTests.swift::boundedPrefill` |
-| SPEC-040 | v0.5.0 · P1 | SPEC-040-AC5 — Observe prefill memory | red | `Tests/ResponseProfileTests.swift::peakBetweenEvents` |
-| SPEC-040 | v0.5.0 · P1 | SPEC-040-AC6 — Release temporary activations between layers | red | `Tests/ResponseProfileTests.swift::layerProjection` |
-| SPEC-040 | v0.5.0 · P1 | SPEC-040-AC7 — Compact convolution history | red | `Tests/MTPQualificationTests.swift::compactHistory` |
-| SPEC-040 | v0.5.0 · P1 | SPEC-040-AC8 — Live evidence | red | `Tests/GuidanceTests.swift::rejectedSessionCannotFallBack`<br>`Tests/LiveMTPTests.swift::outcomes`<br>`Tests/LiveMTPTests.swift::safety`<br>`Tests/MTPQualificationTests.swift::promptChunks`<br>`Tests/MTPQualificationTests.swift::telemetry`<br>`Tests/MTPQualificationTests.swift::liveTiming` |
+| SPEC-040 | v0.5.0 · P1 | SPEC-040-AC1 — Compatibility | green | `Tests/InferenceQualificationTests.swift::incompatible` |
+| SPEC-040 | v0.5.0 · P1 | SPEC-040-AC2 — Correctness | green | `Tests/InferenceQualificationTests.swift::quality`<br>`Tests/LiveMTPTests.swift::safety`<br>`Tests/LiveMTPTests.swift::forcedRejection` |
+| SPEC-040 | v0.5.0 · P1 | SPEC-040-AC3 — Performance | green | `Tests/InferenceQualificationTests.swift::throughput` |
+| SPEC-040 | v0.5.0 · P1 | SPEC-040-AC4 — Bounded speculative prefill | green | `Tests/ResponseProfileTests.swift::boundedPrefill` |
+| SPEC-040 | v0.5.0 · P1 | SPEC-040-AC5 — Observe prefill memory | green | `Tests/ResponseProfileTests.swift::peakBetweenEvents` |
+| SPEC-040 | v0.5.0 · P1 | SPEC-040-AC6 — Release temporary activations between layers | green | `Tests/ResponseProfileTests.swift::layerProjection` |
+| SPEC-040 | v0.5.0 · P1 | SPEC-040-AC7 — Compact convolution history | green | `Tests/MTPQualificationTests.swift::compactHistory` |
+| SPEC-040 | v0.5.0 · P1 | SPEC-040-AC8 — Live evidence | green | `Tests/GuidanceTests.swift::rejectedSessionCannotFallBack`<br>`Tests/LiveMTPTests.swift::outcomes`<br>`Tests/LiveMTPTests.swift::safety`<br>`Tests/MTPQualificationTests.swift::promptChunks`<br>`Tests/MTPQualificationTests.swift::telemetry`<br>`Tests/MTPQualificationTests.swift::liveTiming` |
 | SPEC-041 | v0.5.0 · P1 | SPEC-041-AC1 — Separate latency | green | `Tests/InferenceQualificationTests.swift::nearestRank`<br>`Tests/ResponseProfileTests.swift::paired` |
 | SPEC-041 | v0.5.0 · P1 | SPEC-041-AC2 — Thinking budgets | green | `Tests/InferenceQualificationTests.swift::starvation`<br>`Tests/ResponseProfileTests.swift::paired` |
 | SPEC-041 | v0.5.0 · P1 | SPEC-041-AC3 — Cache isolation | green | `Tests/InferenceQualificationTests.swift::cacheScope`<br>`Tests/ResponseProfileTests.swift::paired` |

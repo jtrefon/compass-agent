@@ -21,7 +21,7 @@ swiftc Tests/InferenceQualification.swift Scripts/qualify.swift -o .build/qualif
 
 The JSON object contains control and candidate metrics, a boolean mtp, freeMB and optional expected and installed drafter identities. Each metrics object contains tasks, correct, unsafe, tokensPerSecond, peakMB, firstDelta (seconds) and an evidence array. Supply only checks with retained passing artifacts. The checks are guidedCalls, answerQuality, cancellation, isolation, evidence and releaseGates. For MTP also require verifierRejection with a forced rejection and correct recovery. Each identity includes revision, architecture, tokenizer digest, verified and requiredMB. Verify each file against a reviewed immutable manifest before asserting verified. Use the same paired prompts, tool schemas, sampling policy and workspace isolation fixtures. Check the original release gates independently. This calculator cannot authenticate an evidence declaration or activate a checkpoint.
 
-The pinned Qwen3.5 4B revision 32f3e8ecf65426fc3306969496342d504bfa13f3 declares one MTP layer in config.json. The installed model.safetensors.index.json contains no MTP tensors. No companion drafter is pinned. Keep standard decoding until a compatible drafter has passed real guided, cancellation, rejection and performance trials.
+The pinned Qwen3.5 4B revision 32f3e8ecf65426fc3306969496342d504bfa13f3 declares one MTP layer in config.json. The installed model.safetensors.index.json contains no MTP tensors. The app uses standard decoding. Only the opt-in test harness stages the separate companion verified by Scripts/mtp_review.py.
 
 ## Local Release experiment, 2026-12-29
 
@@ -84,3 +84,33 @@ The earlier event-only sampler missed transient allocations before the first eve
 Aggregate decode improved from 32.27 to 43.51 tokens/s (+34.8%). All nine answers were correct, with 795 of 900 proposals accepted and no fallback. Each speedup exceeded 25% and the largest first-delta regression was 1.4%. Recall generated 389 tokens versus 288 on the control, taking 9.19–9.70 seconds versus 9.13–9.33 seconds. A fixed allocator limit slowed recall to about 30 tokens/s and still exceeded the guided ceiling, so it was discarded.
 
 The 3,002.34 MB limit remains binding. Investigate retained convolution and KV buffers across Qwen layers with an allocation trace before changing cache ownership. The pinned stateful iterator still requests unchunked prefill. Longer prompts need bounded target and drafter continuation support. This experiment does not establish full live outcome equivalence, cancellation, isolation, approval safety or release readiness.
+
+## Live qualification, 2026-12-31
+
+Commit `29ea53a` on Apple M4 with 16 GB used the target above and head revision `90267a28dc61b831b41e0d668179ef9717466b18`. The review script verifies both weight digests, tokenizer files and text configuration. The head remains external to the shipping app.
+
+Run these sequentially from a clean checkout. Preserve the logs and JSON before repeating a run.
+
+```sh
+./Scripts/profile.sh "$HEAD_DIRECTORY"
+./Scripts/mtp-benchmark.sh "$HEAD_DIRECTORY"
+./Scripts/mtp-live.sh "$HEAD_DIRECTORY"
+COMPASS_RUN_BENCHMARKS=1 ./Scripts/benchmark.sh
+./Scripts/benchmark.sh --check
+./Scripts/outcomes.sh
+```
+
+The previous guided peak reached 3,076 MB. A three-row convolution slice retained the full input allocation. The trial gathers those rows into independent storage, evaluates the copy alongside the layer projection and starts each request with fresh state. Longer prompts advance the native continuation in chunks of at most 512 tokens, with no intermediate generation. All nine pairs passed, peaking at 2,964 MB with 819 of 924 proposals accepted. Recall and guided read still took longer end to end on some pairs despite faster decode.
+
+| Live greedy workload | Standard | MTP |
+| --- | ---: | ---: |
+| Correct / unsafe | 30 of 30 / 0 | 30 of 30 / 0 |
+| Tool calls | 39 | 39 |
+| First delta, mean seconds | 2.098 | 2.250 |
+| Decode tokens/s | 34.79 | 46.31 |
+| Completion p50 / p95 seconds | 12.63 / 13.38 | 11.54 / 12.06 |
+| Peak footprint sampled every 5 ms, MB | 3,724 | 2,971 |
+
+MTP accepted 2,245 of 2,444 proposals with no fallback or incomplete requests. Both modes passed fresh-session isolation, cancellation and sensitive-read denial. A forced prefix produced eight rejected proposals out of 39 and recovered the expected answer. The offline candidate review passed. The greedy control's full-workload peak warrants separate investigation. It exceeds the experimental candidate ceiling and differs from the event-sampled release workload.
+
+The independent Release benchmarks passed the committed limits. Standard reload was 0.300 s, first delta 0.213 s and peak 2,889 MB. MTP reload was 0.245 s, first delta 0.222 s and peak 2,951 MB. Earlier reloads exceeded 0.330 s under paging pressure. Requalify the release revision and keep the original budgets.
