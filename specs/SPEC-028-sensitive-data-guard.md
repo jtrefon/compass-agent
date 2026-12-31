@@ -54,7 +54,7 @@ Public testing of local coding agents found three recurring privacy failures: ag
 
 **Given** any tool execution or app termination  
 **When** the command or session ends  
-**Then** no child processes or helper daemons remain running, verified by a process-table assertion after each test.
+**Then** no child processes or helper daemons remain running, verified by a process-table assertion after each test. Concurrent short searches must observe each helper exit without blocking a cooperative executor thread.
 
 **Verified-By:** test
 

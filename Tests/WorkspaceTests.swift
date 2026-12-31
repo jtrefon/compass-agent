@@ -271,3 +271,28 @@ extension WorkspaceTests {
         #expect(await !ApprovalController().authorize(request))
     }
 }
+
+extension WorkspaceTests {
+    // spec: SPEC-028-AC5
+    @Test(.timeLimit(.minutes(1)))
+    func concurrentHelperExits() async throws {
+        try put("one", "needle")
+        let children = Mutex<[Int32]>([])
+        let search = SearchFilesTool(workspaceRoot: root) { pid in children.withLock { $0.append(pid) } }
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            for index in 0 ..< 8 {
+                group.addTask {
+                    let matched = index.isMultiple(of: 2)
+                    let arguments = ["pattern": JSONValue.string(matched ? "needle" : "missing")]
+                    let result = try await search.run(arguments: arguments, signal: AgentSignal())
+                    #expect(!result.isError)
+                    #expect(result.content.contains("needle") == matched)
+                }
+            }
+            try await group.waitForAll()
+        }
+        let pids = children.withLock { $0 }
+        #expect(pids.count == 8)
+        for pid in pids { #expect(pid > 0 && kill(pid, 0) == -1) }
+    }
+}

@@ -126,7 +126,7 @@
 | SPEC-028 | v0.3.0 · P0 | SPEC-028-AC2 — Enforce the sandbox on the read-only search helper | green | `Tests/WorkspaceTests.swift::hiddenMatches` |
 | SPEC-028 | v0.3.0 · P0 | SPEC-028-AC3 — Zero outbound network with the local provider | green | `Tests/WorkspaceTests.swift::localSession` |
 | SPEC-028 | v0.3.0 · P0 | SPEC-028-AC4 — No silent cloud fallback | green | `Tests/MLXModelProviderTests.swift::refusesMissingModel` — refuses to stream when the model is not installed |
-| SPEC-028 | v0.3.0 · P0 | SPEC-028-AC5 — No leftover background processes | green | `Tests/WorkspaceTests.swift::childExit`<br>`Tests/WorkspaceTests.swift::cancelStartedSearch` |
+| SPEC-028 | v0.3.0 · P0 | SPEC-028-AC5 — No leftover background processes | green | `Tests/WorkspaceTests.swift::childExit`<br>`Tests/WorkspaceTests.swift::cancelStartedSearch`<br>`Tests/WorkspaceTests.swift::concurrentHelperExits` |
 | SPEC-029 | v0.4.0 · P0 | SPEC-029-AC1 — The ledger tracks the working set explicitly | green | `Tests/ContextTests.swift::cachedReads`<br>`Tests/ContextTests.swift::evidenceJournal`<br>`Tests/ContextTests.swift::searchEvidence` |
 | SPEC-029 | v0.4.0 · P0 | SPEC-029-AC2 — Redundant re-reads are detected and short-circuited | green | `Tests/ContextTests.swift::cachedReads` |
 | SPEC-029 | v0.4.0 · P0 | SPEC-029-AC3 — Compaction preserves rules and ledger facts | green | `Tests/ContextTests.swift::compact` |
@@ -214,4 +214,4 @@
 | SPEC-050 | v0.5.1 · P0 | SPEC-050-AC2 — Response | draft | **MISSING** |
 | SPEC-050 | v0.5.1 · P0 | SPEC-050-AC3 — Safety | draft | **MISSING** |
 
-Specs: 50 · Acceptance criteria: 209 · Tagged tests: 187
+Specs: 50 · Acceptance criteria: 209 · Tagged tests: 188
