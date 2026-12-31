@@ -6,6 +6,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-31
+
 ### Added
 
 - Dictate on device into an editable draft with ⌥⌘D. Opt into spoken replies separately. Audio stops on cancellation, approval or app deactivation.
