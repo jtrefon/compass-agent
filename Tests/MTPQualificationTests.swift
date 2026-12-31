@@ -16,7 +16,9 @@ struct MTPQualificationTests {
             cache[0] = tail
             cache[1] = full
             let offset = cache.offset
-            ProfilePrefill.compact(cache)
+            let output = full + 1
+            ProfilePrefill.finish(output, history: cache)
+            #expect(output.asArray(Int.self) == Array(1 ... 1024))
             let copy = try #require(cache[0])
             #expect(copy !== tail)
             #expect(copy.shape == tail.shape)
