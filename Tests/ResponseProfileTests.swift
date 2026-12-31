@@ -6,7 +6,7 @@ import MLXLMCommon
 import MLXNN
 import Testing
 
-private struct TargetTokenizer: TokenizerLoader {
+struct TargetTokenizer: TokenizerLoader {
     let tokenizer: any MLXLMCommon.Tokenizer
 
     func load(from directory: URL) async throws -> any MLXLMCommon.Tokenizer {
@@ -121,12 +121,12 @@ struct ResponseProfileTests {
         }
     }
 
-    func load(speculative: Bool) async throws -> ModelContainer {
+    func load(speculative: Bool, prepared: SwiftTransformersTokenizerLoader? = nil) async throws -> ModelContainer {
         let state = store.state()
         try #require(state.isInstalled)
         try await governor.authorizeLoad(weightsBytes: state.weightsBytes)
         Memory.cacheLimit = min(Memory.cacheLimit, 64 * 1024 * 1024)
-        let loader = SwiftTransformersTokenizerLoader(directory: store.directory)
+        let loader = prepared ?? SwiftTransformersTokenizerLoader(directory: store.directory)
         let config = LiveMLXModelLoader().configuration(from: store.directory, vision: false)
         var context = try await LLMModelFactory.shared._load(configuration: config, tokenizerLoader: loader)
         if speculative {
@@ -195,13 +195,12 @@ struct ResponseProfileTests {
         ]
     }
 
-    func speculation(_ path: String, tokenizer: any MLXLMCommon.Tokenizer) async throws -> SpeculativeDecodingConfig {
+    func speculation(_ path: String, loader: any TokenizerLoader) async throws -> SpeculativeDecodingConfig {
         let directory = Self.build.deletingLastPathComponent().appendingPathComponent(path)
         let probe = SystemMemoryProbe().snapshot()
         try #require(probe.availableBytes > 500_000_000)
         try await governor.authorizeLoad(weightsBytes: store.state().weightsBytes + 86_701_040)
         await Qwen35TextMTPRegistration.register()
-        let loader = TargetTokenizer(tokenizer: tokenizer)
         let draft = try await MTPDrafterModelFactory.shared.loadContainer(from: directory, using: loader)
         return try SpeculativeDecodingConfig(mtpDrafter: draft, blockSize: 2)
     }
@@ -230,7 +229,7 @@ struct ResponseProfileTests {
             if let mask = fixture.constraint {
                 components = components.appendingLogitProcessor { mask.copy() }
             }
-            let draft = mode == "mtp" ? try await speculation(path, tokenizer: tokenizer) : nil
+            let draft = mode == "mtp" ? try await speculation(path, loader: TargetTokenizer(tokenizer: tokenizer)) : nil
             if draft != nil { try await ProfilePrefill.configure(model, speculative: true) }
             let session = mode == "reuse" ? await seed.fork(history: history) : ChatSession(
                 model,

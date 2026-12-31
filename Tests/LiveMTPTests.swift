@@ -1,6 +1,7 @@
 @testable import CompassAgent
 import Foundation
 import MLX
+@preconcurrency import MLXLLM
 import MLXLMCommon
 import Synchronization
 import Testing
@@ -53,9 +54,16 @@ struct TrialLoader: MLXModelLoading {
     func loadModel(from directory: URL, vision: Bool) async throws -> any MLXLoadedModel {
         guard !vision, directory == ModelStore().directory else { throw ProfilePrefill.incompatibleModel }
         let profile = ResponseProfileTests()
-        let model = try await profile.load(speculative: true)
+        let store = ModelStore()
+        let governor = ResourceGovernor(probe: SystemMemoryProbe())
+        try await governor.authorizeLoad(weightsBytes: store.state().weightsBytes + 86_701_040)
+        let loader = SwiftTransformersTokenizerLoader(directory: directory)
+        defer { loader.preparation.cancel() }
         Memory.cacheLimit = min(Memory.cacheLimit, 16 * 1024 * 1024)
-        let draft = try await profile.speculation(path, tokenizer: model.tokenizer)
+        await Qwen35TextMTPRegistration.register()
+        async let head = profile.speculation(path, loader: loader)
+        let model = try await profile.load(speculative: true, prepared: loader)
+        let draft = try await head
         try await ProfilePrefill.configure(model, speculative: true)
         let session = TrialSession(model: model, draft: draft, evidence: evidence)
         return LiveMLXLoadedModel(container: model, format: .qwen35, diagnostics: nil, session: session)
@@ -199,7 +207,7 @@ extension LiveMTPTests {
         let profile = ResponseProfileTests()
         let model = try await profile.load(speculative: true)
         let tokenizer = await model.tokenizer
-        let draft = try await profile.speculation(path, tokenizer: tokenizer)
+        let draft = try await profile.speculation(path, loader: TargetTokenizer(tokenizer: tokenizer))
         try await ProfilePrefill.configure(model, speculative: true)
         let candidate = ProfileSession(model: model, parameters: .init(maxTokens: 512, temperature: 0), draft: draft)
         let prefix = tokenizer.encode(text: "Consider the unusual word zebra. ", addSpecialTokens: false)

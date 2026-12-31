@@ -66,12 +66,13 @@ extension ProfilePrefill {
     static func configure(_ model: ModelContainer, speculative: Bool) async throws {
         let key = "language_model.model.embed_tokens"
         await model.update { context in
-            guard let embedding = context.model.namedModules().first(where: { $0.0 == key })?.1 as? QuantizedEmbedding
+            let modules = context.model.namedModules()
+            guard let embedding = modules.first(where: { $0.0 == key })?.1 as? QuantizedEmbedding
             else { return }
             let original = (embedding as? ProfileEmbedding)?.original ?? embedding
             let replacement = speculative ? ProfileEmbedding(original) : original
             var updates: [(String, Module)] = [(key, replacement)]
-            for (name, module) in context.model.namedModules() where name.hasSuffix(".mlp.down_proj") {
+            for (name, module) in modules where name.hasSuffix(".mlp.down_proj") {
                 guard let linear = module as? QuantizedLinear else { return }
                 let base = (linear as? ProfileDownProjection)?.original ?? linear
                 updates.append((name, speculative ? ProfileDownProjection(base) : base))
