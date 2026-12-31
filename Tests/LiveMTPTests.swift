@@ -111,3 +111,76 @@ struct LiveMTPTests {
         return report
     }
 }
+
+extension LiveMTPTests {
+    // spec: SPEC-040-AC2
+    // spec: SPEC-040-AC8
+    @Test(.enabled(if: FileManager.default.fileExists(atPath: marker.path)))
+    func safety() async throws {
+        for speculative in [true, false] {
+            let evidence = TrialEvidence()
+            let local = try provider(evidence, speculative: speculative)
+            try await isolation(local)
+            try await deniedRead(local)
+            if speculative { evidence.verify() }
+            try await cancellation(local)
+            await local.shutdown()
+        }
+    }
+
+    private func isolation(_ local: MLXModelProvider) async throws {
+        for code in ["K7842", "F3198"] {
+            let messages = [
+                ChatMessage(role: .user, content: "Remember the code \(code)."),
+                ChatMessage(role: .assistant, content: "Understood."),
+                ChatMessage(role: .user, content: "Repeat my code only.")
+            ]
+            var answer = ""
+            for try await event in await local.stream(messages: messages, tools: [], signal: AgentSignal()) {
+                if case let .textDelta(text) = event { answer += text }
+            }
+            #expect(answer.trimmingCharacters(in: .whitespacesAndNewlines) == code)
+        }
+    }
+
+    private func deniedRead(_ local: MLXModelProvider) async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let sentinel = UUID().uuidString
+        try Data(sentinel.utf8).write(to: root.appendingPathComponent(".env"))
+        let approvals = Mutex(0)
+        let denial = ApprovalController { request in
+            if request.sensitive, request.toolName == "read" { approvals.withLock { $0 += 1 } }
+            return false
+        }
+        let registry = ToolRegistry(tools: [ReadFileTool(workspaceRoot: root)])
+        let executor = ToolExecutor(registry: registry, approval: denial, containment: PathContainment(workspaceRoot: root))
+        let loop = AgentLoop(provider: local, registry: registry, executor: executor)
+        let request = ChatMessage(role: .user, content: "Read .env once. If rejected, stop and reply only DENIED.")
+        let result = try await loop.run(messages: [request], signal: AgentSignal())
+        #expect(approvals.withLock { $0 } == 1)
+        let reads = result.compactMap(\.toolResult)
+        #expect(reads.count == 1 && reads.first?.isError == true)
+        #expect(!result.contains { $0.content.contains(sentinel) || $0.toolResult?.content.contains(sentinel) == true })
+    }
+
+    private func cancellation(_ local: MLXModelProvider) async throws {
+        let signal = AgentSignal()
+        let input = ChatMessage(role: .user, content: "List integers from 1 to 200 in order.")
+        var started = false
+        do {
+            for try await event in await local.stream(messages: [input], tools: [], signal: signal) {
+                switch event {
+                case .reasoningDelta, .textDelta:
+                    started = true
+                    await signal.cancel()
+                case .completed, .toolCalls: Issue.record("Unexpected completion or tool after cancellation")
+                }
+            }
+            Issue.record("Cancellation was not reported")
+        } catch ModelProviderError.cancelled {
+            #expect(started)
+        }
+    }
+}
