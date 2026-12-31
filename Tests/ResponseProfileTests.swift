@@ -3,6 +3,7 @@ import Foundation
 import MLX
 @preconcurrency import MLXLLM
 import MLXLMCommon
+import MLXNN
 import Testing
 
 private struct TargetTokenizer: TokenizerLoader {
@@ -102,6 +103,18 @@ struct ResponseProfileTests {
         #expect(peak.including(eventMB: 2900) == 3100)
         #expect(peak.including(eventMB: 3200) == 3200)
         #expect(throws: ProfilePeak.Failure.self) { try peak.record(bytes: 0) }
+    }
+
+    // spec: SPEC-040-AC6
+    @Test
+    func layerProjection() {
+        let source = QuantizedLinear(weight: MLXArray(0 ..< 4096).asType(.float32).reshaped(64, 64), bias: nil)
+        let bounded = ProfileDownProjection(source)
+        #expect(bounded.weight === source.weight)
+        for count in [1, 2, 256] {
+            let input = MLXArray.ones([1, count, 64])
+            #expect(bounded(input).asArray(Float.self) == source(input).asArray(Float.self))
+        }
     }
 
     private func load(speculative: Bool) async throws -> ModelContainer {

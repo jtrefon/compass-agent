@@ -54,6 +54,14 @@ ADRs: ADR-004, ADR-010, ADR-013
 
 **Verified-By:** test
 
+### SPEC-040-AC6 — Release temporary activations between layers
+
+**Given** a long speculative prefill on the pinned Qwen target
+**When** the feed-forward layer projects back to the hidden dimension
+**Then** materialize the result before continuing, preserve the original quantized arrays and produce identical values for prompt and verification blocks.
+
+**Verified-By:** test
+
 ## Out of scope
 
 Autonomous capture, computer control and cloud fallback.
