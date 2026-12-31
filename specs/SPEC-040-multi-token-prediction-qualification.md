@@ -42,7 +42,7 @@ ADRs: ADR-004, ADR-010, ADR-013
 
 **Given** a text prompt or a tool continuation in the paired profiler
 **When** the stateful target prepares the prompt
-**Then** process each position once in order, keep all hidden rows for the drafter, bound target chunks to 512 positions and project only the final position for long prompts. Propagate cancellation between chunks and refuse unsupported lengths without truncation.
+**Then** process each position once in order, keep all hidden rows for the drafter, limit paired prefill to 512 positions and project only the final position for long prompts. Preserve both verification rows and check cancellation before prefill and refuse unsupported lengths without truncation.
 
 **Verified-By:** test
 
