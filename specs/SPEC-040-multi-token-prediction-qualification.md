@@ -62,6 +62,22 @@ ADRs: ADR-004, ADR-010, ADR-013
 
 **Verified-By:** test
 
+### SPEC-040-AC7 — Compact convolution history
+
+**Given** a fresh Qwen cache for a speculative request
+**When** a layer finishes prefill
+**Then** retain independent storage for the convolution tail without changing its shape, dtype, values, recurrent state or position. Never share that cache across requests.
+
+**Verified-By:** test
+
+### SPEC-040-AC8 — Live evidence
+
+**Given** a verified head and the installed target
+**When** running the live qualification suite
+**Then** compare all 30 outcomes against standard decoding through the same provider and tool executor. Require proposal telemetry on completed speculative requests, no fallback, verifier rejection, isolation, cancellation and denial of sensitive reads. Fail on missing evidence or truncated prompts.
+
+**Verified-By:** test
+
 ## Out of scope
 
 Autonomous capture, computer control and cloud fallback.

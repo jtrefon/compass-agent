@@ -1,0 +1,42 @@
+@testable import CompassAgent
+import Foundation
+import MLX
+import MLXLMCommon
+import Testing
+
+@Suite(.serialized)
+struct MTPQualificationTests {
+    // spec: SPEC-040-AC7
+    @Test
+    func compactHistory() throws {
+        try Device.withDefaultDevice(.cpu) {
+            let cache = MambaCache()
+            let full = MLXArray(0 ..< 1024).reshaped(1, 256, 4)
+            let tail = full[0..., (-3)..., 0...]
+            cache[0] = tail
+            cache[1] = full
+            let offset = cache.offset
+            ProfilePrefill.compact(cache)
+            let copy = try #require(cache[0])
+            #expect(copy !== tail)
+            #expect(copy.shape == tail.shape)
+            #expect(copy.dtype == tail.dtype)
+            #expect(copy.asArray(Int.self) == tail.asArray(Int.self))
+            #expect(cache[1] === full)
+            #expect(cache.offset == offset)
+        }
+    }
+
+    // spec: SPEC-040-AC8
+    @Test
+    func telemetry() {
+        var evidence = MTPProof()
+        #expect(!evidence.complete)
+        evidence.record(proposals: 5, accepted: 5, fallback: false)
+        #expect(!evidence.complete)
+        evidence.record(proposals: 4, accepted: 3, fallback: false)
+        #expect(evidence.complete)
+        evidence.record(proposals: nil, accepted: nil, fallback: true)
+        #expect(!evidence.complete)
+    }
+}
