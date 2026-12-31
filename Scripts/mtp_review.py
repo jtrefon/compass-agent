@@ -2,8 +2,6 @@
 import hashlib
 import json
 import math
-import mmap
-import os
 from pathlib import Path
 import shutil
 import sys
@@ -17,14 +15,7 @@ SETTINGS = "e98f1901ac6f0adff67b1d540bfa0c36ac1a0cf59eb72ed78146ef89aafa1182"
 
 def verify(path, expected):
     with path.open("rb") as stream:
-        digest = hashlib.sha256()
-        size = os.fstat(stream.fileno()).st_size
-        window = 8 * 1024 * 1024
-        for offset in range(0, size, window):
-            with mmap.mmap(stream.fileno(), min(window, size - offset),
-                           access=mmap.ACCESS_READ, offset=offset) as block:
-                digest.update(block)
-        if os.fstat(stream.fileno()).st_size != size or digest.hexdigest() != expected:
+        if hashlib.file_digest(stream, "sha256").hexdigest() != expected:
             raise ValueError(f"Digest mismatch for {path.name}")
 
 
