@@ -44,7 +44,7 @@ private final class ProfileEmbedding: QuantizedEmbedding {
     override func asLinear(_ input: MLXArray) -> MLXArray {
         let projection = ProfilePrefill.projectionInput(input)
         // Finish the prompt graph before the drafter allocates its private cache.
-        if projection.dim(-2) != input.dim(-2) {
+        if input.ndim == 3, projection.dim(1) != input.dim(1) {
             eval(input)
             Memory.clearCache()
         }
@@ -60,10 +60,20 @@ extension ProfilePrefill {
             else { return }
             let original = (embedding as? ProfileEmbedding)?.original ?? embedding
             let replacement = speculative ? ProfileEmbedding(original) : original
-            context.model.update(modules: ModuleChildren.unflattened([(key, replacement)]))
+            var updates: [(String, Module)] = [(key, replacement)]
+            for (name, module) in context.model.namedModules() where name.hasSuffix(".mlp.down_proj") {
+                guard let linear = module as? QuantizedLinear else { return }
+                let base = (linear as? ProfileDownProjection)?.original ?? linear
+                updates.append((name, speculative ? ProfileDownProjection(base) : base))
+            }
+            guard updates.count > 1 else { return }
+            _ = try? context.model.update(modules: ModuleChildren.unflattened(updates), verify: .noUnusedKeys)
         }
         let installed = await model.perform { context in
-            context.model.namedModules().contains { name, module in
+            let modules = context.model.namedModules()
+            let projections = modules.filter { $0.0.hasSuffix(".mlp.down_proj") }
+            guard !projections.isEmpty, projections.allSatisfy({ ($0.1 is ProfileDownProjection) == speculative }) else { return false }
+            return modules.contains { name, module in
                 name == key && module is QuantizedEmbedding && (module is ProfileEmbedding) == speculative
             }
         }
@@ -95,5 +105,24 @@ struct ProfilePeak {
             } while !Task.isCancelled
             return peak
         }
+    }
+}
+
+final class ProfileDownProjection: QuantizedLinear {
+    let original: QuantizedLinear
+
+    init(_ source: QuantizedLinear) {
+        original = source
+        super.init(
+            weight: source.weight, bias: source.bias, scales: source.scales, biases: source.biases,
+            groupSize: source.groupSize, bits: source.bits, mode: source.mode, globalScale: source.globalScale
+        )
+    }
+
+    override func callAsFunction(_ input: MLXArray) -> MLXArray {
+        let output = super.callAsFunction(input)
+        // Release intermediates layer by layer instead of queuing the entire prefill graph.
+        if input.ndim == 3, input.dim(1) > 2 { eval(output) }
+        return output
     }
 }

@@ -66,3 +66,21 @@ Three paired passes used greedy decoding, block size two, identical prompts and 
 Aggregate decode rose from 32.62 to 42.31 tokens/s. One recall pair gained only 22.8%, below 25%. All guided pairs exceeded the absolute 3,002.34 MB ceiling, even though incremental memory stayed below 500 MB. The extra generated reasoning on recall also meant faster decode did not consistently produce a faster answer. Keep the existing gates.
 
 In mlx-swift-lm 3.33.0, MTPSpeculativeTokenIterator.prepare requests unchunked prefill for a stateful head. The Qwen target projects every prompt position when emitting drafter state. This is a plausible contributor to the guided peak. A future candidate must preserve bounded 512-token prefill and return only necessary logits while retaining the drafter's hidden rows. Recheck actual peak memory, long prompts and output equivalence before considering promotion.
+
+## Bounded prefill experiment, 2026-12-31
+
+**Keep 0.5.0 on hold.** The pinned 4-bit head meets the paired speed and first-delta requirements. It still fails the absolute process footprint limit in all three guided trials. No production decoding behavior changed.
+
+Run `./Scripts/profile.sh .build/mtp-head` with the same four verified files described above. The test target uses the text-only loader from SPEC-039. The paired experiment rejects inputs outside 1–512 tokens instead of silently truncating them. Only speculative trials install the temporary Qwen projections. They share the original quantized arrays, evaluate feed-forward results layer by layer for prompts longer than two tokens, and project just the last hidden row for prompts over 128 tokens. Both verifier rows and the drafter's full hidden input remain available. The profiler restores and checks the standard modules between trials.
+
+The earlier event-only sampler missed transient allocations before the first event. A run that appeared to pass at 2,998.7 MB did not establish peak safety. The profiler now also samples physical footprint every 5 ms through prefill and generation and uses the larger measurement. Sampling can still miss shorter spikes. With this measurement, the projection change alone reached 3,650.8 MB. Evaluating intermediate results per layer brought the highest speculative sample down to 3,076.2 MB. Standard decoding also showed a transient peak of 3,577.1 MB in this paired harness. The separate release benchmark uses its own unchanged workload.
+
+| Trial | Standard tokens/s | MTP tokens/s | MTP peak MB |
+| --- | --- | --- | --- |
+| Short | 32.34 / 32.82 / 32.12 | 46.82 / 48.90 / 48.17 | 2900.6 / 2938.6 / 2941.8 |
+| Recall | 32.22 / 32.42 / 31.71 | 41.88 / 43.33 / 41.07 | 2917.8 / 2952.9 / 2956.4 |
+| Guided read | 33.06 / 32.99 / 31.95 | 45.90 / 45.29 / 47.79 | 3041.1 / 3076.2 / 3046.2 |
+
+Aggregate decode improved from 32.27 to 43.51 tokens/s (+34.8%). All nine answers were correct, with 795 of 900 proposals accepted and no fallback. Each speedup exceeded 25% and the largest first-delta regression was 1.4%. Recall generated 389 tokens versus 288 on the control, taking 9.19–9.70 seconds versus 9.13–9.33 seconds. A fixed allocator limit slowed recall to about 30 tokens/s and still exceeded the guided ceiling, so it was discarded.
+
+The 3,002.34 MB limit remains binding. Investigate retained convolution and KV buffers across Qwen layers with an allocation trace before changing cache ownership. The pinned stateful iterator still requests unchunked prefill. Longer prompts need bounded target and drafter continuation support. This experiment does not establish full live outcome equivalence, cancellation, isolation, approval safety or release readiness.
