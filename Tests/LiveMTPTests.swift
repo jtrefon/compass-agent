@@ -239,7 +239,7 @@ private struct ForcedPrefix: LogitProcessor {
     func process(logits: MLXArray) -> MLXArray {
         guard tokens.indices.contains(index) else { return logits }
         let ids = MLXArray(0 ..< logits.dim(-1))
-        return MLX.where(ids .== tokens[index], Float(0), -Float.infinity)
+        return MLX.where(ids .== tokens[index], logits, -Float.infinity)
     }
 
     mutating func didSample(token: MLXArray) { index += 1 }
