@@ -51,4 +51,18 @@ struct MTPQualificationTests {
         evidence.record(proposals: nil, accepted: nil, fallback: true)
         #expect(!evidence.complete)
     }
+
+    // spec: SPEC-040-AC8
+    @Test
+    func liveTiming() throws {
+        var timing = LiveTiming()
+        #expect(!timing.complete)
+        try timing.record("ttftMs=100 durationMs=1100 tokens=800/44")
+        try timing.record("ttftMs=300 durationMs=2300 tokens=700/82")
+        #expect(timing.complete)
+        #expect(timing.rate == 42)
+        #expect(timing.first == 200)
+        #expect(throws: LiveTiming.Failure.self) { try timing.record("ttftMs=-1 durationMs=0 tokens=0/0") }
+        #expect(throws: LiveTiming.Failure.self) { try timing.record("missing") }
+    }
 }
