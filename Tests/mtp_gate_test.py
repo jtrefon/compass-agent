@@ -75,5 +75,23 @@ def norm_convention():
 
 if __name__ == "__main__":
     check()
+    import hashlib
+    import runpy
+    verify = runpy.run_path("Scripts/mtp_review.py")["verify"]
+    with tempfile.TemporaryDirectory() as root:
+        path = Path(root) / "weights"
+        payload = bytes(8 * 1024 * 1024) + b"x"
+        path.write_bytes(payload)
+        digest = hashlib.sha256(payload).hexdigest()
+        verify(path, digest)
+        with path.open("r+b") as stream:
+            stream.seek(-1, 2)
+            stream.write(b"y")
+        try:
+            verify(path, digest)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("Corrupt final weight byte accepted")
     rejection_checks()
     norm_convention()
