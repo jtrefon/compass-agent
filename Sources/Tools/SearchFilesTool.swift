@@ -40,17 +40,30 @@ struct SearchFilesTool: Tool {
         process.arguments = flags + ["--", pattern, "."]
         let output = Pipe()
         process.standardOutput = output
+        let (exits, completion) = AsyncStream<Int32>.makeStream()
+        process.terminationHandler = { child in
+            completion.yield(child.terminationStatus)
+            completion.finish()
+        }
         try process.run()
+        // The waiter must survive cancellation of the calling search until the child exits.
+        let status = Task { await exits.first { _ in true } }
         await started(process.processIdentifier)
-        return try await collect(process, output.fileHandleForReading, signal)
+        let pipe = output.fileHandleForReading
+        defer { try? pipe.close() }
+        do {
+            let result = try await collect(pipe, signal, status)
+            if process.isRunning { process.terminate() }
+            _ = await status.value
+            return result
+        } catch {
+            if process.isRunning { process.terminate() }
+            _ = await status.value
+            throw error
+        }
     }
 
-    private func collect(_ process: Process, _ pipe: FileHandle, _ signal: AgentSignal) async throws -> ToolResultPayload {
-        defer {
-            if process.isRunning { process.terminate() }
-            process.waitUntilExit()
-            try? pipe.close()
-        }
+    private func collect(_ pipe: FileHandle, _ signal: AgentSignal, _ status: Task<Int32?, Never>) async throws -> ToolResultPayload {
         var bytes = Data()
         var lines = 0
         var buffer = [UInt8](repeating: 0, count: 8192)
@@ -70,8 +83,7 @@ struct SearchFilesTool: Tool {
             bytes.append(contentsOf: chunk)
         }
         if bytes.isEmpty {
-            process.waitUntilExit()
-            return process.terminationStatus == 1 ? .success("No matches.") : .failure("Search failed. Check the pattern and folder.")
+            return await status.value == 1 ? .success("No matches.") : .failure("Search failed. Check the pattern and folder.")
         }
         return Self.matches(bytes)
     }
