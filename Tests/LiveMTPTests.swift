@@ -54,6 +54,7 @@ struct TrialLoader: MLXModelLoading {
     func loadModel(from directory: URL, vision: Bool) async throws -> any MLXLoadedModel {
         guard !vision, directory == ModelStore().directory else { throw ProfilePrefill.incompatibleModel }
         let profile = ResponseProfileTests()
+        let tick = ContinuousClock.now
         let store = ModelStore()
         let governor = ResourceGovernor(probe: SystemMemoryProbe())
         try await governor.authorizeLoad(weightsBytes: store.state().weightsBytes + 86_701_040)
@@ -61,10 +62,14 @@ struct TrialLoader: MLXModelLoading {
         defer { loader.preparation.cancel() }
         Memory.cacheLimit = min(Memory.cacheLimit, 16 * 1024 * 1024)
         await Qwen35TextMTPRegistration.register()
+        print("LoadProfile start", tick.duration(to: .now))
         async let head = profile.speculation(path, loader: loader)
         let model = try await profile.load(speculative: true, prepared: loader)
+        print("LoadProfile target", tick.duration(to: .now))
         let draft = try await head
+        print("LoadProfile head", tick.duration(to: .now))
         try await ProfilePrefill.configure(model, speculative: true)
+        print("LoadProfile configured", tick.duration(to: .now))
         let session = TrialSession(model: model, draft: draft, evidence: evidence)
         return LiveMLXLoadedModel(container: model, format: .qwen35, diagnostics: nil, session: session)
     }
