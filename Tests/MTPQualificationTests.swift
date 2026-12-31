@@ -35,6 +35,8 @@ struct MTPQualificationTests {
             let tokens = Array(0 ..< size)
             let chunks = try ProfilePrefill.chunks(tokens)
             #expect(chunks.flatMap(Array.init) == tokens)
+            let sizes = chunks.map(\.count)
+            #expect((sizes.max() ?? 0) - (sizes.min() ?? 0) <= 1)
             #expect(chunks.allSatisfy { !$0.isEmpty && $0.count <= 512 })
         }
         #expect(throws: ProfilePrefill.self) { try ProfilePrefill.chunks([]) }

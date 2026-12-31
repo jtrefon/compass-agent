@@ -78,7 +78,7 @@ ADRs: ADR-004, ADR-010, ADR-013
 
 **Verified-By:** test
 
-For live requests exceeding 512 positions, render the full template once. Consume its tokens in order in chunks no larger than 512. Intermediate chunks must produce no generated tokens and retain a valid stateful continuation. Count the complete prompt for agent budgets. Each new request starts with a fresh cache.
+For live requests exceeding 512 positions, render the full template once. Consume its tokens in order in chunks no larger than 512. Balance long chunks to avoid tiny tails while keeping the same token order. Intermediate chunks must produce no generated tokens and retain a valid stateful continuation. Count the complete prompt for agent budgets. Each new request starts with a fresh cache.
 
 ## Out of scope
 
