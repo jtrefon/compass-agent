@@ -93,13 +93,18 @@ struct ResponseProfileTests {
         #expect(throws: ProfilePrefill.self) { try ProfilePrefill.validate(513) }
     }
 
-    private func load() async throws -> ModelContainer {
+    private func load(speculative: Bool) async throws -> ModelContainer {
         let state = store.state()
         try #require(state.isInstalled)
         try await governor.authorizeLoad(weightsBytes: state.weightsBytes)
         Memory.cacheLimit = min(Memory.cacheLimit, 64 * 1024 * 1024)
         let loader = SwiftTransformersTokenizerLoader(directory: store.directory)
-        return try await LLMModelFactory.shared.loadContainer(from: store.directory, using: loader)
+        let config = LiveMLXModelLoader().configuration(from: store.directory, vision: false)
+        var context = try await LLMModelFactory.shared._load(configuration: config, tokenizerLoader: loader)
+        if speculative {
+            context.processor = ProfileProcessor(base: context.processor)
+        }
+        return ModelContainer(context: context)
     }
 
     // spec: SPEC-037-AC2
@@ -108,16 +113,16 @@ struct ResponseProfileTests {
     // spec: SPEC-041-AC3
     @Test(.enabled(if: FileManager.default.fileExists(atPath: build.appendingPathComponent("run-profile").path)))
     func paired() async throws {
+        let path = try String(contentsOf: Self.build.appendingPathComponent("run-profile"), encoding: .utf8)
         let pin = try #require(store.spec.pin)
         let start = ContinuousClock.now
-        _ = try await load()
+        _ = try await load(speculative: !path.isEmpty)
         let cold = seconds(start)
         Memory.clearCache()
         let reload = ContinuousClock.now
-        let model = try await load()
+        let model = try await load(speculative: !path.isEmpty)
         var report = RunProfile(revision: pin.revision, initialLoad: cold, warmReload: seconds(reload))
         print("Profile revision", report.revision, "initial load", report.initialLoad, "warm reload", report.warmReload)
-        let path = try String(contentsOf: Self.build.appendingPathComponent("run-profile"), encoding: .utf8)
         let output = Self.build.appendingPathComponent(path.isEmpty ? "response-profile.json" : "mtp-profile.json")
         if !path.isEmpty { Memory.cacheLimit = min(Memory.cacheLimit, 16 * 1024 * 1024) }
         var fixtures = requests()
@@ -198,6 +203,7 @@ struct ResponseProfileTests {
                 components = components.appendingLogitProcessor { mask.copy() }
             }
             let draft = mode == "mtp" ? try await speculation(path, tokenizer: tokenizer) : nil
+            if draft != nil { try await ProfilePrefill.configure(model, speculative: true) }
             let session = mode == "reuse" ? await seed.fork(history: history) : ChatSession(
                 model,
                 history: history,
@@ -207,6 +213,7 @@ struct ResponseProfileTests {
             session.components = components
             session.tools = fixture.tools
             var row = try await measure(session, fixture: fixture, mode: mode)
+            if draft != nil { try await ProfilePrefill.configure(model, speculative: false) }
             row.accepted = row.outcome.correct && !row.outcome.truncated && row.outcome.toolValid
             if mode == "reuse" {
                 row.accepted = row.accepted && scope.permitsReuse(from: scope, cachedTokens: row.cached, peakMB: row.peakMB)
