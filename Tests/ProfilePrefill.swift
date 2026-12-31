@@ -8,7 +8,14 @@ enum ProfilePrefill: Error {
 
     static func chunks(_ tokens: [Int]) throws -> [[Int]] {
         guard !tokens.isEmpty else { throw unsupportedLength }
-        return stride(from: 0, to: tokens.count, by: 512).map { Array(tokens[$0 ..< min($0 + 512, tokens.count)]) }
+        guard tokens.count > 512 else { return [tokens] }
+        let count = (tokens.count - 1) / 448 + 1
+        let (width, remainder) = tokens.count.quotientAndRemainder(dividingBy: count)
+        return (0 ..< count).map { index in
+            let start = index * width + min(index, remainder)
+            let end = start + width + (index < remainder ? 1 : 0)
+            return Array(tokens[start ..< end])
+        }
     }
 
     static func validate(_ count: Int) throws {

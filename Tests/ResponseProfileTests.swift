@@ -152,7 +152,7 @@ struct ResponseProfileTests {
         var report = RunProfile(revision: pin.revision, initialLoad: cold, warmReload: seconds(reload))
         print("Profile revision", report.revision, "initial load", report.initialLoad, "warm reload", report.warmReload)
         let output = Self.build.appendingPathComponent(path.isEmpty ? "response-profile.json" : "mtp-profile.json")
-        if !path.isEmpty { Memory.cacheLimit = min(Memory.cacheLimit, 16 * 1024 * 1024) }
+        if !path.isEmpty { Memory.cacheLimit = min(Memory.cacheLimit, 32 * 1024 * 1024) }
         var fixtures = requests()
         let tokenizer = await model.tokenizer
         var grammar = ToolGrammar()

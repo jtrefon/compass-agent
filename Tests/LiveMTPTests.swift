@@ -60,7 +60,7 @@ struct TrialLoader: MLXModelLoading {
         try await governor.authorizeLoad(weightsBytes: store.state().weightsBytes + 86_701_040)
         let loader = SwiftTransformersTokenizerLoader(directory: directory)
         defer { loader.preparation.cancel() }
-        Memory.cacheLimit = min(Memory.cacheLimit, 16 * 1024 * 1024)
+        Memory.cacheLimit = min(Memory.cacheLimit, 32 * 1024 * 1024)
         await Qwen35TextMTPRegistration.register()
         print("LoadProfile start", tick.duration(to: .now))
         async let head = profile.speculation(path, loader: loader)
