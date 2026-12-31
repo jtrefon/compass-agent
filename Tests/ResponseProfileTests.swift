@@ -82,16 +82,18 @@ struct ResponseProfileTests {
     // spec: SPEC-040-AC4
     @Test
     func boundedPrefill() throws {
-        for count in [1, 2, 128, 129, 511, 512] {
-            try ProfilePrefill.validate(count)
-            let hidden = MLXArray(Array(0 ..< count)).reshaped(1, count, 1)
-            let projected = ProfilePrefill.projectionInput(hidden)
-            let expected = count > 128 ? [count - 1] : Array(0 ..< count)
-            #expect(projected.asArray(Int.self) == expected)
-            #expect(hidden.dim(1) == count)
+        try Device.withDefaultDevice(.cpu) {
+            for count in [1, 2, 128, 129, 511, 512] {
+                try ProfilePrefill.validate(count)
+                let hidden = MLXArray(Array(0 ..< count)).reshaped(1, count, 1)
+                let projected = ProfilePrefill.projectionInput(hidden)
+                let expected = count > 128 ? [count - 1] : Array(0 ..< count)
+                #expect(projected.asArray(Int.self) == expected)
+                #expect(hidden.dim(1) == count)
+            }
+            #expect(throws: ProfilePrefill.self) { try ProfilePrefill.validate(0) }
+            #expect(throws: ProfilePrefill.self) { try ProfilePrefill.validate(513) }
         }
-        #expect(throws: ProfilePrefill.self) { try ProfilePrefill.validate(0) }
-        #expect(throws: ProfilePrefill.self) { try ProfilePrefill.validate(513) }
     }
 
     // spec: SPEC-040-AC5
@@ -108,12 +110,14 @@ struct ResponseProfileTests {
     // spec: SPEC-040-AC6
     @Test
     func layerProjection() {
-        let source = QuantizedLinear(weight: MLXArray(0 ..< 4096).asType(.float32).reshaped(64, 64), bias: nil)
-        let bounded = ProfileDownProjection(source)
-        #expect(bounded.weight === source.weight)
-        for count in [1, 2, 256] {
-            let input = MLXArray.ones([1, count, 64])
-            #expect(bounded(input).asArray(Float.self) == source(input).asArray(Float.self))
+        Device.withDefaultDevice(.cpu) {
+            let source = QuantizedLinear(weight: MLXArray(0 ..< 4096).asType(.float32).reshaped(64, 64), bias: nil)
+            let bounded = ProfileDownProjection(source)
+            #expect(bounded.weight === source.weight)
+            for count in [1, 2, 256] {
+                let input = MLXArray.ones([1, count, 64])
+                #expect(bounded(input).asArray(Float.self) == source(input).asArray(Float.self))
+            }
         }
     }
 
