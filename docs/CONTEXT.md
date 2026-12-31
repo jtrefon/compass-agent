@@ -491,6 +491,7 @@ File: `specs/SPEC-040-multi-token-prediction-qualification.md`
 - SPEC-040-AC1 — Compatibility
 - SPEC-040-AC2 — Correctness
 - SPEC-040-AC3 — Performance
+- SPEC-040-AC4 — Bounded speculative prefill
 
 ### SPEC-041 — Inference responsiveness (`green` · v0.5.0 · P1)
 File: `specs/SPEC-041-inference-responsiveness.md`

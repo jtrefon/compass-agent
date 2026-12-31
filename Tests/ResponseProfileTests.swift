@@ -78,6 +78,19 @@ struct ResponseProfileTests {
     private let store = ModelStore()
     private let governor = ResourceGovernor(probe: SystemMemoryProbe())
 
+    // spec: SPEC-040-AC4
+    @Test
+    func boundedPrefill() throws {
+        for count in [1, 128, 129, 511, 512] {
+            let ranges = try ProfilePrefill.ranges(count)
+            #expect(ranges.flatMap(Array.init) == Array(0 ..< count))
+            #expect(ranges.allSatisfy { !$0.isEmpty && $0.count <= 512 })
+            if count > 128 { #expect(ranges.last?.count == 1) }
+        }
+        #expect(throws: ProfilePrefill.self) { try ProfilePrefill.ranges(0) }
+        #expect(throws: ProfilePrefill.self) { try ProfilePrefill.ranges(513) }
+    }
+
     private func load() async throws -> ModelContainer {
         let state = store.state()
         try #require(state.isInstalled)
