@@ -223,7 +223,11 @@ struct ResponseProfileTests {
             )
             session.components = components
             session.tools = fixture.tools
+            let monitor = ProfilePeak.monitor()
+            defer { monitor.cancel() }
             var row = try await measure(session, fixture: fixture, mode: mode)
+            monitor.cancel()
+            row.peakMB = try await monitor.value.including(eventMB: row.peakMB)
             if draft != nil { try await ProfilePrefill.configure(model, speculative: false) }
             row.accepted = row.outcome.correct && !row.outcome.truncated && row.outcome.toolValid
             if mode == "reuse" {

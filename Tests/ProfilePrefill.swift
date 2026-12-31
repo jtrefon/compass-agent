@@ -1,3 +1,4 @@
+@testable import CompassAgent
 import MLX
 import MLXLMCommon
 import MLXNN
@@ -67,5 +68,32 @@ extension ProfilePrefill {
             }
         }
         guard installed else { throw incompatibleModel }
+    }
+}
+
+struct ProfilePeak {
+    enum Failure: Error { case unavailable }
+
+    private var maximum: Int64 = 0
+
+    mutating func record(bytes: Int64) throws {
+        guard bytes > 0 else { throw Failure.unavailable }
+        maximum = max(maximum, bytes)
+    }
+
+    func including(eventMB: Double) -> Double {
+        max(eventMB, Double(maximum) / 1e6)
+    }
+
+    static func monitor() -> Task<ProfilePeak, Error> {
+        Task {
+            var peak = ProfilePeak()
+            let probe = SystemMemoryProbe()
+            repeat {
+                try peak.record(bytes: probe.currentRSSBytes())
+                do { try await Task.sleep(for: .milliseconds(5)) } catch is CancellationError { break }
+            } while !Task.isCancelled
+            return peak
+        }
     }
 }
