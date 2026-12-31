@@ -20,6 +20,8 @@ struct LocalBenchmarkTests {
         URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
     }
 
+    private static var trialMarker: URL { repositoryRoot.appendingPathComponent(".build/run-mtp-benchmark") }
+
     /// Fixed prompt set (SPEC-023-AC1): short chat, recall, structured tool use.
     private static let prompts: [(name: String, content: String)] = [
         ("short", "Reply with exactly: benchmark-ok"),
@@ -99,6 +101,7 @@ struct LocalBenchmarkTests {
         )
         #expect(results.initialLoadSeconds > 0)
         #expect(results.metrics.toolTTFTSeconds > 0)
+        setup.trial?.verify()
         try Self.write(results)
         print(
             "[benchmark] revision=\(results.revision) config=\(results.configuration) model=\(results.model) at \(results.generatedAt)"
@@ -149,6 +152,7 @@ struct LocalBenchmarkTests {
         sampler.cancel()
         let peakBytes = await sampler.value
         #expect(history.contains { $0.toolResult?.content.contains("benchmark-ok") == true })
+        setup.trial?.verify()
         let ceiling = await setup.governor.rssCeilingBytes()
         #expect(peakBytes <= ceiling, "peak RSS \(peakBytes / 1_000_000) MB exceeded ceiling \(ceiling / 1_000_000) MB")
     }
@@ -157,6 +161,7 @@ struct LocalBenchmarkTests {
         var store: ModelStore
         var governor: ResourceGovernor
         var provider: MLXModelProvider
+        var trial: TrialEvidence?
         var probe: SystemMemoryProbe
         var initialLoadSeconds: Double
         var loadSeconds: Double
@@ -167,7 +172,14 @@ struct LocalBenchmarkTests {
         #expect(store.state().isInstalled, "pinned model is not installed at \(store.directory.path)")
         let probe = SystemMemoryProbe()
         let governor = ResourceGovernor(probe: probe)
-        let engine = MLXChatEngine(modelDirectory: store.directory, spec: ModelCatalog.default)
+        let trial = FileManager.default.fileExists(atPath: Self.trialMarker.path) ? TrialEvidence() : nil
+        let engine: MLXChatEngine
+        if let trial {
+            let path = try String(contentsOf: Self.trialMarker, encoding: .utf8)
+            engine = try TrialLoader(path: path, evidence: trial).benchmarkEngine(store)
+        } else {
+            engine = MLXChatEngine(modelDirectory: store.directory, spec: ModelCatalog.default)
+        }
         let started = ContinuousClock.now
         try await engine.load()
         let initialLoad = Self.seconds(started.duration(to: .now))
@@ -188,6 +200,7 @@ struct LocalBenchmarkTests {
             store: store,
             governor: governor,
             provider: provider,
+            trial: trial,
             probe: probe,
             initialLoadSeconds: initialLoad,
             loadSeconds: load
@@ -257,7 +270,9 @@ struct LocalBenchmarkTests {
             outputTokens: outputTokens
         )
     }
+}
 
+extension LocalBenchmarkTests {
     private static func seconds(_ duration: Duration) -> Double {
         Double(duration.components.seconds) + Double(duration.components.attoseconds) / 1e18
     }
@@ -277,7 +292,8 @@ struct LocalBenchmarkTests {
     private static func write(_ results: BenchmarkResults) throws {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        let target = repositoryRoot.appendingPathComponent(".build/benchmark-candidate.json")
+        let speculative = FileManager.default.fileExists(atPath: trialMarker.path)
+        let target = repositoryRoot.appendingPathComponent(speculative ? ".build/mtp-benchmark.json" : ".build/benchmark-candidate.json")
         try encoder.encode(results).write(to: target)
     }
 }

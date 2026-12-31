@@ -5,7 +5,7 @@ import MLXLMCommon
 import Synchronization
 import Testing
 
-private final class TrialEvidence: Sendable {
+final class TrialEvidence: Sendable {
     private let proof = Mutex(MTPProof())
     private let requests = Mutex(0)
 
@@ -46,7 +46,7 @@ private struct TrialSession: MLXSessionGenerating {
     func completed(_ info: GenerateCompletionInfo) { evidence.record(info) }
 }
 
-private struct TrialLoader: MLXModelLoading {
+struct TrialLoader: MLXModelLoading {
     let path: String
     let evidence: TrialEvidence
 
@@ -66,7 +66,7 @@ private struct TrialLoader: MLXModelLoading {
 
 @Suite(.serialized)
 struct LiveMTPTests {
-    private static let marker = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+    static let marker = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
         .deletingLastPathComponent().appendingPathComponent(".build/run-live-mtp")
 
     private func provider(_ evidence: TrialEvidence, speculative: Bool) throws -> MLXModelProvider {
@@ -188,5 +188,43 @@ extension LiveMTPTests {
         } catch ModelProviderError.cancelled {
             #expect(started)
         }
+    }
+}
+
+extension LiveMTPTests {
+    // spec: SPEC-040-AC2
+    @Test(.enabled(if: FileManager.default.fileExists(atPath: marker.path)))
+    func forcedRejection() async throws {
+        let path = try String(contentsOf: Self.marker, encoding: .utf8)
+        let profile = ResponseProfileTests()
+        let model = try await profile.load(speculative: true)
+        let tokenizer = await model.tokenizer
+        let draft = try await profile.speculation(path, tokenizer: tokenizer)
+        try await ProfilePrefill.configure(model, speculative: true)
+        let candidate = ProfileSession(model: model, parameters: .init(maxTokens: 512, temperature: 0), draft: draft)
+        let prefix = tokenizer.encode(text: "Consider the unusual word zebra. ", addSpecialTokens: false)
+        try #require(prefix.count >= 4)
+        let components = GenerationComponents().appendingLogitProcessor { ForcedPrefix(tokens: prefix) }
+        let input = Chat.Message.user("Reply with only the word OK.")
+        let events = try await candidate.stream([input], components: components, tools: nil)
+        var answer = ""
+        var reasoning = ""
+        var proof = MTPProof()
+        for try await event in events {
+            switch event {
+            case let .chunk(text): answer += text
+            case let .reasoning(text): reasoning += text
+            case let .info(info):
+                proof.record(
+                    proposals: info.proposedDraftTokens, accepted: info.acceptedDraftTokens,
+                    fallback: info.passthroughReason != nil || info.speculativeDecodingFallbackReason != nil
+                )
+            default: Issue.record("Unexpected tool output during forced rejection")
+            }
+        }
+        print("Forced prefix accepted", proof.accepted, "proposed", proof.proposed)
+        #expect(proof.complete)
+        #expect(reasoning.contains("unusual word zebra"))
+        #expect(answer.trimmingCharacters(in: .whitespacesAndNewlines) == "OK")
     }
 }
