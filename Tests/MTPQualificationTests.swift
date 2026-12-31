@@ -29,6 +29,18 @@ struct MTPQualificationTests {
 
     // spec: SPEC-040-AC8
     @Test
+    func promptChunks() throws {
+        for size in [1, 512, 513, 878, 1024, 1025] {
+            let tokens = Array(0 ..< size)
+            let chunks = try ProfilePrefill.chunks(tokens)
+            #expect(chunks.flatMap(Array.init) == tokens)
+            #expect(chunks.allSatisfy { !$0.isEmpty && $0.count <= 512 })
+        }
+        #expect(throws: ProfilePrefill.self) { try ProfilePrefill.chunks([]) }
+    }
+
+    // spec: SPEC-040-AC8
+    @Test
     func telemetry() {
         var evidence = MTPProof()
         #expect(!evidence.complete)

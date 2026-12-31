@@ -181,7 +181,7 @@
 | SPEC-040 | v0.5.0 · P1 | SPEC-040-AC5 — Observe prefill memory | red | `Tests/ResponseProfileTests.swift::peakBetweenEvents` |
 | SPEC-040 | v0.5.0 · P1 | SPEC-040-AC6 — Release temporary activations between layers | red | `Tests/ResponseProfileTests.swift::layerProjection` |
 | SPEC-040 | v0.5.0 · P1 | SPEC-040-AC7 — Compact convolution history | red | `Tests/MTPQualificationTests.swift::compactHistory` |
-| SPEC-040 | v0.5.0 · P1 | SPEC-040-AC8 — Live evidence | red | `Tests/LiveMTPTests.swift::outcomes`<br>`Tests/MTPQualificationTests.swift::telemetry` |
+| SPEC-040 | v0.5.0 · P1 | SPEC-040-AC8 — Live evidence | red | `Tests/LiveMTPTests.swift::outcomes`<br>`Tests/MTPQualificationTests.swift::promptChunks`<br>`Tests/MTPQualificationTests.swift::telemetry` |
 | SPEC-041 | v0.5.0 · P1 | SPEC-041-AC1 — Separate latency | green | `Tests/InferenceQualificationTests.swift::nearestRank`<br>`Tests/ResponseProfileTests.swift::paired` |
 | SPEC-041 | v0.5.0 · P1 | SPEC-041-AC2 — Thinking budgets | green | `Tests/InferenceQualificationTests.swift::starvation`<br>`Tests/ResponseProfileTests.swift::paired` |
 | SPEC-041 | v0.5.0 · P1 | SPEC-041-AC3 — Cache isolation | green | `Tests/InferenceQualificationTests.swift::cacheScope`<br>`Tests/ResponseProfileTests.swift::paired` |
@@ -214,4 +214,4 @@
 | SPEC-050 | v0.5.1 · P0 | SPEC-050-AC2 — Response | draft | **MISSING** |
 | SPEC-050 | v0.5.1 · P0 | SPEC-050-AC3 — Safety | draft | **MISSING** |
 
-Specs: 50 · Acceptance criteria: 209 · Tagged tests: 179
+Specs: 50 · Acceptance criteria: 209 · Tagged tests: 180
