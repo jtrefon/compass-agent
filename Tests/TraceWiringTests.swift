@@ -4,7 +4,7 @@ import Foundation
 import Testing
 
 private actor ScriptProvider: ModelProvider {
-    enum Mode: Sendable { case rich, toolOnly, failure, cancelled }
+    enum Mode: Sendable { case rich, toolOnly, emptyTools, failure, cancelled }
 
     let mode: Mode
 
@@ -33,6 +33,9 @@ private actor ScriptProvider: ModelProvider {
                         continuation.yield(.textDelta("Done."))
                         continuation.yield(.completed(TokenUsage(inputTokens: 20, outputTokens: 6)))
                     }
+                case .emptyTools:
+                    continuation.yield(.toolCalls([]))
+                    continuation.yield(.completed(TokenUsage(inputTokens: 10, outputTokens: 0)))
                 case .cancelled:
                     continuation.finish(throwing: ModelProviderError.cancelled)
                     return
@@ -195,4 +198,15 @@ func toolOnlyTiming() async throws {
     let (_, probe) = try await makeProbe(mode: .toolOnly, workspace: root, prompt: "Read note.txt")
     let first = try #require(probe.events(kind: "generation").first?["message"] as? String)
     #expect(first.contains("ttftMs=") && !first.contains("ttftMs=-1"))
+}
+
+// spec: SPEC-032-AC3
+@MainActor
+@Test
+func emptyToolsHaveNoFirstDelta() async throws {
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let (_, probe) = try await makeProbe(mode: .emptyTools, workspace: root, prompt: "Read note.txt")
+    let first = try #require(probe.events(kind: "generation").first?["message"] as? String)
+    #expect(first.contains("ttftMs=-1 "))
 }
