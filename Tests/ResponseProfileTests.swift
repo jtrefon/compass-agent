@@ -93,6 +93,17 @@ struct ResponseProfileTests {
         #expect(throws: ProfilePrefill.self) { try ProfilePrefill.validate(513) }
     }
 
+    // spec: SPEC-040-AC5
+    @Test
+    func peakBetweenEvents() throws {
+        var peak = ProfilePeak()
+        try peak.record(bytes: 3_100_000_000)
+        try peak.record(bytes: 2_800_000_000)
+        #expect(peak.including(eventMB: 2900) == 3100)
+        #expect(peak.including(eventMB: 3200) == 3200)
+        #expect(throws: ProfilePeak.Failure.self) { try peak.record(bytes: 0) }
+    }
+
     private func load(speculative: Bool) async throws -> ModelContainer {
         let state = store.state()
         try #require(state.isInstalled)

@@ -46,6 +46,14 @@ ADRs: ADR-004, ADR-010, ADR-013
 
 **Verified-By:** test
 
+### SPEC-040-AC5 — Observe prefill memory
+
+**Given** a paired trial with silent intervals before or between generated events
+**When** measuring process footprint
+**Then** sample independently during generation, include both periodic and event peaks, and fail closed on invalid samples.
+
+**Verified-By:** test
+
 ## Out of scope
 
 Autonomous capture, computer control and cloud fallback.
