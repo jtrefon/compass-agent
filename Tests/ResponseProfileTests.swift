@@ -242,7 +242,8 @@ struct ResponseProfileTests {
             session.tools = fixture.tools
             let monitor = ProfilePeak.monitor()
             defer { monitor.cancel() }
-            var row = try await measure(session, fixture: fixture, mode: mode)
+            let candidate = draft.map { ProfileSession(model: model, parameters: parameters, draft: $0) }
+            var row = try await measure(session, fixture: fixture, mode: mode, candidate: candidate, history: history)
             monitor.cancel()
             row.peakMB = try await monitor.value.including(eventMB: row.peakMB)
             if draft != nil { try await ProfilePrefill.configure(model, speculative: false) }
@@ -257,14 +258,26 @@ struct ResponseProfileTests {
         return rows
     }
 
-    private func measure(_ session: ChatSession, fixture: RequestFixture, mode: String) async throws -> Observation {
+    private func measure(
+        _ session: ChatSession,
+        fixture: RequestFixture,
+        mode: String,
+        candidate: ProfileSession?,
+        history: [Chat.Message]
+    ) async throws -> Observation {
         let start = ContinuousClock.now
         var row = Observation(workload: fixture.workload, mode: mode)
         var output = ""
         var prompt = Chat.Message.user(fixture.prompt)
+        var transcript = history + [prompt]
         var calls = 0
         for turn in 0 ... (fixture.tools == nil ? 0 : 1) {
-            for try await event in session.streamDetails(to: [prompt]) {
+            let events: AsyncThrowingStream<Generation, Error> = if let candidate {
+                try await candidate.stream(transcript, components: session.components, tools: fixture.tools)
+            } else {
+                session.streamDetails(to: [prompt])
+            }
+            for try await event in events {
                 if row.first == 0 { row.first = seconds(start) }
                 try await governor.checkRSS()
                 row.peakMB = await max(row.peakMB, Double(governor.currentRSSBytes()) / 1e6)
@@ -284,6 +297,8 @@ struct ResponseProfileTests {
                         return row
                     }
                     prompt = .tool("N421", id: call.id, name: "read")
+                    transcript.append(.assistant(output, toolCalls: [call]))
+                    transcript.append(prompt)
                 case let .info(info):
                     row.record(info, turn: turn)
                 case .rejectedToolCall, .steering: row.outcome.toolValid = false

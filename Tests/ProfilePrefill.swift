@@ -109,6 +109,7 @@ struct ProfilePeak {
 }
 
 final class ProfileDownProjection: QuantizedLinear {
+    weak var history: MambaCache?
     let original: QuantizedLinear
 
     init(_ source: QuantizedLinear) {
@@ -122,7 +123,75 @@ final class ProfileDownProjection: QuantizedLinear {
     override func callAsFunction(_ input: MLXArray) -> MLXArray {
         let output = super.callAsFunction(input)
         // Release intermediates layer by layer instead of queuing the entire prefill graph.
-        if input.ndim == 3, input.dim(1) > 2 { eval(output) }
+        if input.ndim == 3, input.dim(1) > 2 {
+            eval(output)
+            if let history { ProfilePrefill.compact(history) }
+        }
         return output
+    }
+}
+
+extension ProfilePrefill {
+    static func compact(_ cache: MambaCache) {
+        guard let tail = cache[0], tail.ndim == 3, tail.dim(1) > 0 else { return }
+        // A contiguous slice can still own the full convolution input. Gather the
+        // live rows into fresh storage without converting their dtype.
+        let copy = tail.take(MLXArray(0 ..< tail.dim(1)), axis: 1)
+        eval(copy)
+        cache[0] = copy
+    }
+}
+
+struct MTPProof {
+    private(set) var proposed = 0
+    private(set) var accepted = 0
+    private(set) var invalid = false
+
+    mutating func record(proposals: Int?, accepted: Int?, fallback: Bool) {
+        guard !fallback, let proposals, let accepted, proposals > 0, (0 ... proposals).contains(accepted) else {
+            invalid = true
+            return
+        }
+        proposed += proposals
+        self.accepted += accepted
+    }
+
+    var complete: Bool { !invalid && accepted > 0 && accepted < proposed }
+}
+
+struct ProfileSession: Sendable {
+    let model: ModelContainer
+    let parameters: GenerateParameters
+    let draft: SpeculativeDecodingConfig
+
+    private func makeSession(target: any LanguageModel) throws -> ChatSession {
+        let cache = try target.newCache(parameters: parameters)
+        var bound = 0
+        for (name, module) in target.namedModules() {
+            guard let projection = module as? ProfileDownProjection else { continue }
+            let parts = name.split(separator: ".")
+            guard let layer = parts.firstIndex(of: "layers"), layer + 1 < parts.count,
+                  let index = Int(parts[layer + 1]), cache.indices.contains(index)
+            else { throw ProfilePrefill.incompatibleModel }
+            if let recurrent = cache[index] as? MambaCache {
+                projection.history = recurrent
+                bound += 1
+            }
+        }
+        guard bound > 0, bound == cache.filter({ $0 is MambaCache }).count else { throw ProfilePrefill.incompatibleModel }
+        return ChatSession(model, cache: cache, speculativeDecoding: draft, generateParameters: parameters)
+    }
+
+    func stream(
+        _ messages: consuming [Chat.Message],
+        components: GenerationComponents,
+        tools: [ToolSpec]?
+    ) async throws -> AsyncThrowingStream<Generation, Error> {
+        try await model.perform(nonSendable: messages) { context, input in
+            let session = try makeSession(target: context.model)
+            session.components = components
+            session.tools = tools
+            return session.streamDetails(to: input)
+        }
     }
 }
