@@ -150,3 +150,7 @@ Restore conversations only for the explicitly selected folder. Read bounded regu
 ## ADR-023 — Foreground speech belongs to chat
 
 Use one main-actor voice session per chat. Apple SpeechAnalyzer and CaptureInputSequenceProvider adapt microphone audio locally to the installed transcriber. AVSpeechSynthesizer speaks selected visible prose. The composer owns submission and ToolExecutor retains approval authority. Cancel both audio paths on deactivation. Dictation never submits automatically. Live mode requires separate qualification.
+
+Live conversations use the same chat-owned NativeVoice instance and the same submission path as typed turns (SPEC-046 through SPEC-050). A bounded AVAudioEngine tap feeds SpeechAnalyzer through AnalyzerInputConverter. Sustained frame levels mark activity and silence. Duplex capture requires Apple's voice processing and a distinct transcript before interrupting playback. End capture before sending, discard stale callbacks by generation, and fail back to manually reviewed turns on a route change. Live activation opts into speech for that conversation only. No raw microphone frames, playback buffers or provisional captions enter history or diagnostics.
+
+Automatic submission requires a passing, reviewed LiveQualification.json in the app bundle. Absent evidence leaves the explicit Finish and Send controls in place. The bundle contains no passing evidence until the two physical route trials and all safety checks succeed. See docs/LIVE_CONVERSATION.md.

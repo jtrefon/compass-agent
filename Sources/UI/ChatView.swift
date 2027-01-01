@@ -14,6 +14,8 @@ struct ChatView: View {
 /// container never re-renders while the model streams (SPEC-007-AC1).
 private struct ChatSurface: View {
     @ObservedObject private var viewModel: ChatViewModel
+    @ObservedObject private var live: LiveConversation
+    @Environment(\.scenePhase) private var phase
     @EnvironmentObject private var container: AppContainer
     @State private var showingHistory = false
     @State private var choosingFolder = false
@@ -23,6 +25,7 @@ private struct ChatSurface: View {
 
     init(viewModel: ChatViewModel) {
         _viewModel = ObservedObject(wrappedValue: viewModel)
+        _live = ObservedObject(wrappedValue: viewModel.live)
     }
 
     var body: some View {
@@ -37,7 +40,11 @@ private struct ChatSurface: View {
                 if let error = viewModel.errorMessage {
                     errorBanner(error)
                 }
-                VoiceCaption(voice: viewModel.voice)
+                if live.phase != .off {
+                    LiveVoicePanel(live: live, end: viewModel.endLive)
+                } else {
+                    VoiceCaption(voice: viewModel.voice)
+                }
                 composer.disabled(viewModel.loading)
             }
         }
@@ -48,6 +55,8 @@ private struct ChatSurface: View {
         .task {
             if viewModel.history != nil, viewModel.messages.isEmpty { await viewModel.open() }
         }
+        .onChange(of: phase) { if phase != .active { viewModel.endLive() } }
+        .onDisappear { viewModel.endLive() }
         .sheet(isPresented: approvalBinding) {
             if let request = viewModel.pendingApproval {
                 ApprovalCard(request: request) { granted in
@@ -186,8 +195,10 @@ private struct ChatSurface: View {
 extension ChatSurface {
     private var composer: some View {
         HStack(alignment: .bottom, spacing: DesignTokens.Spacing.sm) {
-            AttachmentControl(model: viewModel)
+            AttachmentControl(model: viewModel).disabled(live.phase != .off)
+            LiveLauncher(model: viewModel, live: live)
             VoiceControls(voice: viewModel.voice, draft: $draft, busy: viewModel.isSending)
+                .disabled(live.phase != .off)
             TextEditor(text: $draft)
                 .font(DesignTokens.Typography.body)
                 .scrollContentBackground(.hidden)
