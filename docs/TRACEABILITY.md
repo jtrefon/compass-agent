@@ -199,7 +199,7 @@
 | SPEC-045 | v0.5.0 · P0 | SPEC-045-AC2 — Stop | green | `Tests/VoiceTests.swift::interrupt`<br>`Tests/VoiceTests.swift::systemOutput` |
 | SPEC-045 | v0.5.0 · P0 | SPEC-045-AC3 — Opt in | green | `Tests/VoiceTests.swift::silent` |
 | SPEC-046 | v0.5.1 · P0 | SPEC-046-AC1 — Start | red | `Tests/ChatViewModelTests.swift::reviewedVoiceMessage`<br>`Tests/LiveConversationTests.swift::automaticTurn` |
-| SPEC-046 | v0.5.1 · P0 | SPEC-046-AC2 — Endpoint | red | `Tests/LiveConversationTests.swift::automaticTurn`<br>`Tests/LiveInputTests.swift::frameDrain`<br>`Tests/LiveInputTests.swift::speechAndActivity`<br>`Tests/LiveInputTests.swift::localRoundTrip`<br>`Tests/LiveInputTests.swift::interleavedMeter` |
+| SPEC-046 | v0.5.1 · P0 | SPEC-046-AC2 — Endpoint | red | `Tests/ChatViewModelTests.swift::continuousChat`<br>`Tests/LiveConversationTests.swift::automaticTurn`<br>`Tests/LiveInputTests.swift::frameDrain`<br>`Tests/LiveInputTests.swift::speechAndActivity`<br>`Tests/LiveInputTests.swift::localRoundTrip`<br>`Tests/LiveInputTests.swift::interleavedMeter` |
 | SPEC-046 | v0.5.1 · P0 | SPEC-046-AC3 — Exit | red | `Tests/LiveConversationTests.swift::visualApproval`<br>`Tests/LiveConversationTests.swift::immediateFinish` |
 | SPEC-047 | v0.5.1 · P0 | SPEC-047-AC1 — Echo | red | `Tests/LiveConversationTests.swift::bargeIn` |
 | SPEC-047 | v0.5.1 · P0 | SPEC-047-AC2 — Interrupt | red | `Tests/LiveConversationTests.swift::bargeIn`<br>`Tests/LiveConversationTests.swift::interruptionDuringCancellation` |
@@ -212,6 +212,6 @@
 | SPEC-049 | v0.5.0 · P0 | SPEC-049-AC3 — Output | green | `Tests/VoiceTests.swift::sensitiveOutput` |
 | SPEC-050 | v0.5.1 · P0 | SPEC-050-AC1 — Input latency | red | `Tests/LiveConversationTests.swift::gates` |
 | SPEC-050 | v0.5.1 · P0 | SPEC-050-AC2 — Response | red | `Tests/LiveConversationTests.swift::gates` |
-| SPEC-050 | v0.5.1 · P0 | SPEC-050-AC3 — Safety | red | `Tests/LiveConversationTests.swift::gates`<br>`Tests/LiveInputTests.swift::deniedBeforeDeviceSetup` |
+| SPEC-050 | v0.5.1 · P0 | SPEC-050-AC3 — Safety | red | `Tests/LiveConversationTests.swift::gates`<br>`Tests/LiveInputTests.swift::deniedBeforeDeviceSetup`<br>`Tests/LiveRouteTrial.swift::foregroundConversation` |
 
-Specs: 50 · Acceptance criteria: 209 · Tagged tests: 213
+Specs: 50 · Acceptance criteria: 209 · Tagged tests: 215

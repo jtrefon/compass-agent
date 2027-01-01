@@ -244,3 +244,30 @@ extension ChatViewModelTests {
         #expect(chat.live.phase == .off)
     }
 }
+
+extension ChatViewModelTests {
+    // spec: SPEC-046-AC2
+    @Test func continuousChat() async throws {
+        let audio = LiveProbe()
+        let provider = ControlledProvider(scripts: [
+            [.event(.textDelta("First reply.")), .event(.completed(.init(inputTokens: 2, outputTokens: 2)))],
+            [.event(.textDelta("Second reply.")), .event(.completed(.init(inputTokens: 4, outputTokens: 2)))]
+        ])
+        let chat = ChatViewModel(loop: AppContainer(provider: provider).loop, audio: audio, liveQualified: true)
+        chat.startLive()
+        for question in ["One", "Two"] {
+            try #require(await waitMain { chat.live.phase == .listening && audio.pending != nil })
+            let before = audio.events.count
+            let receive = try #require(audio.events.last)
+            receive(.activity(true))
+            receive(.words(question, true))
+            receive(.activity(false))
+            try #require(await waitMain { audio.speaking && !chat.isSending })
+            audio.speaking = false
+            try #require(await waitMain { chat.live.phase == .listening && audio.events.count >= before + 2 })
+        }
+        chat.endLive()
+        #expect(chat.messages.map(\.content) == ["One", "First reply.", "Two", "Second reply."])
+        #expect(audio.spoken == ["First reply.", "Second reply."])
+    }
+}
