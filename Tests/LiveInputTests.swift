@@ -114,6 +114,7 @@ extension LiveInputTests {
     func localRoundTrip() async throws {
         let language = try #require(await SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: "en-US")))
         try #require(await SpeechTranscriber.installedLocales.contains(language))
+        let reserved = await AssetInventory.reservedLocales.contains(language)
         let recognizer = LocalRecognition(locale: language)
         let converter = try await AnalyzerInputConverter.converter(compatibleWith: [recognizer.transcriber])
         let frames = AsyncStream<LiveMicrophone.Frames.Continuation>.makeStream()
@@ -123,6 +124,7 @@ extension LiveInputTests {
             update: { event in if case let .activity(value) = event { transitions.append(value) } }
         )
         try await microphone.begin()
+        #expect(await AssetInventory.reservedLocales.contains(language))
         var iterator = frames.stream.makeAsyncIterator()
         let sink = try #require(await iterator.next())
         var transcript = ""
@@ -145,6 +147,7 @@ extension LiveInputTests {
         await microphone.finalize()
         try await results.value
         await microphone.close()
+        #expect(await AssetInventory.reservedLocales.contains(language) == reserved)
         #expect(transitions.first == true)
         #expect(transitions.last == false)
         #expect(transcript.localizedCaseInsensitiveContains("blue bicycle"))
