@@ -8,6 +8,16 @@ A single-window, local-first agentic chat app for macOS 27+. No editor, no IDE, 
 
 Choose a folder to enable local list, search and read tools. Each folder has its own saved conversations. Selecting it restores the latest chat. Sensitive reads need approval each time.
 
+## Local model
+
+Choose **Verify or install local model** in the model menu to check the pinned files offline. Missing or damaged files download from the pinned Hugging Face revision (up to 3.1 GB). Compass checks SHA-256 digests before activating the staged directory and retains the prior directory with a .rollback suffix. Restart after repairing a loaded model to use the replacement.
+
+## Dictation and spoken replies
+
+Use the microphone or Option-Command-D to start dictating and again to finish. Review the finalized text in the composer before sending. Dictation requires microphone permission and an installed Apple speech model matching the Mac’s language. Compass keeps audio in memory only. Submitted text follows the same history rules as typed chat.
+
+Turn on the speaker before sending to hear new replies. Turn it off to interrupt playback. Visible answers may contain private information even with credential filtering. Use headphones around others. Leaving the app or opening an approval stops speech. Approvals always require visual interaction. Continuous conversation is planned for 0.5.1.
+
 ## Images and screenshots
 
 Attach one image with the paperclip menu, drag a local file onto the composer, or use Paste Image (Shift-Command-V). Preview or remove it before sending. PNG, JPEG, HEIC and TIFF inputs are limited to 16 MiB and 32 megapixels. The app redraws them at up to 1,280 pixels on the longest edge and uses local Qwen vision. A text-only follow-up can refer to the prior answer. Attach the image again to inspect the pixels again.

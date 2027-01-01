@@ -4,7 +4,7 @@ import Foundation
 import Testing
 
 private actor ScriptProvider: ModelProvider {
-    enum Mode: Sendable { case rich, failure, cancelled }
+    enum Mode: Sendable { case rich, toolOnly, emptyTools, failure, cancelled }
 
     let mode: Mode
 
@@ -22,9 +22,9 @@ private actor ScriptProvider: ModelProvider {
         return AsyncThrowingStream { continuation in
             let task = Task {
                 switch mode {
-                case .rich:
+                case .rich, .toolOnly:
                     if firstTurn {
-                        continuation.yield(.textDelta("Reading the note."))
+                        if mode == .rich { continuation.yield(.textDelta("Reading the note.")) }
                         continuation.yield(.toolCalls([
                             ToolCall(id: "call-1", name: "read", arguments: .object(["path": .string("note.txt")]))
                         ]))
@@ -33,6 +33,9 @@ private actor ScriptProvider: ModelProvider {
                         continuation.yield(.textDelta("Done."))
                         continuation.yield(.completed(TokenUsage(inputTokens: 20, outputTokens: 6)))
                     }
+                case .emptyTools:
+                    continuation.yield(.toolCalls([]))
+                    continuation.yield(.completed(TokenUsage(inputTokens: 10, outputTokens: 0)))
                 case .cancelled:
                     continuation.finish(throwing: ModelProviderError.cancelled)
                     return
@@ -184,4 +187,26 @@ func traceStaysContentFree() async throws {
     #expect(!probe.raw.contains("SECRETPROMPT"), "prompt content leaked into the trace")
     #expect(!probe.raw.contains(workspace.path), "workspace path leaked into the trace")
     #expect(!probe.raw.contains("note.txt"), "tool argument leaked into the trace")
+}
+
+// spec: SPEC-032-AC3
+@MainActor
+@Test
+func toolOnlyTiming() async throws {
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let (_, probe) = try await makeProbe(mode: .toolOnly, workspace: root, prompt: "Read note.txt")
+    let first = try #require(probe.events(kind: "generation").first?["message"] as? String)
+    #expect(first.contains("ttftMs=") && !first.contains("ttftMs=-1"))
+}
+
+// spec: SPEC-032-AC3
+@MainActor
+@Test
+func emptyToolsHaveNoFirstDelta() async throws {
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let (_, probe) = try await makeProbe(mode: .emptyTools, workspace: root, prompt: "Read note.txt")
+    let first = try #require(probe.events(kind: "generation").first?["message"] as? String)
+    #expect(first.contains("ttftMs=-1 "))
 }

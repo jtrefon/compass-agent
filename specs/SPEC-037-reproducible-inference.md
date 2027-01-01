@@ -1,10 +1,10 @@
 ---
 ID: SPEC-037
 Title: Reproducible inference
-Status: draft
+Status: green
 Owner: "@jack"
 Created: 2026-12-26
-Verified: TBD
+Verified: 2026-12-29
 Target-Version: 0.5.0
 Priority: P0
 ADRs: ADR-004, ADR-014
@@ -17,7 +17,7 @@ ADRs: ADR-004, ADR-014
 ### SPEC-037-AC1 — Install
 
 **Given** an immutable revision and digest manifest\
-**When** a download completes\
+**When** the user selects Verify or install in the model menu\
 **Then** verify each file before atomic activation and retain rollback.
 
 **Verified-By:** test

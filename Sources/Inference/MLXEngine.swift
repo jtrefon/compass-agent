@@ -34,3 +34,11 @@ protocol MLXModelLoading: Sendable {
     func loadModel(from directory: URL, vision: Bool) async throws -> any MLXLoadedModel
     func release() async
 }
+
+/// Injected generation inside the existing local adapter. Approval, masks, cancellation and event mapping stay shared.
+protocol MLXSessionGenerating: Sendable {
+    func events(
+        _ request: sending MLXGenerationRequest, components: GenerationComponents
+    ) async throws -> AsyncThrowingStream<Generation, Error>
+    func completed(_ info: GenerateCompletionInfo)
+}

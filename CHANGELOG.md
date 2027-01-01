@@ -6,6 +6,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+## [0.5.0] - 2027-01-01
+
+### Added
+
+- Dictate on device into an editable draft with ⌥⌘D. Opt into spoken replies separately. Audio stops on cancellation, approval or app deactivation.
+- Verify pinned local model downloads and repair installations from the model menu.
+- Qualify a separate Qwen MTP head with paired Release benchmarks and live safety and outcome tests. Standard decoding remains the app default. The optional head is external to this release.
+
+### Fixed
+
+- Preserve user-provided identifiers in recall prompts and record first-delta timing for tool-only responses.
+- Await sandboxed search helper exit without blocking concurrent searches.
+
 ## [0.4.0] - 2026-12-30
 
 ### Added

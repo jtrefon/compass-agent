@@ -37,7 +37,8 @@ Each version maps to a **GitHub milestone `vX.Y.Z`**. Issues are the specs tagge
 | **0.2.1** | Runtime reliability | 034, 038 | Bound reads, enforce schemas, stop pending work and qualify inference memory, latency and benchmark provenance |
 | **0.3.0** | Read-only investigation | 009, 010, 014, 028, 032, 035, 042 | Choose a folder, discover files and answer with evidence using guided tools |
 | **0.4.0** | Reliable multi-turn work | 011, 015, 020, 027, 029, 036, 039, 043 | Restore history, enforce budgets, evaluate real tasks and interpret attached images and individually approved agent screenshots locally |
-| **0.5.0** | Embedded inference | 037, 040, 041 | Pin installs, optimize visible-answer latency and prefix reuse, and qualify optional MTP |
+| **0.5.0** | Native speech and embedded inference | 037, 040, 041, 044, 045, 049 | Pin installs, optimize visible-answer latency and prefix reuse, and qualify optional MTP. Dictate into the editable composer and opt into streamed spoken replies locally |
+| **0.5.1** | Live conversation | 046, 047, 048, 050 | Hands-free turns in a visible glass control with captions, interruption, echo suppression and measured latency |
 | **0.6.0** | Reviewed edits | 008, 022, 031 | Preview changes, verify outcomes and undo a turn |
 | **0.7.0** | Approved execution | 012, 013 | Require explicit approval for each sandboxed shell action |
 | **0.8.0** | Native experience | 016, 017, 018, 024 | Ship accessible onboarding, diagnostics, privacy controls and signed builds |
@@ -74,3 +75,9 @@ Computer control remains a post-1.0 research direction. Start with user-authoriz
 | Scope creep toward feature list / IDE | Non-goals; every spec needs Priority + Target-Version; 0.8.0 milestone is hardening-only |
 | Local model capability ceiling | Lean prompt ≤ 2.5k tokens; guided decoding; ledger caching; remote fallback is explicit only (never silent) |
 | macOS 27-only audience | Deliberate (ADR-002); portable pieces documented if revisited |
+
+## Voice interaction
+
+In 0.5.0 select the microphone (⌥⌘D), speak, review the transcript and send normally. Spoken replies are separately opt-in. Show permission and language failures inline and preserve typing. Audio stays transient. Submitted text follows normal chat history.
+
+In 0.5.1 explicitly enter live mode in the same window. Show a responsive waveform and captions while listening, a quiet thinking indicator, playback and tool activity, and an amber pause for visual approval. Escape exits. No wake word, background monitoring, spoken consent or Siri integration. Qualify against SPEC-050 before enabling continuous turns.

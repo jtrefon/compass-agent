@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 struct ModelFileProgress: Sendable, Equatable {
@@ -8,10 +9,12 @@ struct ModelFileProgress: Sendable, Equatable {
 }
 
 enum ModelDownloadError: Error, LocalizedError, Equatable, Sendable {
+    case digestMismatch(String)
     case invalidFile(file: String, minimumBytes: Int64, actualBytes: Int64)
 
     var errorDescription: String? {
         switch self {
+        case let .digestMismatch(name): "Model checksum failed for \(name)."
         case let .invalidFile(file, minimumBytes, actualBytes):
             "Model file \(file) is incomplete: expected at least \(minimumBytes) bytes, got \(actualBytes)."
         }
@@ -73,11 +76,76 @@ struct ModelStore: Sendable {
     func ensureAvailable(
         progress: @escaping @Sendable (ModelFileProgress) -> Void = { _ in }
     ) async throws -> ModelInstallState {
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        let total = spec.requiredFiles.count
+        let manager = FileManager.default
+        if let pin = spec.pin {
+            return try await install(pin, progress: progress)
+        }
+        try manager.createDirectory(at: directory, withIntermediateDirectories: true)
+        try await fetch(into: directory, files: spec.requiredFiles, progress: progress)
+        return state()
+    }
+
+    private func install(
+        _ pin: ModelPin,
+        progress: @escaping @Sendable (ModelFileProgress) -> Void
+    ) async throws -> ModelInstallState {
+        let manager = FileManager.default
+        let staging = baseDirectory.appendingPathComponent(UUID().uuidString)
+        var missing: [ModelSpec.RequiredFile] = []
+        for file in spec.requiredFiles {
+            let source = directory.appendingPathComponent(file.name)
+            guard let digest = pin.digests[file.name] else { throw ModelDownloadError.digestMismatch(file.name) }
+            guard fileSize(at: source) >= file.minimumBytes, try checksum(source) == digest else {
+                missing.append(file)
+                continue
+            }
+        }
+        if missing.isEmpty { return state() }
+        try manager.createDirectory(at: staging, withIntermediateDirectories: true)
+        defer { try? manager.removeItem(at: staging) }
+        for file in spec.requiredFiles where !missing.contains(file) {
+            try manager.copyItem(at: directory.appendingPathComponent(file.name), to: staging.appendingPathComponent(file.name))
+        }
+        try await fetch(into: staging, files: missing, progress: progress)
+        for file in spec.requiredFiles {
+            guard try checksum(staging.appendingPathComponent(file.name)) == pin.digests[file.name] else {
+                throw ModelDownloadError.digestMismatch(file.name)
+            }
+        }
+        try Task.checkCancellation()
+        if manager.fileExists(atPath: directory.path) {
+            _ = try manager.replaceItemAt(
+                directory,
+                withItemAt: staging,
+                backupItemName: spec.storageName + ".rollback",
+                options: .withoutDeletingBackupItem
+            )
+        } else {
+            try manager.moveItem(at: staging, to: directory)
+        }
+        return state()
+    }
+
+    private func checksum(_ url: URL) throws -> String {
+        let handle = try FileHandle(forReadingFrom: url)
+        defer { try? handle.close() }
+        var hash = SHA256()
+        while let block = try handle.read(upToCount: 1024 * 1024), !block.isEmpty {
+            try Task.checkCancellation()
+            hash.update(data: block)
+        }
+        return hash.finalize().map { String(format: "%02x", $0) }.joined()
+    }
+
+    private func fetch(
+        into directory: URL,
+        files: [ModelSpec.RequiredFile],
+        progress: @escaping @Sendable (ModelFileProgress) -> Void
+    ) async throws {
+        let total = files.count
         var completed = 0
 
-        for file in spec.requiredFiles {
+        for file in files {
             let destination = directory.appendingPathComponent(file.name)
             if fileSize(at: destination) >= file.minimumBytes {
                 completed += 1
@@ -125,14 +193,13 @@ struct ModelStore: Sendable {
                 }
             }
         }
-        return state()
     }
 
     private func remoteURL(for file: String) -> URL {
         var components = URLComponents()
         components.scheme = "https"
         components.host = "huggingface.co"
-        components.path = "/\(spec.id)/resolve/main/\(file)"
+        components.path = "/\(spec.id)/resolve/\(spec.pin?.revision ?? "main")/\(file)"
         // Scheme/host are fixed and path is percent-encoded by URLComponents, so a nil URL is impossible here.
         // swiftlint:disable:next force_unwrapping
         return components.url!

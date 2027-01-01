@@ -100,7 +100,7 @@ struct ChatViewRenderTests {
     func rendersTranscript() async throws {
         let (container, _) = try makeContainer(mode: .rich)
         container.chatViewModel.send("Read note.txt")
-        #expect(await waitFor { !container.chatViewModel.isSending && container.chatViewModel.messages.count == 4 })
+        try #require(await waitFor { !container.chatViewModel.isSending && container.chatViewModel.messages.count == 4 })
         #expect(container.chatViewModel.messages.map(\.role) == [.user, .assistant, .tool, .assistant])
         #expect(container.chatViewModel.messages[1].toolCalls.first?.name == "read")
         #expect(container.chatViewModel.messages[2].toolResult?.content.contains("hello") == true)

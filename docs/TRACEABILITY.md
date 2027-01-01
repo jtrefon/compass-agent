@@ -126,7 +126,7 @@
 | SPEC-028 | v0.3.0 · P0 | SPEC-028-AC2 — Enforce the sandbox on the read-only search helper | green | `Tests/WorkspaceTests.swift::hiddenMatches` |
 | SPEC-028 | v0.3.0 · P0 | SPEC-028-AC3 — Zero outbound network with the local provider | green | `Tests/WorkspaceTests.swift::localSession` |
 | SPEC-028 | v0.3.0 · P0 | SPEC-028-AC4 — No silent cloud fallback | green | `Tests/MLXModelProviderTests.swift::refusesMissingModel` — refuses to stream when the model is not installed |
-| SPEC-028 | v0.3.0 · P0 | SPEC-028-AC5 — No leftover background processes | green | `Tests/WorkspaceTests.swift::childExit`<br>`Tests/WorkspaceTests.swift::cancelStartedSearch` |
+| SPEC-028 | v0.3.0 · P0 | SPEC-028-AC5 — No leftover background processes | green | `Tests/WorkspaceTests.swift::childExit`<br>`Tests/WorkspaceTests.swift::cancelStartedSearch`<br>`Tests/WorkspaceTests.swift::concurrentHelperExits` |
 | SPEC-029 | v0.4.0 · P0 | SPEC-029-AC1 — The ledger tracks the working set explicitly | green | `Tests/ContextTests.swift::cachedReads`<br>`Tests/ContextTests.swift::evidenceJournal`<br>`Tests/ContextTests.swift::searchEvidence` |
 | SPEC-029 | v0.4.0 · P0 | SPEC-029-AC2 — Redundant re-reads are detected and short-circuited | green | `Tests/ContextTests.swift::cachedReads` |
 | SPEC-029 | v0.4.0 · P0 | SPEC-029-AC3 — Compaction preserves rules and ledger facts | green | `Tests/ContextTests.swift::compact` |
@@ -143,7 +143,7 @@
 | SPEC-031 | v0.6.0 · P1 | SPEC-031-AC4 — One review surface handles approval and diff evidence | draft | **MISSING** |
 | SPEC-032 | v0.3.0 · P2 | SPEC-032-AC1 — Run lifecycle events are recorded | green | `Tests/TraceWiringTests.swift::runLifecycleEventsRecorded` — successful and failed runs record lifecycle events |
 | SPEC-032 | v0.3.0 · P2 | SPEC-032-AC2 — Tool events record decisions, not arguments | green | `Tests/TraceWiringTests.swift::toolEventsRecorded` — tool events record decisions without arguments |
-| SPEC-032 | v0.3.0 · P2 | SPEC-032-AC3 — Generation timing is recorded | green | `Tests/TraceWiringTests.swift::generationTimingRecorded` — generation timing events recorded |
+| SPEC-032 | v0.3.0 · P2 | SPEC-032-AC3 — Generation timing is recorded | green | `Tests/TraceWiringTests.swift::generationTimingRecorded` — generation timing events recorded<br>`Tests/TraceWiringTests.swift::toolOnlyTiming`<br>`Tests/TraceWiringTests.swift::emptyToolsHaveNoFirstDelta` |
 | SPEC-032 | v0.3.0 · P2 | SPEC-032-AC4 — Trace fields stay local and content-free | green | `Tests/TraceWiringTests.swift::traceStaysContentFree` — trace contains no prompts paths or secrets |
 | SPEC-033 | v0.2.0 · P2 | SPEC-033-AC1 — Block-structured rendering | green | `Tests/RichMarkdownTests.swift::structuredReplyRendersWithoutFailing` — structured reply renders without failing |
 | SPEC-033 | v0.2.0 · P2 | SPEC-033-AC2 — Syntax-highlighted code blocks | green | `Tests/RichMarkdownTests.swift::structuredReplyRendersWithoutFailing` — structured reply renders without failing |
@@ -162,9 +162,9 @@
 | SPEC-036 | v0.4.0 · P0 | SPEC-036-AC2 — Quality | green | `Tests/OutcomeTests.swift::local` |
 | SPEC-036 | v0.4.0 · P0 | SPEC-036-AC3 — Latency | green | `Tests/OutcomeTests.swift::distribution` |
 | SPEC-036 | v0.4.0 · P0 | SPEC-036-AC4 — Explicit user constraints | green | `Tests/OutcomeTests.swift::local` |
-| SPEC-037 | v0.5.0 · P0 | SPEC-037-AC1 — Install | draft | **MISSING** |
-| SPEC-037 | v0.5.0 · P0 | SPEC-037-AC2 — Reuse | draft | **MISSING** |
-| SPEC-037 | v0.5.0 · P0 | SPEC-037-AC3 — Isolation | draft | **MISSING** |
+| SPEC-037 | v0.5.0 · P0 | SPEC-037-AC1 — Install | green | `Tests/ModelStoreTests.swift::atomicActivation`<br>`Tests/ModelStoreTests.swift::installAndRepair` |
+| SPEC-037 | v0.5.0 · P0 | SPEC-037-AC2 — Reuse | green | `Tests/InferenceQualificationTests.swift::cacheScope`<br>`Tests/ResponseProfileTests.swift::paired` |
+| SPEC-037 | v0.5.0 · P0 | SPEC-037-AC3 — Isolation | green | `Tests/WorkspaceTests.swift::isolatedSwitch` |
 | SPEC-038 | v0.2.1 · P0 | SPEC-038-AC1 — Bound reusable MLX allocations | green | `Tests/MLXLiveRuntimeTests.swift::allocatorBudget` — the live loader bounds reusable buffers and respects a lower limit |
 | SPEC-038 | v0.2.1 · P0 | SPEC-038-AC2 — Preserve both workloads | green | script `Scripts/benchmark.sh` |
 | SPEC-038 | v0.2.1 · P0 | SPEC-038-AC3 — Measure warm reload separately | green | script `Scripts/benchmark.sh` |
@@ -174,18 +174,44 @@
 | SPEC-039 | v0.4.0 · P1 | SPEC-039-AC3 — Isolation | green | `Tests/VisionTests.swift::authorizeEachCapture` |
 | SPEC-039 | v0.4.0 · P1 | SPEC-039-AC4 — Qualification | green | `Tests/MLXProviderIntegrationTests.swift::realVision`<br>`Tests/VisionTests.swift::missingVision`<br>`Tests/VisionTests.swift::weightsIndex` |
 | SPEC-039 | v0.4.0 · P1 | SPEC-039-AC5 — Select checkpoint components before reading weights | green | `Tests/MLXChatEngineTests.swift::checkpointComponents` — Only text sessions exclude vision tensors before checkpoint reads |
-| SPEC-040 | v0.5.0 · P1 | SPEC-040-AC1 — Compatibility | draft | **MISSING** |
-| SPEC-040 | v0.5.0 · P1 | SPEC-040-AC2 — Correctness | draft | **MISSING** |
-| SPEC-040 | v0.5.0 · P1 | SPEC-040-AC3 — Performance | draft | **MISSING** |
-| SPEC-041 | v0.5.0 · P1 | SPEC-041-AC1 — Separate latency | draft | **MISSING** |
-| SPEC-041 | v0.5.0 · P1 | SPEC-041-AC2 — Thinking budgets | draft | **MISSING** |
-| SPEC-041 | v0.5.0 · P1 | SPEC-041-AC3 — Cache isolation | draft | **MISSING** |
-| SPEC-041 | v0.5.0 · P1 | SPEC-041-AC4 — Model qualification | draft | **MISSING** |
+| SPEC-040 | v0.5.0 · P1 | SPEC-040-AC1 — Compatibility | green | `Tests/InferenceQualificationTests.swift::incompatible` |
+| SPEC-040 | v0.5.0 · P1 | SPEC-040-AC2 — Correctness | green | `Tests/InferenceQualificationTests.swift::quality`<br>`Tests/LiveMTPTests.swift::safety`<br>`Tests/LiveMTPTests.swift::forcedRejection` |
+| SPEC-040 | v0.5.0 · P1 | SPEC-040-AC3 — Performance | green | `Tests/InferenceQualificationTests.swift::throughput` |
+| SPEC-040 | v0.5.0 · P1 | SPEC-040-AC4 — Bounded speculative prefill | green | `Tests/ResponseProfileTests.swift::boundedPrefill` |
+| SPEC-040 | v0.5.0 · P1 | SPEC-040-AC5 — Observe prefill memory | green | `Tests/ResponseProfileTests.swift::peakBetweenEvents` |
+| SPEC-040 | v0.5.0 · P1 | SPEC-040-AC6 — Release temporary activations between layers | green | `Tests/ResponseProfileTests.swift::layerProjection` |
+| SPEC-040 | v0.5.0 · P1 | SPEC-040-AC7 — Compact convolution history | green | `Tests/MTPQualificationTests.swift::compactHistory` |
+| SPEC-040 | v0.5.0 · P1 | SPEC-040-AC8 — Live evidence | green | `Tests/GuidanceTests.swift::rejectedSessionCannotFallBack`<br>`Tests/LiveMTPTests.swift::outcomes`<br>`Tests/LiveMTPTests.swift::safety`<br>`Tests/MTPQualificationTests.swift::promptChunks`<br>`Tests/MTPQualificationTests.swift::telemetry`<br>`Tests/MTPQualificationTests.swift::liveTiming` |
+| SPEC-041 | v0.5.0 · P1 | SPEC-041-AC1 — Separate latency | green | `Tests/InferenceQualificationTests.swift::nearestRank`<br>`Tests/ResponseProfileTests.swift::paired` |
+| SPEC-041 | v0.5.0 · P1 | SPEC-041-AC2 — Thinking budgets | green | `Tests/InferenceQualificationTests.swift::starvation`<br>`Tests/ResponseProfileTests.swift::paired` |
+| SPEC-041 | v0.5.0 · P1 | SPEC-041-AC3 — Cache isolation | green | `Tests/InferenceQualificationTests.swift::cacheScope`<br>`Tests/ResponseProfileTests.swift::paired` |
+| SPEC-041 | v0.5.0 · P1 | SPEC-041-AC4 — Model qualification | green | `Tests/InferenceQualificationTests.swift::quality` |
 | SPEC-042 | v0.3.0 · P0 | SPEC-042-AC1 — Bundle the sandboxed helper | green | script `Scripts/runtime-check.sh` |
 | SPEC-042 | v0.3.0 · P0 | SPEC-042-AC2 — Single MLX runtime | green | script `Scripts/runtime-check.sh` |
 | SPEC-042 | v0.3.0 · P0 | SPEC-042-AC3 — Release performance | green | script `Scripts/benchmark.sh` |
 | SPEC-043 | v0.4.0 · P1 | SPEC-043-AC1 — One approval per frame | green | `Tests/GuidanceTests.swift::noArgumentScreenshot`<br>`Tests/VisionTests.swift::authorizeEachCapture`<br>`Tests/VisionTests.swift::targetCannotBeSuppliedByModel` |
 | SPEC-043 | v0.4.0 · P1 | SPEC-043-AC2 — Explicit scope | green | `Tests/VisionTests.swift::region`<br>`Tests/VisionTests.swift::chooseTarget` |
 | SPEC-043 | v0.4.0 · P1 | SPEC-043-AC3 — Ephemeral observation | green | `Tests/MLXProviderIntegrationTests.swift::screenshotObservation`<br>`Tests/VisionTests.swift::ephemeral` |
+| SPEC-044 | v0.5.0 · P0 | SPEC-044-AC1 — Preview | green | `Tests/VoiceTests.swift::revisions` |
+| SPEC-044 | v0.5.0 · P0 | SPEC-044-AC2 — Commit | green | `Tests/VoiceTests.swift::finalWords`<br>`Tests/VoiceTests.swift::nativeDrain`<br>`Tests/VoiceTests.swift::stoppedBeforeDeviceReady` |
+| SPEC-044 | v0.5.0 · P0 | SPEC-044-AC3 — Recovery | green | `Tests/VoiceTests.swift::unavailable`<br>`Tests/VoiceTests.swift::nativeDeviceError`<br>`Tests/VoiceTests.swift::installedLanguage`<br>`Tests/VoiceTests.swift::boundedAudio`<br>`Tests/VoiceTests.swift::interruptedTranscript` |
+| SPEC-045 | v0.5.0 · P0 | SPEC-045-AC1 — Streaming | green | `Tests/VoiceTests.swift::sentences` |
+| SPEC-045 | v0.5.0 · P0 | SPEC-045-AC2 — Stop | green | `Tests/VoiceTests.swift::interrupt`<br>`Tests/VoiceTests.swift::systemOutput` |
+| SPEC-045 | v0.5.0 · P0 | SPEC-045-AC3 — Opt in | green | `Tests/VoiceTests.swift::silent` |
+| SPEC-046 | v0.5.1 · P0 | SPEC-046-AC1 — Start | draft | **MISSING** |
+| SPEC-046 | v0.5.1 · P0 | SPEC-046-AC2 — Endpoint | draft | **MISSING** |
+| SPEC-046 | v0.5.1 · P0 | SPEC-046-AC3 — Exit | draft | **MISSING** |
+| SPEC-047 | v0.5.1 · P0 | SPEC-047-AC1 — Echo | draft | **MISSING** |
+| SPEC-047 | v0.5.1 · P0 | SPEC-047-AC2 — Interrupt | draft | **MISSING** |
+| SPEC-047 | v0.5.1 · P0 | SPEC-047-AC3 — Fallback | draft | **MISSING** |
+| SPEC-048 | v0.5.1 · P1 | SPEC-048-AC1 — Presence | draft | **MISSING** |
+| SPEC-048 | v0.5.1 · P1 | SPEC-048-AC2 — Access | draft | **MISSING** |
+| SPEC-048 | v0.5.1 · P1 | SPEC-048-AC3 — Review | draft | **MISSING** |
+| SPEC-049 | v0.5.0 · P0 | SPEC-049-AC1 — Capture | green | `Tests/VoiceTests.swift::explicitStart`<br>`Tests/VoiceTests.swift::rejectedAccess` |
+| SPEC-049 | v0.5.0 · P0 | SPEC-049-AC2 — Approval | green | `Tests/VoiceTests.swift::lateEvents`<br>`Tests/VoiceTests.swift::nativeAbort`<br>`Tests/VoiceTests.swift::earlyFinish` |
+| SPEC-049 | v0.5.0 · P0 | SPEC-049-AC3 — Output | green | `Tests/VoiceTests.swift::sensitiveOutput` |
+| SPEC-050 | v0.5.1 · P0 | SPEC-050-AC1 — Input latency | draft | **MISSING** |
+| SPEC-050 | v0.5.1 · P0 | SPEC-050-AC2 — Response | draft | **MISSING** |
+| SPEC-050 | v0.5.1 · P0 | SPEC-050-AC3 — Safety | draft | **MISSING** |
 
-Specs: 43 · Acceptance criteria: 183 · Tagged tests: 139
+Specs: 50 · Acceptance criteria: 209 · Tagged tests: 188

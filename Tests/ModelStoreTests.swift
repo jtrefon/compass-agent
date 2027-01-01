@@ -199,3 +199,87 @@ private extension URL {
         FileManager.default.fileExists(atPath: path)
     }
 }
+
+extension ModelStoreTests {
+    // spec: SPEC-037-AC1
+    @Test func atomicActivation() async throws {
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: base) }
+        let revision = String(repeating: "a", count: 40)
+        let digest = "88d4266fd4e6338d13b845fcf289579d209c897823b9217da3e161936f031589"
+        let spec = ModelSpec(
+            id: "org/test",
+            storageName: "test",
+            displayName: "Pin",
+            contextLength: 64,
+            toolCallFormat: .qwen35,
+            requiredFiles: [.init(name: "config.json", minimumBytes: 4)],
+            pin: ModelPin(revision: revision, digests: ["config.json": digest])
+        )
+        let old = base.appendingPathComponent("test")
+        try FileManager.default.createDirectory(at: old, withIntermediateDirectories: true)
+        let file = old.appendingPathComponent("config.json")
+        try Data("prev".utf8).write(to: file)
+        let bad = FakeFileDownloader(payloads: ["config.json": Data("abcd!".utf8)])
+        let rejected = ModelStore(spec: spec, baseDirectory: base, downloader: bad)
+        await #expect(throws: ModelDownloadError.self) { try await rejected.ensureAvailable() }
+        #expect(try String(contentsOf: file, encoding: .utf8) == "prev")
+        let good = FakeFileDownloader(payloads: ["config.json": Data("abcd".utf8)])
+        let store = ModelStore(spec: spec, baseDirectory: base, downloader: good)
+        #expect(try await store.ensureAvailable().isInstalled)
+        #expect(try String(contentsOf: file, encoding: .utf8) == "abcd")
+        #expect(try String(contentsOf: base.appendingPathComponent("test.rollback/config.json"), encoding: .utf8) == "prev")
+        #expect(try await store.ensureAvailable().isInstalled)
+        let requests = await good.requests
+        #expect(requests.count == 1)
+        #expect(requests.first?.url.path.contains(revision) == true)
+        let catalog = ModelCatalog.default
+        let pin = try #require(catalog.pin)
+        #expect(pin.revision.count == 40)
+        #expect(Set(pin.digests.keys) == Set(catalog.requiredFiles.map(\.name)))
+    }
+}
+
+@MainActor
+extension ModelStoreTests {
+    // spec: SPEC-037-AC1
+    @Test func installAndRepair() async throws {
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: base) }
+        let bytes = Data("abcd".utf8)
+        let names = ["config", "weights"]
+        let digest = "88d4266fd4e6338d13b845fcf289579d209c897823b9217da3e161936f031589"
+        let pin = ModelPin(
+            revision: String(repeating: "b", count: 40),
+            digests: Dictionary(uniqueKeysWithValues: names.map { ($0, digest) })
+        )
+        let spec = ModelSpec(
+            id: "org/test",
+            storageName: "tiny",
+            displayName: "Fixture",
+            contextLength: 128,
+            toolCallFormat: .qwen35,
+            requiredFiles: names.map { .init(name: $0, minimumBytes: 4) },
+            pin: pin
+        )
+        let transport = FakeFileDownloader(payloads: ["config": bytes, "weights": bytes])
+        let store = ModelStore(spec: spec, baseDirectory: base, downloader: transport)
+        let app = AppContainer(modelStore: store)
+        let chat = app.chatViewModel
+        await chat.installModel(store)
+        #expect(chat.errorMessage == nil)
+        #expect(store.state().isInstalled)
+        try Data("oops".utf8).write(to: store.directory.appendingPathComponent("config"))
+        await chat.installModel(store)
+        #expect(await transport.requests.map(\.url.lastPathComponent) == ["config", "weights", "config"])
+        #expect(try Data(contentsOf: store.directory.appendingPathComponent("weights")) == bytes)
+        let failed = ModelStore(
+            spec: spec,
+            baseDirectory: base.appendingPathComponent("failed"),
+            downloader: FakeFileDownloader(payloads: ["config": Data("fail".utf8), "weights": bytes])
+        )
+        await chat.installModel(failed)
+        #expect(chat.errorMessage?.contains("config") == true)
+        #expect(!chat.loading)
+    }
+}
