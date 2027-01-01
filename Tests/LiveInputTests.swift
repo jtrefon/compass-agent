@@ -49,6 +49,7 @@ struct LiveInputTests {
         let target = try #require(AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: 16000, channels: 1, interleaved: false))
         var level = 0.0
         var words = ""
+        var detected = false
         let voice = NativeVoice(liveInput: { _, update in
             LiveMicrophone(
                 recognizer: recognizer, converter: AnalyzerInputConverter(analyzerFormat: target),
@@ -60,7 +61,7 @@ struct LiveInputTests {
                 switch event {
                 case let .level(value): level = value
                 case let .words(text, _): words = text
-                case .activity: break
+                case let .activity(value): detected = value
                 }
             }
         }
@@ -68,29 +69,24 @@ struct LiveInputTests {
         voice.finish()
         try await task.value
         #expect(words == "Final.")
+        #expect(detected)
         #expect(await recognizer.received > 0)
     }
 }
 
 extension LiveInputTests {
     // spec: SPEC-046-AC2
-    @Test func speechAndActivity() async throws {
-        let activity = AsyncThrowingStream<Bool, Error>.makeStream()
-        let speech = AsyncThrowingStream<(String, Bool), Error>.makeStream()
-        activity.continuation.yield(true)
-        speech.continuation.yield(("word", false))
-        speech.continuation.yield(("words", true))
-        activity.continuation.yield(false)
-        speech.continuation.finish()
-        activity.continuation.finish()
-        var speaking: [Bool] = []
-        var phrases: [String] = []
-        try await LiveMicrophone.relay(activity: activity.stream, words: speech.stream) { event in
-            if case let .activity(value) = event { speaking.append(value) }
-            if case let .words(value, final) = event, final { phrases.append(value) }
-        }
-        #expect(speaking == [true, false])
-        #expect(phrases == ["words"])
+    @Test func speechAndActivity() {
+        var activity = LiveActivity()
+        #expect(activity.observe(level: 0, duration: 1) == nil)
+        #expect(activity.observe(level: 0.8, duration: 0.01) == nil)
+        #expect(activity.observe(level: 0, duration: 0.1) == nil)
+        #expect(activity.observe(level: 0.8, duration: 0.05) == true)
+        #expect(activity.observe(level: 0.7, duration: 0.15) == nil)
+        #expect(activity.observe(level: 0, duration: 0.05) == nil)
+        #expect(activity.observe(level: 0.6, duration: 0.05) == nil)
+        #expect(activity.observe(level: 0, duration: 0.14) == false)
+        #expect(activity.observe(level: 0, duration: 1) == nil)
     }
 
     // spec: SPEC-047-AC3
@@ -110,7 +106,7 @@ extension LiveInputTests {
 }
 
 extension LiveInputTests {
-    private static let marker = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+    private nonisolated static let marker = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
         .deletingLastPathComponent().appendingPathComponent(".build/run-live-speech")
 
     // spec: SPEC-046-AC2
@@ -119,15 +115,16 @@ extension LiveInputTests {
         let language = try #require(await SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: "en-US")))
         try #require(await SpeechTranscriber.installedLocales.contains(language))
         let recognizer = LocalRecognition(locale: language)
-        let converter = try await AnalyzerInputConverter.converter(compatibleWith: [recognizer.transcriber, recognizer.detector])
+        let converter = try await AnalyzerInputConverter.converter(compatibleWith: [recognizer.transcriber])
         let frames = AsyncStream<LiveMicrophone.Frames.Continuation>.makeStream()
-        var heard = false
+        var transitions: [Bool] = []
         let microphone = LiveMicrophone(
             recognizer: recognizer, converter: converter, start: { frames.continuation.yield($0) }, stop: {},
-            update: { event in if case .activity(true) = event { heard = true } }
+            update: { event in if case let .activity(value) = event { transitions.append(value) } }
         )
         try await microphone.begin()
-        let sink = try #require(await frames.stream.first { _ in true })
+        var iterator = frames.stream.makeAsyncIterator()
+        let sink = try #require(await iterator.next())
         var transcript = ""
         let results = Task {
             try await microphone.results { text, final in if final { transcript += text } }
@@ -135,29 +132,47 @@ extension LiveInputTests {
         let speaker = AVSpeechSynthesizer()
         let phrase = AVSpeechUtterance(string: "The blue bicycle is next to the garden.")
         phrase.voice = AVSpeechSynthesisVoice(language: "en-US")
-        let done = AsyncStream<Void>.makeStream()
-        speaker.write(phrase, toBufferCallback: Self.render(to: sink, done: done.continuation))
-        for await _ in done.stream {}
+        let audio = LiveMicrophone.Frames.makeStream(bufferingPolicy: .bufferingOldest(512))
+        speaker.write(phrase, toBufferCallback: Self.render(to: audio.continuation))
+        var last: AVReadOnlyAudioPCMBuffer?
+        for try await buffer in audio.stream {
+            if last == nil { try await Self.silence(buffer, sink) }
+            last = buffer
+            guard case .enqueued = sink.yield(buffer) else { throw VoiceFailure.device }
+            try await Task.sleep(for: .seconds(Double(buffer.frameLength) / buffer.format.sampleRate))
+        }
+        if let last { try await Self.silence(last, sink) }
         await microphone.finalize()
         try await results.value
         await microphone.close()
-        #expect(heard)
+        #expect(transitions.first == true)
+        #expect(transitions.last == false)
         #expect(transcript.localizedCaseInsensitiveContains("blue bicycle"))
         #expect(transcript.localizedCaseInsensitiveContains("garden"))
         withExtendedLifetime(speaker) {}
     }
 
+    private static func silence(_ sample: AVReadOnlyAudioPCMBuffer, _ sink: LiveMicrophone.Frames.Continuation) async throws {
+        let count = AVAudioFrameCount(sample.format.sampleRate / 20)
+        let silence = try #require(AVAudioPCMBuffer(pcmFormat: sample.format, frameCapacity: count))
+        silence.frameLength = count
+        let frame = AVReadOnlyAudioPCMBuffer(copying: silence)
+        for _ in 0 ..< 20 {
+            guard case .enqueued = sink.yield(frame) else { throw VoiceFailure.device }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+    }
+
     private nonisolated static func render(
-        to sink: LiveMicrophone.Frames.Continuation, done: AsyncStream<Void>.Continuation
+        to sink: LiveMicrophone.Frames.Continuation
     ) -> @Sendable (AVAudioBuffer) -> Void {
         { buffer in
             guard let pcm = buffer as? AVAudioPCMBuffer, pcm.frameLength > 1 else {
-                done.finish()
+                sink.finish()
                 return
             }
             if case .dropped = sink.yield(AVReadOnlyAudioPCMBuffer(copying: pcm)) {
                 sink.finish(throwing: VoiceFailure.device)
-                done.finish()
             }
         }
     }

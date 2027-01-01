@@ -42,6 +42,7 @@ struct LiveConversationTests {
         #expect(await waitMain { audio.events.count == 1 })
         audio.events[0](.level(0.7))
         #expect(live.level == 0.7)
+        audio.events[0](.activity(true))
         audio.events[0](.words("hel", false))
         #expect(live.caption == "hel")
         audio.events[0](.words("hello", true))
