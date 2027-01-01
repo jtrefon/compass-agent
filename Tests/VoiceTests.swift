@@ -203,6 +203,7 @@ extension VoiceTests {
 
 @MainActor
 private final class SilentSpeaker: SpeechOutput {
+    var isSpeaking: Bool { !phrases.isEmpty }
     var phrases: [String] = []
     func speak(_ utterance: AVSpeechUtterance) { phrases.append(utterance.speechString) }
     func stopSpeaking(at boundary: AVSpeechBoundary) -> Bool {
@@ -217,6 +218,7 @@ extension VoiceTests {
         let speaker = SilentSpeaker()
         let audio = NativeVoice(speaker: speaker)
         audio.speak("Preview")
+        #expect(audio.speaking)
         #expect(speaker.phrases == ["Preview"])
         audio.silence()
         #expect(speaker.phrases.isEmpty)

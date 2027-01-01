@@ -3,7 +3,7 @@ import Foundation
 import Testing
 
 @MainActor
-private final class LiveProbe: LiveAudio {
+final class LiveProbe: LiveAudio {
     var events: [@MainActor (LiveEvent) -> Void] = []
     var pending: AsyncStream<Void>.Continuation?
     var spoken: [String] = []
