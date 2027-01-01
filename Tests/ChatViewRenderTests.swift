@@ -252,3 +252,45 @@ func workspacePickerStates() throws {
     #expect(app.workspaceRoot != nil)
     #expect(MarkdownImagePolicy.offlineAsset(dir).isEmpty)
 }
+
+extension ChatViewRenderTests {
+    // spec: SPEC-048-AC1
+    // spec: SPEC-048-AC2
+    @Test func nativeLiveSurface() async throws {
+        let (container, root) = try makeContainer(mode: .rich)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let chat = container.chatViewModel
+        chat.startLive()
+        chat.live.pause()
+        #expect(render(ChatView().environmentObject(container)) != nil)
+        chat.endLive()
+
+        let audio = LiveProbe()
+        let live = LiveConversation(audio: audio, qualified: false)
+        func draw(_ expected: LivePhase) {
+            #expect(live.phase == expected)
+            let panel = LiveVoicePanel(live: live, end: live.exit)
+            #expect(render(panel, size: CGSize(width: 560, height: 130)) != nil)
+        }
+        live.start(send: { _ in }, interrupt: {})
+        try #require(await waitMain { !audio.events.isEmpty })
+        draw(.listening)
+        audio.events.first?(.words("Read this.", true))
+        live.finish()
+        try #require(await waitMain { live.phase == .review })
+        draw(.review)
+        live.confirm()
+        draw(.thinking)
+        live.tool()
+        draw(.tool)
+        live.play("Done.")
+        draw(.speaking)
+        live.completed()
+        audio.speaking = false
+        try #require(await waitMain { live.phase == .paused })
+        draw(.paused)
+        live.pause()
+        draw(.approval)
+        live.exit()
+    }
+}

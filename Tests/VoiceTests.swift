@@ -302,3 +302,69 @@ extension VoiceTests {
         #expect(session.takeDraft("safe") == "safe")
     }
 }
+
+private actor FrameRecognizer: LiveRecognizer {
+    let events = AsyncThrowingStream<LiveEvent, Error>.makeStream()
+    private var reader: Task<Int, Never>?
+    private(set) var received = 0
+
+    func start(_ stream: AsyncStream<AnalyzerInput>) {
+        reader = Task {
+            var count = 0
+            for await _ in stream { count += 1 }
+            return count
+        }
+    }
+
+    func results(_ update: @escaping @MainActor (LiveEvent) -> Void) async throws {
+        for try await event in events.stream { await update(event) }
+    }
+
+    func finalize() async {
+        received = await reader?.value ?? 0
+        events.continuation.yield(.words("Final.", true))
+        events.continuation.finish()
+    }
+
+    func close() {
+        reader?.cancel()
+        events.continuation.finish()
+    }
+}
+
+extension VoiceTests {
+    // spec: SPEC-047-AC3
+    // spec: SPEC-046-AC2
+    @Test func frameDrain() async throws {
+        let format = try #require(AVAudioFormat(standardFormatWithSampleRate: 16000, channels: 1))
+        let buffer = try #require(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 1024))
+        #expect(LiveMicrophone.amplitude(buffer) == 0)
+        buffer.frameLength = 1024
+        let channel = try #require(buffer.floatChannelData?[0])
+        for index in 0 ..< 1024 { channel[index] = 0.0625 }
+        let frame = AVReadOnlyAudioPCMBuffer(copying: buffer)
+        let recognizer = FrameRecognizer()
+        var level = 0.0
+        var words = ""
+        let voice = NativeVoice(liveInput: { _, update in
+            LiveMicrophone(
+                recognizer: recognizer, converter: AnalyzerInputConverter(analyzerFormat: format),
+                start: { sink in sink.yield(frame) }, stop: {}, update: update
+            )
+        }, speaker: nil)
+        let task = Task {
+            try await voice.capture(processed: false) { event in
+                switch event {
+                case let .level(value): level = value
+                case let .words(text, _): words = text
+                case .activity: break
+                }
+            }
+        }
+        #expect(await waitMain { level == 0.5 })
+        voice.finish()
+        try await task.value
+        #expect(words == "Final.")
+        #expect(await recognizer.received > 0)
+    }
+}
