@@ -1,7 +1,7 @@
 ---
 ID: SPEC-047
 Title: Voice interruption and echo
-Status: draft
+Status: red
 Owner: "@jack"
 Created: 2026-12-29
 Verified: TBD
@@ -35,6 +35,10 @@ ADRs: ADR-023
 **Then** offer push-to-talk without accidental submissions.
 
 **Verified-By:** test
+
+## Constraints
+
+Use native voice processing on duplex capture. Require activity and non-echo speech before interrupting. Discard ambiguous playback overlaps. On capture or route failure stop both audio paths and require manual input. Never infer tool consent from speech.
 
 ## Out of scope
 

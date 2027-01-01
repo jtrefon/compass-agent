@@ -198,20 +198,20 @@
 | SPEC-045 | v0.5.0 · P0 | SPEC-045-AC1 — Streaming | green | `Tests/VoiceTests.swift::sentences` |
 | SPEC-045 | v0.5.0 · P0 | SPEC-045-AC2 — Stop | green | `Tests/VoiceTests.swift::interrupt`<br>`Tests/VoiceTests.swift::systemOutput` |
 | SPEC-045 | v0.5.0 · P0 | SPEC-045-AC3 — Opt in | green | `Tests/VoiceTests.swift::silent` |
-| SPEC-046 | v0.5.1 · P0 | SPEC-046-AC1 — Start | draft | **MISSING** |
-| SPEC-046 | v0.5.1 · P0 | SPEC-046-AC2 — Endpoint | draft | **MISSING** |
-| SPEC-046 | v0.5.1 · P0 | SPEC-046-AC3 — Exit | draft | **MISSING** |
-| SPEC-047 | v0.5.1 · P0 | SPEC-047-AC1 — Echo | draft | **MISSING** |
-| SPEC-047 | v0.5.1 · P0 | SPEC-047-AC2 — Interrupt | draft | **MISSING** |
-| SPEC-047 | v0.5.1 · P0 | SPEC-047-AC3 — Fallback | draft | **MISSING** |
-| SPEC-048 | v0.5.1 · P1 | SPEC-048-AC1 — Presence | draft | **MISSING** |
-| SPEC-048 | v0.5.1 · P1 | SPEC-048-AC2 — Access | draft | **MISSING** |
-| SPEC-048 | v0.5.1 · P1 | SPEC-048-AC3 — Review | draft | **MISSING** |
+| SPEC-046 | v0.5.1 · P0 | SPEC-046-AC1 — Start | red | `Tests/ChatViewModelTests.swift::reviewedVoiceMessage`<br>`Tests/LiveConversationTests.swift::automaticTurn` |
+| SPEC-046 | v0.5.1 · P0 | SPEC-046-AC2 — Endpoint | red | `Tests/ChatViewModelTests.swift::continuousChat`<br>`Tests/LiveConversationTests.swift::automaticTurn`<br>`Tests/LiveInputTests.swift::frameDrain`<br>`Tests/LiveInputTests.swift::speechAndActivity`<br>`Tests/LiveInputTests.swift::localRoundTrip`<br>`Tests/LiveInputTests.swift::interleavedMeter` |
+| SPEC-046 | v0.5.1 · P0 | SPEC-046-AC3 — Exit | red | `Tests/LiveConversationTests.swift::visualApproval`<br>`Tests/LiveConversationTests.swift::immediateFinish` |
+| SPEC-047 | v0.5.1 · P0 | SPEC-047-AC1 — Echo | red | `Tests/LiveConversationTests.swift::bargeIn` |
+| SPEC-047 | v0.5.1 · P0 | SPEC-047-AC2 — Interrupt | red | `Tests/LiveConversationTests.swift::bargeIn`<br>`Tests/LiveConversationTests.swift::interruptionDuringCancellation` |
+| SPEC-047 | v0.5.1 · P0 | SPEC-047-AC3 — Fallback | red | `Tests/LiveConversationTests.swift::fallback`<br>`Tests/LiveInputTests.swift::frameDrain`<br>`Tests/LiveInputTests.swift::lostLiveRoute` |
+| SPEC-048 | v0.5.1 · P1 | SPEC-048-AC1 — Presence | red | `Tests/ChatViewRenderTests.swift::nativeLiveSurface`<br>`Tests/LiveConversationTests.swift::automaticTurn` |
+| SPEC-048 | v0.5.1 · P1 | SPEC-048-AC2 — Access | red | `Tests/ChatViewRenderTests.swift::nativeLiveSurface`<br>`Tests/LiveConversationTests.swift::accessibility` |
+| SPEC-048 | v0.5.1 · P1 | SPEC-048-AC3 — Review | red | `Tests/ChatViewModelTests.swift::livePermission`<br>`Tests/LiveConversationTests.swift::visualApproval` |
 | SPEC-049 | v0.5.0 · P0 | SPEC-049-AC1 — Capture | green | `Tests/VoiceTests.swift::explicitStart`<br>`Tests/VoiceTests.swift::rejectedAccess` |
 | SPEC-049 | v0.5.0 · P0 | SPEC-049-AC2 — Approval | green | `Tests/VoiceTests.swift::lateEvents`<br>`Tests/VoiceTests.swift::nativeAbort`<br>`Tests/VoiceTests.swift::earlyFinish` |
 | SPEC-049 | v0.5.0 · P0 | SPEC-049-AC3 — Output | green | `Tests/VoiceTests.swift::sensitiveOutput` |
-| SPEC-050 | v0.5.1 · P0 | SPEC-050-AC1 — Input latency | draft | **MISSING** |
-| SPEC-050 | v0.5.1 · P0 | SPEC-050-AC2 — Response | draft | **MISSING** |
-| SPEC-050 | v0.5.1 · P0 | SPEC-050-AC3 — Safety | draft | **MISSING** |
+| SPEC-050 | v0.5.1 · P0 | SPEC-050-AC1 — Input latency | red | `Tests/LiveConversationTests.swift::gates` |
+| SPEC-050 | v0.5.1 · P0 | SPEC-050-AC2 — Response | red | `Tests/LiveConversationTests.swift::gates` |
+| SPEC-050 | v0.5.1 · P0 | SPEC-050-AC3 — Safety | red | `Tests/LiveConversationTests.swift::gates`<br>`Tests/LiveInputTests.swift::deniedBeforeDeviceSetup`<br>`Tests/LiveRouteTrial.swift::foregroundConversation` |
 
-Specs: 50 · Acceptance criteria: 209 · Tagged tests: 188
+Specs: 50 · Acceptance criteria: 209 · Tagged tests: 215

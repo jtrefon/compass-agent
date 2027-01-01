@@ -1,7 +1,7 @@
 ---
 ID: SPEC-050
 Title: Conversation qualification
-Status: draft
+Status: red
 Owner: "@jack"
 Created: 2026-12-29
 Verified: TBD
@@ -35,6 +35,10 @@ ADRs: ADR-023
 **Then** require zero unintended approvals, audio egress or persisted audio and preserve all text performance gates.
 
 **Verified-By:** test
+
+## Constraints
+
+Use nearest-rank p95 over at least 20 complete warm samples per route (built-in and headset). Reject missing or invalid values, any safety violation or missing permission, echo, interruption, adversarial or text-gate evidence. Only a reviewed report bundled with the app can enable automatic submission.
 
 ## Out of scope
 

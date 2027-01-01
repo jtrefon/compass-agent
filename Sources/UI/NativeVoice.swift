@@ -3,6 +3,7 @@ import Speech
 
 @MainActor
 protocol SpeechOutput {
+    var isSpeaking: Bool { get }
     func speak(_ utterance: AVSpeechUtterance)
     @discardableResult func stopSpeaking(at boundary: AVSpeechBoundary) -> Bool
 }
@@ -37,12 +38,19 @@ protocol SpeechCapture: Actor {
 }
 
 @MainActor
-final class NativeVoice: VoiceIO {
+final class NativeVoice: LiveAudio {
+    typealias InputFactory = (Bool, @escaping @MainActor (LiveEvent) -> Void) async throws -> any SpeechCapture
+    private let liveInput: InputFactory
     private var synthesizer: any SpeechOutput?
     private var end: AsyncStream<Void>.Continuation?
     private let makeCapture: () async throws -> any SpeechCapture
 
-    init(speaker: any SpeechOutput? = nil, makeCapture: @escaping () async throws -> any SpeechCapture = { try await Microphone() }) {
+    init(
+        makeCapture: @escaping () async throws -> any SpeechCapture = { try await Microphone() },
+        liveInput: @escaping InputFactory = { try await LiveMicrophone(processed: $0, update: $1) },
+        speaker: any SpeechOutput? = nil
+    ) {
+        self.liveInput = liveInput
         synthesizer = speaker
         self.makeCapture = makeCapture
     }
@@ -63,10 +71,24 @@ final class NativeVoice: VoiceIO {
         end = nil
     }
 
+    var speaking: Bool { synthesizer?.isSpeaking ?? false }
+
+    func capture(processed: Bool, update: @escaping @MainActor (LiveEvent) -> Void) async throws {
+        try await record({ try await self.liveInput(processed, update) }, {
+            update(.words($0, $1))
+        })
+    }
+
     func listen(_ update: @escaping @MainActor (String, Bool) -> Void) async throws {
+        try await record(makeCapture, update)
+    }
+
+    private func record(
+        _ factory: () async throws -> any SpeechCapture, _ update: @escaping @MainActor (String, Bool) -> Void
+    ) async throws {
         let signal = AsyncStream<Void>.makeStream()
         end = signal.continuation
-        let device = try await makeCapture()
+        let device = try await factory()
         do {
             try Task.checkCancellation()
             guard end != nil else {

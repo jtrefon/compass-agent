@@ -1,7 +1,7 @@
 ---
 ID: SPEC-048
 Title: Live voice interface
-Status: draft
+Status: red
 Owner: "@jack"
 Created: 2026-12-29
 Verified: TBD
@@ -35,6 +35,10 @@ ADRs: ADR-023
 **Then** show an amber visual review state and require explicit interaction.
 
 **Verified-By:** test
+
+## Constraints
+
+Provide an in-window control, accessible listening level, caption review, interruption and exit. Offer a choice of keyboard shortcuts. Escape in a permission sheet denies the request.
 
 ## Out of scope
 

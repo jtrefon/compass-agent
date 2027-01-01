@@ -31,6 +31,7 @@ struct ModelMenu: View {
 extension ChatViewModel {
     func installModel(_ store: ModelStore) async {
         guard !loading, !isSending else { return }
+        live.exit()
         voice.cancel()
         loading = true
         errorMessage = nil

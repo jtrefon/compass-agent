@@ -16,7 +16,9 @@ Choose **Verify or install local model** in the model menu to check the pinned f
 
 Use the microphone or Option-Command-D to start dictating and again to finish. Review the finalized text in the composer before sending. Dictation requires microphone permission and an installed Apple speech model matching the Mac’s language. Compass keeps audio in memory only. Submitted text follows the same history rules as typed chat.
 
-Turn on the speaker before sending to hear new replies. Turn it off to interrupt playback. Visible answers may contain private information even with credential filtering. Use headphones around others. Leaving the app or opening an approval stops speech. Approvals always require visual interaction. Continuous conversation is planned for 0.5.1.
+Turn on the speaker before sending to hear new replies. Turn it off to interrupt playback. Visible answers may contain private information even with credential filtering. Use headphones around others. Leaving the app or opening an approval stops speech. Approvals always require visual interaction.
+
+Use the waveform or Option-Command-V for [live conversation](docs/LIVE_CONVERSATION.md). Select Finish, review the transcript and select Send. Interrupt starts a fresh turn. Escape ends the session. Hands-free submission stays gated on hardware qualification.
 
 ## Images and screenshots
 

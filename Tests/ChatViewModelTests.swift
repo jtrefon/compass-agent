@@ -69,7 +69,7 @@ func waitMain(timeout: Duration = .seconds(5), _ condition: @MainActor () -> Boo
 @MainActor
 @Suite("ChatViewModel streaming")
 struct ChatViewModelTests {
-    private func makeViewModel(provider: ControlledProvider) -> ChatViewModel {
+    private func makeViewModel(provider: ControlledProvider, audio: any LiveAudio = NativeVoice()) -> ChatViewModel {
         let registry = ToolRegistry(tools: [])
         let executor = ToolExecutor(
             registry: registry,
@@ -77,7 +77,7 @@ struct ChatViewModelTests {
             containment: PathContainment(workspaceRoot: URL(fileURLWithPath: "/tmp"))
         )
         let loop = AgentLoop(provider: provider, registry: registry, executor: executor)
-        return ChatViewModel(loop: loop)
+        return ChatViewModel(loop: loop, audio: audio)
     }
 
     // spec: SPEC-007-AC1
@@ -200,5 +200,74 @@ struct ChatViewModelTests {
         viewModel.resolveApproval(false)
         #expect(await !answer.value)
         #expect(await waitMain { !viewModel.isSending })
+    }
+}
+
+extension ChatViewModelTests {
+    // spec: SPEC-046-AC1
+    @Test func reviewedVoiceMessage() async {
+        let audio = LiveProbe()
+        let provider = ControlledProvider(scripts: [[
+            .event(.textDelta("Answer.")),
+            .event(.completed(.init(inputTokens: 2, outputTokens: 1)))
+        ]])
+        let chat = makeViewModel(provider: provider, audio: audio)
+        chat.startLive()
+        #expect(await waitMain { !audio.events.isEmpty })
+        audio.events.first?(.words("Question", true))
+        chat.live.finish()
+        #expect(await waitMain { chat.live.phase == .review })
+        #expect(chat.messages.isEmpty)
+        chat.live.confirm()
+        #expect(await waitMain { !chat.isSending })
+        #expect(chat.messages.map(\.content) == ["Question", "Answer."])
+        #expect(audio.spoken == ["Answer."])
+        #expect(await provider.callCount == 1)
+        chat.endLive()
+        #expect(!audio.speaking)
+        #expect(!chat.voice.enabled)
+    }
+
+    // spec: SPEC-048-AC3
+    @Test func livePermission() async {
+        let audio = LiveProbe()
+        let chat = makeViewModel(provider: ControlledProvider(scripts: []), audio: audio)
+        chat.startLive()
+        #expect(await waitMain { !audio.events.isEmpty })
+        let decision = Task { await chat.requestApproval(ApprovalRequest(toolName: "shell", tier: .shell, summary: "test")) }
+        #expect(await waitMain { chat.pendingApproval != nil })
+        audio.events.first?(.words("yes", true))
+        #expect(chat.live.phase == .approval)
+        #expect(chat.pendingApproval != nil)
+        chat.resolveApproval(false)
+        #expect(await !decision.value)
+        #expect(chat.live.phase == .off)
+    }
+}
+
+extension ChatViewModelTests {
+    // spec: SPEC-046-AC2
+    @Test func continuousChat() async throws {
+        let audio = LiveProbe()
+        let provider = ControlledProvider(scripts: [
+            [.event(.textDelta("First reply.")), .event(.completed(.init(inputTokens: 2, outputTokens: 2)))],
+            [.event(.textDelta("Second reply.")), .event(.completed(.init(inputTokens: 4, outputTokens: 2)))]
+        ])
+        let chat = ChatViewModel(loop: AppContainer(provider: provider).loop, audio: audio, liveQualified: true)
+        chat.startLive()
+        for question in ["One", "Two"] {
+            try #require(await waitMain { chat.live.phase == .listening && audio.pending != nil })
+            let before = audio.events.count
+            let receive = try #require(audio.events.last)
+            receive(.activity(true))
+            receive(.words(question, true))
+            receive(.activity(false))
+            try #require(await waitMain { audio.speaking && !chat.isSending })
+            audio.speaking = false
+            try #require(await waitMain { chat.live.phase == .listening && audio.events.count >= before + 2 })
+        }
+        chat.endLive()
+        #expect(chat.messages.map(\.content) == ["One", "First reply.", "Two", "Second reply."])
+        #expect(audio.spoken == ["First reply.", "Second reply."])
     }
 }

@@ -1,7 +1,7 @@
 ---
 ID: SPEC-046
 Title: Live voice sessions
-Status: draft
+Status: red
 Owner: "@jack"
 Created: 2026-12-29
 Verified: TBD
@@ -35,6 +35,10 @@ ADRs: ADR-023
 **Then** stop capture and playback and discard late events.
 
 **Verified-By:** test
+
+## Constraints
+
+Reserve the installed speech locale during live recognition and release only reservations acquired by the session. Derive onset and silence from sustained audio levels, ignore brief spikes and never submit on amplitude alone. Keep typed drafts intact. Live mode is explicit consent to spoken replies for this session. With no passing bundled qualification report use push-to-talk and require a visible send action after transcription. Never include a staged image in a voice submission.
 
 ## Out of scope
 

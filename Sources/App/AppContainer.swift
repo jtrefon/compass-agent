@@ -55,6 +55,8 @@ final class AppContainer: ObservableObject {
         let root = url.standardizedFileURL.resolvingSymlinksInPath()
         guard Self.available(root) else { return false }
         if workspaceRoot?.path != root.path {
+            chatViewModel.endLive()
+            chatViewModel.voice.cancel()
             session = Session(
                 root: root,
                 provider: provider,

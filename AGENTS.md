@@ -24,6 +24,7 @@
 12. **Version is a contract.** `VERSION`, `MARKETING_VERSION` (Debug + Release), `CHANGELOG.md`, and the git tag `vX.Y.Z` move together via `./Scripts/version.sh` / `./Scripts/release.sh` (see `docs/VERSIONING.md`). Specs carry `Target-Version` and `Priority`; `./Scripts/sync-issues.sh` mirrors them to GitHub milestones/issues.
 13. **No stubs, no dead scaffolding.** Do not add placeholder implementations, `notImplemented` branches, or unused types "for later". A type lands with its spec's implementation and tests. `Scripts/guardrails.sh` bans stubs outside the shrink-only `Scripts/stub-allowlist.txt` (currently empty; any entry is debt) and fails on stale entries.
 14. **Untracked debt is banned.** Dead code is either deleted or listed in `.outskirts-baseline.json` (which may only shrink). Coverage is a ratchet in `coverage-baseline.json` (may only improve). No `// cov:ignore` without a reason and SPEC/ADR reference. No silent bypasses.
+15. **Foreground voice only.** Share one native audio adapter per chat. Dictation edits drafts. Continuous live submission requires SPEC-050 qualification. Stop audio on approval, deactivation and workspace changes. Speech cannot resolve approvals (ADR-023).
 
 ## Layout
 

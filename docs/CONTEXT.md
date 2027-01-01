@@ -32,6 +32,7 @@
 12. **Version is a contract.** `VERSION`, `MARKETING_VERSION` (Debug + Release), `CHANGELOG.md`, and the git tag `vX.Y.Z` move together via `./Scripts/version.sh` / `./Scripts/release.sh` (see `docs/VERSIONING.md`). Specs carry `Target-Version` and `Priority`; `./Scripts/sync-issues.sh` mirrors them to GitHub milestones/issues.
 13. **No stubs, no dead scaffolding.** Do not add placeholder implementations, `notImplemented` branches, or unused types "for later". A type lands with its spec's implementation and tests. `Scripts/guardrails.sh` bans stubs outside the shrink-only `Scripts/stub-allowlist.txt` (currently empty; any entry is debt) and fails on stale entries.
 14. **Untracked debt is banned.** Dead code is either deleted or listed in `.outskirts-baseline.json` (which may only shrink). Coverage is a ratchet in `coverage-baseline.json` (may only improve). No `// cov:ignore` without a reason and SPEC/ADR reference. No silent bypasses.
+15. **Foreground voice only.** Share one native audio adapter per chat. Dictation edits drafts. Continuous live submission requires SPEC-050 qualification. Stop audio on approval, deactivation and workspace changes. Speech cannot resolve approvals (ADR-023).
 
 ## Layout
 
@@ -528,19 +529,19 @@ File: `specs/SPEC-045-native-spoken-replies.md`
 - SPEC-045-AC2 — Stop
 - SPEC-045-AC3 — Opt in
 
-### SPEC-046 — Live voice sessions (`draft` · v0.5.1 · P0)
+### SPEC-046 — Live voice sessions (`red` · v0.5.1 · P0)
 File: `specs/SPEC-046-live-voice-sessions.md`
 - SPEC-046-AC1 — Start
 - SPEC-046-AC2 — Endpoint
 - SPEC-046-AC3 — Exit
 
-### SPEC-047 — Voice interruption and echo (`draft` · v0.5.1 · P0)
+### SPEC-047 — Voice interruption and echo (`red` · v0.5.1 · P0)
 File: `specs/SPEC-047-voice-interruption-and-echo.md`
 - SPEC-047-AC1 — Echo
 - SPEC-047-AC2 — Interrupt
 - SPEC-047-AC3 — Fallback
 
-### SPEC-048 — Live voice interface (`draft` · v0.5.1 · P1)
+### SPEC-048 — Live voice interface (`red` · v0.5.1 · P1)
 File: `specs/SPEC-048-live-voice-interface.md`
 - SPEC-048-AC1 — Presence
 - SPEC-048-AC2 — Access
@@ -552,7 +553,7 @@ File: `specs/SPEC-049-voice-privacy.md`
 - SPEC-049-AC2 — Approval
 - SPEC-049-AC3 — Output
 
-### SPEC-050 — Conversation qualification (`draft` · v0.5.1 · P0)
+### SPEC-050 — Conversation qualification (`red` · v0.5.1 · P0)
 File: `specs/SPEC-050-conversation-qualification.md`
 - SPEC-050-AC1 — Input latency
 - SPEC-050-AC2 — Response

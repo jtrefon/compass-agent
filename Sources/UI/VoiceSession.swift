@@ -36,6 +36,7 @@ final class VoiceSession: ObservableObject {
     private var captureStarted = false
     private var epoch = 0
     private var stable = ""
+    private weak var conversation: LiveConversation?
     private var reading = false
     private var messageID: UUID?
     private var offset = 0
@@ -102,13 +103,15 @@ final class VoiceSession: ObservableObject {
         caption = ""
     }
 
-    func beginReply() {
+    func beginReply(conversation: LiveConversation? = nil) {
         cancel()
-        reading = enabled
+        self.conversation = conversation
+        reading = enabled || conversation != nil
     }
 
     private func interrupt() {
         reading = false
+        conversation = nil
         audio.silence()
     }
 
@@ -143,6 +146,6 @@ final class VoiceSession: ObservableObject {
             interrupt()
             return
         }
-        audio.speak(phrase)
+        if let conversation { conversation.play(phrase) } else { audio.speak(phrase) }
     }
 }
