@@ -165,3 +165,38 @@ struct LiveQualificationTests {
         #expect(!evidence.passed)
     }
 }
+
+extension LiveConversationTests {
+    // spec: SPEC-046-AC3
+    @Test func immediateFinish() async {
+        let live = LiveConversation(audio: audio, qualified: false)
+        live.start(send: { _ in Issue.record("unexpected send") }, interrupt: {})
+        live.finish()
+        await Task.yield()
+        #expect(live.phase == .paused)
+        #expect(audio.events.isEmpty)
+        live.exit()
+    }
+
+    // spec: SPEC-047-AC2
+    @Test func interruptionDuringCancellation() async throws {
+        var sent: [String] = []
+        let live = LiveConversation(audio: audio, qualified: false)
+        live.start(send: { sent.append($0) }, interrupt: {})
+        try #require(await waitMain { audio.events.count == 1 })
+        audio.events.first?(.words("One", true))
+        live.finish()
+        try #require(await waitMain { live.phase == .review })
+        live.confirm()
+        live.talk()
+        try #require(await waitMain { audio.events.count == 2 })
+        audio.events.last?(.words("Two", true))
+        live.finish()
+        try #require(await waitMain { live.phase == .review })
+        live.confirm()
+        #expect(sent == ["One"])
+        live.completed()
+        #expect(sent == ["One", "Two"])
+        live.exit()
+    }
+}

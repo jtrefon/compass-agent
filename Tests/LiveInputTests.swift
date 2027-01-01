@@ -108,3 +108,57 @@ extension LiveInputTests {
         await device.close()
     }
 }
+
+extension LiveInputTests {
+    private static let marker = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+        .deletingLastPathComponent().appendingPathComponent(".build/run-live-speech")
+
+    // spec: SPEC-046-AC2
+    @Test(.enabled(if: FileManager.default.fileExists(atPath: marker.path)), .timeLimit(.minutes(1)))
+    func localRoundTrip() async throws {
+        let language = try #require(await SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: "en-US")))
+        try #require(await SpeechTranscriber.installedLocales.contains(language))
+        let recognizer = LocalRecognition(locale: language)
+        let converter = try await AnalyzerInputConverter.converter(compatibleWith: [recognizer.transcriber, recognizer.detector])
+        let frames = AsyncStream<LiveMicrophone.Frames.Continuation>.makeStream()
+        var heard = false
+        let microphone = LiveMicrophone(
+            recognizer: recognizer, converter: converter, start: { frames.continuation.yield($0) }, stop: {},
+            update: { event in if case .activity(true) = event { heard = true } }
+        )
+        try await microphone.begin()
+        let sink = try #require(await frames.stream.first { _ in true })
+        var transcript = ""
+        let results = Task {
+            try await microphone.results { text, final in if final { transcript += text } }
+        }
+        let speaker = AVSpeechSynthesizer()
+        let phrase = AVSpeechUtterance(string: "The blue bicycle is next to the garden.")
+        phrase.voice = AVSpeechSynthesisVoice(language: "en-US")
+        let done = AsyncStream<Void>.makeStream()
+        speaker.write(phrase, toBufferCallback: Self.render(to: sink, done: done.continuation))
+        for await _ in done.stream {}
+        await microphone.finalize()
+        try await results.value
+        await microphone.close()
+        #expect(heard)
+        #expect(transcript.localizedCaseInsensitiveContains("blue bicycle"))
+        #expect(transcript.localizedCaseInsensitiveContains("garden"))
+        withExtendedLifetime(speaker) {}
+    }
+
+    private nonisolated static func render(
+        to sink: LiveMicrophone.Frames.Continuation, done: AsyncStream<Void>.Continuation
+    ) -> @Sendable (AVAudioBuffer) -> Void {
+        { buffer in
+            guard let pcm = buffer as? AVAudioPCMBuffer, pcm.frameLength > 1 else {
+                done.finish()
+                return
+            }
+            if case .dropped = sink.yield(AVReadOnlyAudioPCMBuffer(copying: pcm)) {
+                sink.finish(throwing: VoiceFailure.device)
+                done.finish()
+            }
+        }
+    }
+}

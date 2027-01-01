@@ -199,10 +199,10 @@
 | SPEC-045 | v0.5.0 · P0 | SPEC-045-AC2 — Stop | green | `Tests/VoiceTests.swift::interrupt`<br>`Tests/VoiceTests.swift::systemOutput` |
 | SPEC-045 | v0.5.0 · P0 | SPEC-045-AC3 — Opt in | green | `Tests/VoiceTests.swift::silent` |
 | SPEC-046 | v0.5.1 · P0 | SPEC-046-AC1 — Start | red | `Tests/ChatViewModelTests.swift::reviewedVoiceMessage`<br>`Tests/LiveConversationTests.swift::automaticTurn` |
-| SPEC-046 | v0.5.1 · P0 | SPEC-046-AC2 — Endpoint | red | `Tests/LiveConversationTests.swift::automaticTurn`<br>`Tests/LiveInputTests.swift::frameDrain`<br>`Tests/LiveInputTests.swift::speechAndActivity` |
-| SPEC-046 | v0.5.1 · P0 | SPEC-046-AC3 — Exit | red | `Tests/LiveConversationTests.swift::visualApproval` |
+| SPEC-046 | v0.5.1 · P0 | SPEC-046-AC2 — Endpoint | red | `Tests/LiveConversationTests.swift::automaticTurn`<br>`Tests/LiveInputTests.swift::frameDrain`<br>`Tests/LiveInputTests.swift::speechAndActivity`<br>`Tests/LiveInputTests.swift::localRoundTrip` |
+| SPEC-046 | v0.5.1 · P0 | SPEC-046-AC3 — Exit | red | `Tests/LiveConversationTests.swift::visualApproval`<br>`Tests/LiveConversationTests.swift::immediateFinish` |
 | SPEC-047 | v0.5.1 · P0 | SPEC-047-AC1 — Echo | red | `Tests/LiveConversationTests.swift::bargeIn` |
-| SPEC-047 | v0.5.1 · P0 | SPEC-047-AC2 — Interrupt | red | `Tests/LiveConversationTests.swift::bargeIn` |
+| SPEC-047 | v0.5.1 · P0 | SPEC-047-AC2 — Interrupt | red | `Tests/LiveConversationTests.swift::bargeIn`<br>`Tests/LiveConversationTests.swift::interruptionDuringCancellation` |
 | SPEC-047 | v0.5.1 · P0 | SPEC-047-AC3 — Fallback | red | `Tests/LiveConversationTests.swift::fallback`<br>`Tests/LiveInputTests.swift::frameDrain`<br>`Tests/LiveInputTests.swift::lostLiveRoute` |
 | SPEC-048 | v0.5.1 · P1 | SPEC-048-AC1 — Presence | red | `Tests/ChatViewRenderTests.swift::nativeLiveSurface`<br>`Tests/LiveConversationTests.swift::automaticTurn` |
 | SPEC-048 | v0.5.1 · P1 | SPEC-048-AC2 — Access | red | `Tests/ChatViewRenderTests.swift::nativeLiveSurface`<br>`Tests/LiveConversationTests.swift::accessibility` |
@@ -214,4 +214,4 @@
 | SPEC-050 | v0.5.1 · P0 | SPEC-050-AC2 — Response | red | `Tests/LiveConversationTests.swift::gates` |
 | SPEC-050 | v0.5.1 · P0 | SPEC-050-AC3 — Safety | red | `Tests/LiveConversationTests.swift::gates` |
 
-Specs: 50 · Acceptance criteria: 209 · Tagged tests: 208
+Specs: 50 · Acceptance criteria: 209 · Tagged tests: 211
