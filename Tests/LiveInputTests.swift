@@ -180,3 +180,28 @@ extension LiveInputTests {
         }
     }
 }
+
+extension LiveInputTests {
+    // spec: SPEC-046-AC2
+    @Test func interleavedMeter() throws {
+        let format = try #require(AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: 48000, channels: 2, interleaved: true))
+        let buffer = try #require(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 32))
+        buffer.frameLength = 32
+        let channel = try #require(buffer.int16ChannelData?[0])
+        for offset in 0 ..< 32 {
+            channel[offset * buffer.stride] = 2048
+            channel[offset * buffer.stride + 1] = 0
+        }
+        #expect(LiveMicrophone.amplitude(buffer) == 0.5)
+        channel[0] = .max
+        #expect(LiveMicrophone.amplitude(buffer) == 1)
+    }
+
+    // spec: SPEC-050-AC3
+    @Test func deniedBeforeDeviceSetup() async {
+        let access = SpeechAccess(permission: { false }, locale: { Issue.record("unexpected speech lookup"); return nil })
+        await #expect(throws: VoiceFailure.permission) {
+            _ = try await LiveMicrophone(processed: true, access: access) { _ in Issue.record("unexpected frame") }
+        }
+    }
+}
