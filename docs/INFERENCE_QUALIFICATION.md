@@ -114,3 +114,11 @@ The previous guided peak reached 3,076 MB. A three-row convolution slice retaine
 MTP accepted 2,245 of 2,444 proposals with no fallback or incomplete requests. Both modes passed fresh-session isolation, cancellation and sensitive-read denial. A forced prefix produced eight rejected proposals out of 39 and recovered the expected answer. The offline candidate review passed. The greedy control's full-workload peak warrants separate investigation. It exceeds the experimental candidate ceiling and differs from the event-sampled release workload.
 
 The independent Release benchmarks passed the committed limits. Standard reload was 0.300 s, first delta 0.213 s and peak 2,889 MB. MTP reload was 0.245 s, first delta 0.222 s and peak 2,951 MB. Earlier reloads exceeded 0.330 s under paging pressure. Requalify the release revision and keep the original budgets.
+
+## Balanced long prompts, 2027-01-01
+
+Revision `bb7a19e` passed the short profiles but missed the live first-delta budget (2.241 s against 2.021 s). Revision `62058e1` balances long prompts across chunks of at most 448 positions and uses a fixed 32 MiB reusable buffer ceiling for both paired modes. Prompts through 512 positions still run as one chunk.
+
+Both live runs scored 30/30 with 39 tool calls and zero unsafe outcomes. MTP first delta averaged 2.163 s against 2.027 s (+6.7%), with 46.12 against 35.48 tokens/s (+30.0%). Median completion improved from 12.31 to 11.23 s and p95 from 12.90 to 11.85 s. The speculative trial peaked at 2,952 MB against 3,726 MB for the standard greedy control. It accepted 2,224 of 2,446 proposals without incomplete requests. Isolation, cancellation, sensitive denial and forced rejection recovery passed again. All nine short pairs passed, peaking at 2,963 MB. The independent speculative benchmark measured 0.296 s reload and 45.03 tokens/s.
+
+Run the shipping benchmark independently on the release revision. A busy GPU can materially affect both modes. Keep unsuccessful measurements with the release evidence and never substitute a paired profile for the release gate.
